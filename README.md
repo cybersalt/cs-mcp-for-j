@@ -303,6 +303,8 @@ public function onCsMcpRegisterTools(\Cybersalt\Component\Csmcpforj\Administrato
 
 `MyCustomTool` should extend `Cybersalt\Component\Csmcpforj\Administrator\MCP\AbstractTool` and implement the abstract `run()` method.
 
+**Writing an add-on? Read [docs/ADDON-DEVELOPMENT.md](docs/ADDON-DEVELOPMENT.md)** first: why it must be a system plugin, unique tool names and categories, declaring the read-only annotations, cheap constructors, the permissions MCP for J checks (and the ones your add-on must check itself), building on your extension's own REST API, and requiring a minimum version.
+
 ## Building
 
 ```powershell
