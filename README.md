@@ -268,7 +268,7 @@ Through Joomla's Media Manager: its allowed file types, MIME check, size limit a
 
 ## Add-ons
 
-**Browse MCP Add-ons** (Components → MCP for J) lists optional add-ons that give the AI tools for specific third-party extensions: AcyMailing, Akeeba Backup, Akeeba Ticket System, Community Builder, Convert Forms, DPCalendar, J2Commerce, JCE, Maximenu CK, Page Builder CK, VirtueMart and more (31 at the time of writing). Each add-on is a separate plugin; install only the ones you need.
+**Browse MCP Add-ons** (Components → MCP for J) lists optional add-ons that give the AI tools for specific third-party extensions: AcyMailing, Akeeba Backup, Akeeba Ticket System, Community Builder, Convert Forms, DPCalendar, J2Commerce, JCE, Maximenu CK, Page Builder CK, VirtueMart and more (44 in November 2026: 22 free, 22 Pro). Each add-on is a separate plugin; install only the ones you need.
 
 - **Free add-ons** install with one click.
 - **Pro add-ons**, for commercial third-party extensions, are sold separately at [cybersalt.com](https://www.cybersalt.com/membership-plans). Link your Cybersalt account once on the Dashboard and they install and update from the same screen.
