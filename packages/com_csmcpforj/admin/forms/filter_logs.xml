@@ -53,6 +53,17 @@
 		<field name="user_id" type="user" label="COM_CSMCPFORJ_LOGS_FILTER_USER" onchange="this.form.submit();" />
 
 		<field name="request_id" type="text" label="COM_CSMCPFORJ_LOGS_FILTER_REQUEST" hint="COM_CSMCPFORJ_LOGS_FILTER_REQUEST" onchange="this.form.submit();" />
+
+		<field name="summary" type="text" label="COM_CSMCPFORJ_LOGS_FILTER_SUMMARY" hint="COM_CSMCPFORJ_LOGS_FILTER_SUMMARY" onchange="this.form.submit();" />
+
+		<field name="elapsed" type="list" label="COM_CSMCPFORJ_LOGS_FILTER_ELAPSED" onchange="this.form.submit();">
+			<option value="">COM_CSMCPFORJ_LOGS_FILTER_ELAPSED_ANY</option>
+			<option value="1000">COM_CSMCPFORJ_LOGS_FILTER_ELAPSED_1S</option>
+			<option value="5000">COM_CSMCPFORJ_LOGS_FILTER_ELAPSED_5S</option>
+			<option value="30000">COM_CSMCPFORJ_LOGS_FILTER_ELAPSED_30S</option>
+		</field>
+
+		<field name="log_id" type="number" min="1" label="COM_CSMCPFORJ_LOGS_FILTER_ID" hint="COM_CSMCPFORJ_LOGS_FILTER_ID" onchange="this.form.submit();" />
 	</fields>
 
 	<fields name="list">

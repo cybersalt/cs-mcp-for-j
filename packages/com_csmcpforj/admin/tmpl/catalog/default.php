@@ -520,12 +520,18 @@ if ($this->fetchedAt) {
 									if (!empty($addon['requires_pro_membership'])) :
 										$depExt    = htmlspecialchars((string) ($addon['target_extension']['display_name'] ?? ''), ENT_QUOTES, 'UTF-8');
 										$depVendor = htmlspecialchars((string) ($addon['target_extension']['vendor_name'] ?? ''), ENT_QUOTES, 'UTF-8');
+										// Link to the developer, so the extension the add-on needs is one click away. https only.
+										$depUrl = (string) ($addon['target_extension']['vendor_url'] ?? '');
+										$depUrl = str_starts_with($depUrl, 'https://') ? htmlspecialchars($depUrl, ENT_QUOTES, 'UTF-8') : '';
 										if ($depExt !== '' && $depVendor !== '') :
 									?>
 										<p class="card-text mb-2">
 											<small class="text-warning-emphasis">
 												<span class="icon-warning-2" aria-hidden="true"></span>
 												<?php echo Text::sprintf('COM_CSMCPFORJ_CATALOG_VENDOR_DEPENDENCY', $depExt, $depVendor); ?>
+												<?php if ($depUrl !== '') : ?>
+													<a href="<?php echo $depUrl; ?>" target="_blank" rel="noopener noreferrer" class="ms-1"><?php echo Text::sprintf('COM_CSMCPFORJ_CATALOG_VENDOR_SITE', $depVendor); ?><span class="visually-hidden"> <?php echo Text::_('COM_CSMCPFORJ_CATALOG_VENDOR_SITE_NEW_TAB'); ?></span></a>
+												<?php endif; ?>
 											</small>
 										</p>
 									<?php endif; endif; ?>

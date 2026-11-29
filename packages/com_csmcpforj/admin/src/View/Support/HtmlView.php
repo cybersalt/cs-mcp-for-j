@@ -102,7 +102,7 @@ final class HtmlView extends BaseHtmlView
 
 		$this->installedAddons = $this->listInstalledAddons();
 
-		ToolbarHelper::title(Text::_('COM_CSMCPFORJ_SUPPORT_TITLE'), 'cog');
+		ToolbarHelper::title(Text::_('COM_CSMCPFORJ_TITLE_SUPPORT'), 'cog');
 
 		$toolbar = Toolbar::getInstance('toolbar');
 		$toolbar->linkButton('dashboard', 'COM_CSMCPFORJ_TOOLBAR_DASHBOARD')

@@ -145,6 +145,10 @@ final class ProActivationHelper
 			// the account owns a paid add-on. Empty until the next verify after
 			// updating to 2.10.0.
 			'access_reason'   => (string) ($data['pro_access_reason'] ?? ''),
+			// Who linked the account and when (#62): only that user sees the
+			// purchase email. 0 for links made before 2.15 (unknown).
+			'linked_by'       => (int) ($data['pro_linked_by'] ?? 0),
+			'linked_at'       => (string) ($data['pro_linked_at'] ?? ''),
 			'has_paid'        => (string) ($data['pro_has_paid'] ?? '') === '1',
 		];
 	}
@@ -1094,10 +1098,19 @@ final class ProActivationHelper
 	 * becomes orphaned. That's fine — installations are cheap and the
 	 * customer portal can prune them.
 	 */
+	/** Remember which user linked the account, and when (#62). */
+	public static function recordLinker(int $userId): void
+	{
+		self::saveParam('pro_linked_by', (string) $userId);
+		self::saveParam('pro_linked_at', gmdate('Y-m-d H:i:s'));
+	}
+
 	public static function deactivate(): void
 	{
 		$oldInstallationId = self::readPro()['installation_id'];
 
+		self::saveParam('pro_linked_by', '');
+		self::saveParam('pro_linked_at', '');
 		self::saveParam('pro_installation_id', '');
 		self::saveParam('pro_email', '');
 		self::saveParam('pro_email_hash', '');

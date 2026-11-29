@@ -11,6 +11,7 @@ namespace Cybersalt\Plugin\System\Csmcpforj\Extension;
 
 \defined('_JEXEC') or die;
 
+use Cybersalt\Component\Csmcpforj\Administrator\Helper\PermissionHelper;
 use Cybersalt\Component\Csmcpforj\Administrator\Helper\ProActivationHelper;
 use Cybersalt\Component\Csmcpforj\Administrator\Log\ActivityLog;
 use Cybersalt\Component\Csmcpforj\Administrator\MCP\Event\RegisterToolsEvent;
@@ -189,6 +190,9 @@ final class Csmcpforj extends CMSPlugin implements SubscriberInterface
 	{
 		return [
 			'onAfterInitialise'                => 'onAfterInitialise',
+			'onAfterInitialiseDocument'        => 'onAfterInitialiseDocument',
+			'onUserAfterSave'                  => 'onUserAfterSave',
+			'onUserAfterDelete'                => 'onUserAfterDelete',
 			RegisterToolsEvent::EVENT_NAME     => 'onRegisterTools',
 			'onInstallerBeforePackageDownload' => 'onInstallerBeforePackageDownload',
 			// Lowest priority: Joomla's own "Extension - Joomla" plugin creates an
@@ -600,6 +604,90 @@ final class Csmcpforj extends CMSPlugin implements SubscriberInterface
 		$token = trim(substr($auth, 7));
 		$app->input->server->set('HTTP_X_JOOMLA_TOKEN', $token);
 		$_SERVER['HTTP_X_JOOMLA_TOKEN'] = $token;
+	}
+
+	/**
+	 * A blocked account's AI apps lose their access for good (#62). A blocked
+	 * user's tokens were already refused, but they worked again if the account
+	 * was unblocked later, for whatever reason. Deleted accounts: the rows are
+	 * revoked too, so the Dashboard's Connected apps list doesn't show them.
+	 */
+	public function onUserAfterSave($event): void
+	{
+		$user  = method_exists($event, 'getUser') ? (array) $event->getUser() : (array) $event->getArgument('0', []);
+		$saved = method_exists($event, 'getSavingResult') ? (bool) $event->getSavingResult() : true;
+
+		if ($saved && (int) ($user['block'] ?? 0) === 1) {
+			$this->revokeUserApps((int) ($user['id'] ?? 0), 'the account was blocked');
+		}
+	}
+
+	public function onUserAfterDelete($event): void
+	{
+		$user    = method_exists($event, 'getUser') ? (array) $event->getUser() : (array) $event->getArgument('0', []);
+		$deleted = method_exists($event, 'getDeletingResult') ? (bool) $event->getDeletingResult() : true;
+
+		if ($deleted) {
+			$this->revokeUserApps((int) ($user['id'] ?? 0), 'the account was deleted');
+		}
+	}
+
+	private function revokeUserApps(int $userId, string $why): void
+	{
+		if ($userId <= 0) {
+			return;
+		}
+
+		try {
+			$actor = $this->getApplication()?->getIdentity();
+			OAuthServer::revokeUserAuthorisations($userId, $actor ? (int) $actor->id : 0, $why);
+		} catch (\Throwable $e) {
+			// OAuth tables missing (never switched on, or another database type):
+			// nothing to revoke. A user save must never fail over this.
+		}
+	}
+
+	/**
+	 * Joomla 5.4.11 / 6.2.1 (#63): the API dispatcher answers a bare 403 ("You
+	 * are not authorised to view this resource") when the signed-in account
+	 * lacks Access Web Services on MCP for J. This event comes after Joomla's
+	 * API sign-in and just before that check, so answer first and say which
+	 * permission to allow, and where.
+	 */
+	public function onAfterInitialiseDocument(): void
+	{
+		$app = $this->getApplication();
+
+		if ($app === null || !$app->isClient('api') || $app->input->getCmd('option') !== PermissionHelper::COMPONENT) {
+			return;
+		}
+
+		$user = $app->getIdentity();
+
+		if ($user === null || $user->guest || PermissionHelper::hasApiAccess($user)) {
+			return;
+		}
+
+		ActivityLog::warning('auth', 'auth.api_access', $user->username . ' signed in, but Joomla refuses the API without Access Web Services on MCP for J (Joomla 5.4.11 / 6.2.1 and later).', [
+			'user_id' => (int) $user->id,
+		]);
+
+		http_response_code(403);
+		header('Content-Type: application/json; charset=utf-8');
+		header('Cache-Control: no-store');
+
+		echo json_encode([
+			'jsonrpc' => '2.0',
+			'id'      => null,
+			'error'   => [
+				'code'    => -32002,
+				'message' => 'The account ' . $user->username . ' is signed in, but Joomla 5.4.11 / 6.2.1 and later also need the "Access Web Services" permission '
+					. 'before any app can use the API. A Super User can allow it for this account\'s group in the Joomla admin: '
+					. 'Components > MCP for J > Options > Permissions (that allows it for MCP for J only).',
+			],
+		], JSON_UNESCAPED_SLASHES);
+
+		$app->close();
 	}
 
 	/**

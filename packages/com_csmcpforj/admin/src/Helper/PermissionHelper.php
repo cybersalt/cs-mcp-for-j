@@ -33,6 +33,23 @@ final class PermissionHelper
 		self::requireAny($user, [self::ACTION_WRITE, 'core.manage', 'core.admin']);
 	}
 
+	/**
+	 * Joomla 5.4.11 and 6.2.1 added Access Web Services (core.api): the API
+	 * dispatcher refuses any non-public route unless the user has it on the
+	 * component, with a 403 before MCP for J runs (#63).
+	 */
+	public static function joomlaChecksApiAccess(): bool
+	{
+		return version_compare(JVERSION, '6.2.1', '>=')
+			|| (version_compare(JVERSION, '5.4.11', '>=') && version_compare(JVERSION, '6.0', '<'));
+	}
+
+	/** Access Web Services on MCP for J, where this Joomla version asks for it. */
+	public static function hasApiAccess(User $user): bool
+	{
+		return !self::joomlaChecksApiAccess() || $user->authorise('core.api', self::COMPONENT);
+	}
+
 	private static function requireAny(User $user, array $actions): void
 	{
 		if ($user->guest) {

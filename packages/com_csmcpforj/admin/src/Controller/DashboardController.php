@@ -78,6 +78,9 @@ final class DashboardController extends BaseController
 		// as a message tier matching the dashboard card's visual treatment.
 		$linkResult = ProActivationHelper::linkEmail($email);
 		$state      = (string) ($linkResult['state'] ?? 'denied');
+
+		// The email is stored whatever the answer; so is who linked it (#62).
+		ProActivationHelper::recordLinker((int) $app->getIdentity()->id);
 		$srvMessage = (string) ($linkResult['message'] ?? '');
 
 		switch ($state) {
@@ -113,7 +116,13 @@ final class DashboardController extends BaseController
 	{
 		$this->checkToken();
 
-		if (!Factory::getApplication()->getIdentity()->authorise('core.admin', 'com_csmcpforj')) {
+		// The user who linked it, or a Super User (#62; the Dashboard asks a
+		// Super User who isn't the linker to confirm, naming the linker).
+		$user     = Factory::getApplication()->getIdentity();
+		$linkedBy = ProActivationHelper::readPro()['linked_by'];
+		$isLinker = $linkedBy > 0 && $linkedBy === (int) $user->id && $user->authorise('core.manage', 'com_csmcpforj');
+
+		if (!$isLinker && !$user->authorise('core.admin', 'com_csmcpforj')) {
 			throw new \Joomla\CMS\Access\Exception\NotAllowed(Text::_('JERROR_ALERTNOAUTHOR'), 403);
 		}
 
@@ -131,15 +140,45 @@ final class DashboardController extends BaseController
 	{
 		$this->checkToken();
 
+		$app      = Factory::getApplication();
+		$user     = $app->getIdentity();
+		$clientId = $app->getInput()->getString('client_id', '');
+		$userId   = $app->getInput()->getInt('user_id', 0);
+
+		// A Super User may revoke anyone's; everyone else only their own (#62).
+		if (!$user->authorise('core.admin', 'com_csmcpforj')) {
+			$mayUse = $user->authorise('csmcpforj.use', 'com_csmcpforj') || $user->authorise('core.manage', 'com_csmcpforj');
+
+			if (!$mayUse || $userId !== (int) $user->id) {
+				throw new \Joomla\CMS\Access\Exception\NotAllowed(Text::_('JERROR_ALERTNOAUTHOR'), 403);
+			}
+		}
+
+		$count = \Cybersalt\Component\Csmcpforj\Administrator\OAuth\OAuthServer::revokeAuthorisation($clientId, $userId, (int) $user->id);
+
+		$this->setMessage(
+			Text::_($count > 0 ? 'COM_CSMCPFORJ_OAUTH_REVOKED' : 'COM_CSMCPFORJ_OAUTH_REVOKE_NOTHING'),
+			$count > 0 ? 'message' : 'warning'
+		);
+		$this->setRedirect(Route::_('index.php?option=com_csmcpforj&view=dashboard', false) . '#csmcpforj-oauth');
+	}
+
+	/** Super Users: revoke every app connected with one user's account (#62). */
+	public function revokeUserOAuth(): void
+	{
+		$this->checkToken();
+
 		$app = Factory::getApplication();
 
 		if (!$app->getIdentity()->authorise('core.admin', 'com_csmcpforj')) {
 			throw new \Joomla\CMS\Access\Exception\NotAllowed(Text::_('JERROR_ALERTNOAUTHOR'), 403);
 		}
 
-		$clientId = $app->getInput()->getString('client_id', '');
-		$userId   = $app->getInput()->getInt('user_id', 0);
-		$count    = \Cybersalt\Component\Csmcpforj\Administrator\OAuth\OAuthServer::revokeAuthorisation($clientId, $userId, (int) $app->getIdentity()->id);
+		$count = \Cybersalt\Component\Csmcpforj\Administrator\OAuth\OAuthServer::revokeUserAuthorisations(
+			$app->getInput()->getInt('user_id', 0),
+			(int) $app->getIdentity()->id,
+			'revoked by ' . $app->getIdentity()->username . ' on the Dashboard'
+		);
 
 		$this->setMessage(
 			Text::_($count > 0 ? 'COM_CSMCPFORJ_OAUTH_REVOKED' : 'COM_CSMCPFORJ_OAUTH_REVOKE_NOTHING'),

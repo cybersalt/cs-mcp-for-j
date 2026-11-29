@@ -5,6 +5,9 @@
 		<action name="core.manage"  title="JACTION_MANAGE"  description="JACTION_MANAGE_COMPONENT_DESC" />
 		<action name="core.options" title="JACTION_OPTIONS" description="JACTION_OPTIONS_COMPONENT_DESC" />
 		<action name="core.delete"  title="JACTION_DELETE"  description="COM_CSMCPFORJ_ACTION_DELETE_DESC" />
+		<!-- Joomla 5.4.11 / 6.2.1 (#63). Declared so it can be allowed on MCP for J
+		     alone, and so saving these Options keeps the value Joomla's update set. -->
+		<action name="core.api"     title="COM_CSMCPFORJ_ACTION_API_TITLE" description="COM_CSMCPFORJ_ACTION_API_DESC" />
 
 		<action name="csmcpforj.use"
 				title="COM_CSMCPFORJ_ACTION_USE_TITLE"

@@ -11,6 +11,7 @@ namespace Cybersalt\Component\Csmcpforj\Administrator\OAuth;
 
 \defined('_JEXEC') or die;
 
+use Cybersalt\Component\Csmcpforj\Administrator\Helper\PermissionHelper;
 use Cybersalt\Component\Csmcpforj\Administrator\Log\ActivityLog;
 use Joomla\CMS\Application\CMSApplication;
 use Joomla\CMS\Component\ComponentHelper;
@@ -47,7 +48,9 @@ use Joomla\Utilities\IpHelper;
  *     site's own Joomla login (so its MFA applies) and then a consent screen
  *     naming the app and the Joomla user it will act as.
  *   - Resource Indicators (RFC 8707): tokens are bound to this site's MCP
- *     endpoint and are only accepted there.
+ *     endpoint and are only accepted there. A request naming another
+ *     server's resource, or only scopes we don't issue, is refused at
+ *     register, authorize and token (invalid_target / invalid_scope).
  *   - Rotating refresh tokens with reuse detection, and revocation (RFC 7009).
  *
  * Tokens are opaque random strings. Only their SHA-256 hashes are stored.
@@ -66,6 +69,9 @@ final class OAuthServer
 	public const QUERY_KEY = 'csmcpforj_oauth';
 
 	public const SCOPE = 'mcp';
+
+	/** Standard sign-in scopes some apps add. Ignored, never refused (see foreignScopes). */
+	private const IGNORED_SCOPES = ['openid', 'profile', 'email', 'offline_access'];
 
 	private const CODE_TTL_SECONDS       = 600;
 	private const REGISTRATIONS_PER_HOUR = 20;
@@ -209,8 +215,18 @@ final class OAuthServer
 	/**
 	 * Cheap test, run on every site request: is this one of ours?
 	 * Returns the endpoint name, or null.
+	 *
+	 * Only our own discovery documents match (#65): the bare forms and the
+	 * forms suffixed with our MCP endpoint's path (RFC 8414 §3, RFC 9728
+	 * §3.1), directly under the site's base path. Any other suffix belongs to
+	 * someone else (SP Page Builder 7's MCP connector answers
+	 * /.well-known/oauth-authorization-server/api/index.php/v1/sppagebuilder/oauth)
+	 * and is left to Joomla.
+	 *
+	 * $basePath is Uri::root(true) ('' or '/subfolder'); a parameter so the
+	 * match can be tested without a Joomla application.
 	 */
-	public static function matchRequest(string $path, ?string $queryValue): ?string
+	public static function matchRequest(string $path, ?string $queryValue, ?string $basePath = null): ?string
 	{
 		if ($queryValue !== null && $queryValue !== '') {
 			$name = strtolower($queryValue);
@@ -219,24 +235,29 @@ final class OAuthServer
 				? $name : null;
 		}
 
-		$pos = strpos($path, '/.well-known/');
-
-		if ($pos === false) {
+		if (!str_contains($path, '/.well-known/')) {
 			return null;
 		}
 
-		$tail = substr($path, $pos + strlen('/.well-known/'));
+		$base  = rtrim($basePath ?? Uri::root(true), '/');
+		$paths = [];
 
-		// Path-suffixed forms (RFC 8414 §3, RFC 9728 §3.1) included.
-		if (preg_match('#^oauth-protected-resource(/|$)#', $tail)) {
-			return 'resource-metadata';
+		foreach (['oauth-protected-resource' => 'resource-metadata', 'oauth-authorization-server' => 'metadata', 'openid-configuration' => 'metadata'] as $document => $route) {
+			foreach (['', '/api/index.php/v1/mcp'] as $suffix) {
+				$paths[$base . '/.well-known/' . $document . $suffix] = $route;
+
+				// Subfolder install: the RFC places the document at the host
+				// root with the subfolder in the suffix. That only reaches
+				// Joomla if the host passes it on, but it names this site;
+				// so does the same suffix under the subfolder.
+				if ($base !== '') {
+					$paths['/.well-known/' . $document . $base . $suffix]         = $route;
+					$paths[$base . '/.well-known/' . $document . $base . $suffix] = $route;
+				}
+			}
 		}
 
-		if (preg_match('#^(oauth-authorization-server|openid-configuration)(/|$)#', $tail)) {
-			return 'metadata';
-		}
-
-		return null;
+		return $paths[rtrim($path, '/')] ?? null;
 	}
 
 	public static function handle(string $route, CMSApplication $app): void
@@ -357,6 +378,24 @@ final class OAuthServer
 
 		if (!is_array($body)) {
 			self::refuse('oauth.register', 'invalid_client_metadata', 'The request body must be JSON.');
+
+			return;
+		}
+
+		// RFC 7591 has no resource field, but some apps send one: refuse
+		// registering for another server's resource here, not at sign-in.
+		foreach (array_filter((array) ($body['resource'] ?? []), 'is_string') as $resource) {
+			if (!self::resourceMatches($resource)) {
+				self::refuse('oauth.register', 'invalid_target', self::foreignMessage($resource, []));
+
+				return;
+			}
+		}
+
+		$foreignScopes = self::foreignScopes(is_string($body['scope'] ?? null) ? $body['scope'] : '');
+
+		if ($foreignScopes !== []) {
+			self::refuse('oauth.register', 'invalid_client_metadata', self::foreignMessage('', $foreignScopes));
 
 			return;
 		}
@@ -887,11 +926,28 @@ final class OAuthServer
 			'resource'              => (string) $in->getString('resource', ''),
 		];
 
+		// A request for another server's resource (RFC 8707), or with only
+		// scopes we don't issue, comes from an app that found our sign-in for
+		// another MCP server on this site (SP Page Builder 7, #65). Decided
+		// before the app lookup, so a published identity is never fetched for it.
+		$foreignScopes = self::foreignScopes($req['scope']);
+		$foreignError  = match (true) {
+			$req['resource'] !== '' && !self::resourceMatches($req['resource']) => 'invalid_target',
+			$foreignScopes !== []                                                => 'invalid_scope',
+			default                                                              => '',
+		};
+
 		// 1. Client and redirect URI first. Until both check out we must NOT
 		//    redirect anywhere, or this endpoint becomes an open redirector.
 		if (self::isCimdClientId($req['client_id'])) {
 			// Published identity (#53): fetched here, before anything else.
-			$client = self::findCimdClient($req['client_id'], true, $req['redirect_uri'], $why);
+			$client = self::findCimdClient($req['client_id'], $foreignError === '', $req['redirect_uri'], $why);
+
+			if ($client === null && $foreignError !== '') {
+				self::renderForeign($req, $foreignScopes);
+
+				return;
+			}
 
 			if ($client === null) {
 				self::log('warning', 'oauth.cimd', 'Sign-in page refused: could not use the published identity at ' . mb_substr($req['client_id'], 0, 300) . ': ' . $why . '.');
@@ -901,6 +957,12 @@ final class OAuthServer
 			}
 		} else {
 			$client = self::isInternalClientId($req['client_id']) ? null : self::findClient($req['client_id']);
+		}
+
+		if ($client === null && $foreignError !== '') {
+			self::renderForeign($req, $foreignScopes);
+
+			return;
 		}
 
 		if ($client === null) {
@@ -921,6 +983,12 @@ final class OAuthServer
 		}
 
 		if (!self::redirectUriAllowed($req['redirect_uri'], $registered)) {
+			if ($foreignError !== '') {
+				self::renderForeign($req, $foreignScopes);
+
+				return;
+			}
+
 			self::log('warning', 'oauth.authorize', 'Sign-in page refused: the app asked to return to an address it did not register.', [
 				'details' => ['requested' => mb_substr($req['redirect_uri'], 0, 500), 'registered' => $registered],
 			]);
@@ -930,6 +998,12 @@ final class OAuthServer
 		}
 
 		// 2. Everything else is reported back to the app per RFC 6749 §4.1.2.1.
+		if ($foreignError !== '') {
+			self::redirectWithError($req, $foreignError, self::foreignMessage($foreignError === 'invalid_target' ? $req['resource'] : '', $foreignScopes));
+
+			return;
+		}
+
 		if ($req['response_type'] !== 'code') {
 			self::redirectWithError($req, 'unsupported_response_type', 'Only response_type=code is supported.');
 
@@ -944,12 +1018,6 @@ final class OAuthServer
 
 		if (!preg_match('/^[A-Za-z0-9\-._~]{43,128}$/', $req['code_challenge'])) {
 			self::redirectWithError($req, 'invalid_request', 'Malformed code_challenge.');
-
-			return;
-		}
-
-		if ($req['resource'] !== '' && !self::resourceMatches($req['resource'])) {
-			self::redirectWithError($req, 'invalid_target', 'This server only issues tokens for its own MCP endpoint.');
 
 			return;
 		}
@@ -973,12 +1041,14 @@ final class OAuthServer
 					'core.login.api'      => $user->authorise('core.login.api'),
 					'csmcpforj.use'       => $user->authorise('csmcpforj.use', 'com_csmcpforj'),
 					'core.manage (com_)'  => $user->authorise('core.manage', 'com_csmcpforj'),
+					'core.api (com_)'     => PermissionHelper::joomlaChecksApiAccess() ? $user->authorise('core.api', 'com_csmcpforj') : 'not checked by this Joomla version',
 					'groups'              => array_values($user->getAuthorisedGroups()),
 				],
 			]);
 			self::renderPage(
 				self::t('COM_CSMCPFORJ_OAUTH_PAGE_NOT_ALLOWED_TITLE'),
-				self::t('COM_CSMCPFORJ_OAUTH_PAGE_NOT_ALLOWED_BODY', self::e($user->name), self::e($user->username)),
+				self::t('COM_CSMCPFORJ_OAUTH_PAGE_NOT_ALLOWED_BODY', self::e($user->name), self::e($user->username))
+					. (PermissionHelper::hasApiAccess($user) ? '' : self::t('COM_CSMCPFORJ_OAUTH_PAGE_NOT_ALLOWED_API')),
 				403
 			);
 
@@ -1049,7 +1119,9 @@ final class OAuthServer
 
 	private static function userMayUseMcp(User $user): bool
 	{
-		if (!$user->authorise('core.login.api')) {
+		// Without Access Web Services the app would get a token and then a 403
+		// on every call (#63), so refuse here where the page can say why.
+		if (!$user->authorise('core.login.api') || !PermissionHelper::hasApiAccess($user)) {
 			return false;
 		}
 
@@ -1112,16 +1184,71 @@ final class OAuthServer
 		self::renderPage(self::t('COM_CSMCPFORJ_OAUTH_CONSENT_TITLE', (string) $client->client_name), $body, 200, false);
 	}
 
-	private static function resourceMatches(string $resource): bool
+	/**
+	 * Is $resource this site's MCP endpoint (RFC 8707)? Scheme and host are
+	 * compared without case, a default port and a trailing slash are ignored.
+	 * $ours is a parameter so the check can be tested without Joomla.
+	 */
+	public static function resourceMatches(string $resource, ?string $ours = null): bool
 	{
 		$norm = static function (string $url): string {
-			$p = parse_url($url);
+			$p      = parse_url($url) ?: [];
+			$scheme = strtolower((string) ($p['scheme'] ?? ''));
+			$port   = isset($p['port']) && (int) $p['port'] !== ($scheme === 'https' ? 443 : 80) ? ':' . $p['port'] : '';
 
-			return strtolower((string) ($p['scheme'] ?? '')) . '://' . strtolower((string) ($p['host'] ?? ''))
-				. (isset($p['port']) ? ':' . $p['port'] : '') . rtrim((string) ($p['path'] ?? ''), '/');
+			return $scheme . '://' . strtolower((string) ($p['host'] ?? '')) . $port . rtrim((string) ($p['path'] ?? ''), '/');
 		};
 
-		return $norm($resource) === $norm(self::resourceUrl());
+		return $norm($resource) === $norm($ours ?? self::resourceUrl());
+	}
+
+	/**
+	 * Scopes that show a request is meant for another server: some we don't
+	 * issue, and not ours (SP Page Builder 7 asks for "pages:read pages:write").
+	 * An unknown scope next to "mcp" is ignored (RFC 6749 §3.3; the token says
+	 * scope=mcp), and so are the standard sign-in scopes, so an app that adds
+	 * one keeps working.
+	 *
+	 * @return string[] the scopes we don't issue, or [] when the request may go on
+	 */
+	public static function foreignScopes(string $scope): array
+	{
+		$asked = preg_split('/\s+/', trim($scope), -1, PREG_SPLIT_NO_EMPTY) ?: [];
+
+		if (in_array(self::SCOPE, $asked, true)) {
+			return [];
+		}
+
+		return array_values(array_diff($asked, self::IGNORED_SCOPES));
+	}
+
+	/** The error description for a request meant for another server; also what the Logs show. */
+	private static function foreignMessage(string $resource, array $scopes): string
+	{
+		$what = $resource !== '' ? mb_substr($resource, 0, 300) : 'the scopes "' . mb_substr(implode(' ', $scopes), 0, 200) . '"';
+
+		return 'This request is for ' . $what . ', which MCP for J does not serve: it only signs apps in to its own MCP endpoint, '
+			. self::resourceUrl() . '. Another extension on this site may run its own MCP connector; the app should use that connector\'s own sign-in.';
+	}
+
+	/**
+	 * The page for a request meant for another server whose app or return
+	 * address isn't ours either, so the error can't go back to the app.
+	 */
+	private static function renderForeign(array $req, array $scopes): void
+	{
+		$resource = $req['resource'] !== '' && !self::resourceMatches($req['resource']) ? $req['resource'] : '';
+		$asked    = $resource !== '' ? $resource : implode(' ', $scopes);
+
+		self::log('warning', 'oauth.authorize', 'Sign-in page refused: ' . self::foreignMessage($resource, $scopes), [
+			'client_id' => mb_substr($req['client_id'], 0, 64),
+			'details'   => ['resource' => mb_substr($req['resource'], 0, 300), 'scope' => mb_substr($req['scope'], 0, 200), 'redirect_host' => (string) parse_url($req['redirect_uri'], PHP_URL_HOST)],
+		]);
+		self::renderPage(
+			self::t('COM_CSMCPFORJ_OAUTH_PAGE_FOREIGN_TITLE'),
+			self::t('COM_CSMCPFORJ_OAUTH_PAGE_FOREIGN_BODY', self::e(mb_substr($asked, 0, 300)), self::e(self::resourceUrl())),
+			400
+		);
 	}
 
 	private static function redirectWithError(array $req, string $error, string $description): void
@@ -1163,8 +1290,25 @@ final class OAuthServer
 			return;
 		}
 
-		$post   = $app->getInput()->post;
-		$grant  = (string) $post->getString('grant_type', '');
+		$post     = $app->getInput()->post;
+		$grant    = (string) $post->getString('grant_type', '');
+		$resource = (string) $post->getString('resource', '');
+		$scopes   = self::foreignScopes((string) $post->getString('scope', ''));
+
+		// Before the client check: an app registered with another server on
+		// this site is told why, not "unknown client". Covers both grants.
+		if ($resource !== '' && !self::resourceMatches($resource)) {
+			self::tokenError('invalid_target', self::foreignMessage($resource, []));
+
+			return;
+		}
+
+		if ($scopes !== []) {
+			self::tokenError('invalid_scope', self::foreignMessage('', $scopes));
+
+			return;
+		}
+
 		$client = self::authenticateClient($app);
 
 		if ($client === null) {
@@ -1253,7 +1397,6 @@ final class OAuthServer
 		$code     = (string) $post->getString('code', '');
 		$verifier = (string) $post->getString('code_verifier', '');
 		$redirect = (string) $post->getString('redirect_uri', '');
-		$resource = (string) $post->getString('resource', '');
 		$db       = self::db();
 
 		if ($code === '' || !preg_match('/^[A-Za-z0-9\-._~]{43,128}$/', $verifier)) {
@@ -1319,12 +1462,6 @@ final class OAuthServer
 
 		if (!hash_equals((string) $row->code_challenge, $challenge)) {
 			self::tokenError('invalid_grant', 'PKCE verification failed.');
-
-			return;
-		}
-
-		if ($resource !== '' && !self::resourceMatches($resource)) {
-			self::tokenError('invalid_target', 'This server only issues tokens for its own MCP endpoint.');
 
 			return;
 		}
@@ -1599,13 +1736,18 @@ final class OAuthServer
 	// Admin: list and revoke
 	// ------------------------------------------------------------------
 
-	/** Active authorisations, one row per app + user. */
-	public static function listAuthorisations(): array
+	/** Active authorisations, one row per app + user; only one user's when $onlyUserId is set (#62). */
+	public static function listAuthorisations(int $onlyUserId = 0): array
 	{
-		$db = self::db();
+		$db    = self::db();
+		$query = $db->getQuery(true);
+
+		if ($onlyUserId > 0) {
+			$query->where($db->quoteName('t.user_id') . ' = ' . $onlyUserId);
+		}
 
 		return $db->setQuery(
-			$db->getQuery(true)
+			$query
 				->select([
 					$db->quoteName('t.client_id'),
 					$db->quoteName('t.user_id'),
@@ -1640,6 +1782,29 @@ final class OAuthServer
 		if ($count > 0) {
 			$client = self::findClient($clientId, true);
 			self::actionLog('COM_CSMCPFORJ_ACTIONLOG_OAUTH_REVOKE', $actorId, $client ? (string) $client->client_name : $clientId);
+		}
+
+		return $count;
+	}
+
+	/**
+	 * Revoke every app connected with one user's account (#62): a Super User's
+	 * "All of this user's apps", and the account being blocked or deleted, so
+	 * the apps don't come back if the account is unblocked later.
+	 */
+	public static function revokeUserAuthorisations(int $userId, int $actorId, string $why): int
+	{
+		if ($userId <= 0) {
+			return 0;
+		}
+
+		$count = self::revokeWhere(['user_id' => $userId]);
+
+		if ($count > 0) {
+			ActivityLog::info('oauth', 'oauth.revoke', 'Revoked ' . $count . ' app token(s) of user #' . $userId . ': ' . $why . '.', [
+				'user_id' => $userId,
+				'details' => ['actor_id' => $actorId, 'tokens' => $count],
+			]);
 		}
 
 		return $count;

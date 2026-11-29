@@ -11,7 +11,6 @@ namespace Cybersalt\Component\Csmcpforj\Administrator\Field;
 
 \defined('_JEXEC') or die;
 
-use Cybersalt\Component\Csmcpforj\Administrator\MCP\Event\RegisterToolsEvent;
 use Cybersalt\Component\Csmcpforj\Administrator\MCP\ToolRegistry;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Form\Field\ListField;
@@ -35,8 +34,10 @@ final class ToolDomainsField extends ListField
 		$sources = [];
 
 		try {
+			// One listener at a time, as on the endpoint: a throwing add-on
+			// loses only its own areas, not every add-on after it.
 			$registry = new ToolRegistry();
-			Factory::getApplication()->getDispatcher()->dispatch(RegisterToolsEvent::EVENT_NAME, new RegisterToolsEvent($registry));
+			$registry->collect(Factory::getApplication()->getDispatcher());
 
 			foreach ($registry->all() as $tool) {
 				$domain          = strtolower($tool->getCategory());
@@ -51,8 +52,8 @@ final class ToolDomainsField extends ListField
 				}
 			}
 		} catch (\Throwable $e) {
-			// A broken add-on must not break the Options screen; whatever
-			// registered before it is still listed.
+			// Something outside the listeners failed; the Options screen
+			// must still open.
 		}
 
 		foreach ((array) $this->value as $saved) {

@@ -77,6 +77,9 @@ final class HtmlView extends BaseHtmlView
 	public array $oauthAuthorisations = [];
 	public string $optionsUrl = '';
 	public string $permissionsUrl = '';
+
+	/** Joomla 5.4.11 / 6.2.1+: Access Web Services is checked too (#63). */
+	public bool $apiAccessChecked = false;
 	public string $oauthMetadataUrl = '';
 	public int $oauthProblems24h = 0;
 	public string $oauthProblemsUrl = '';
@@ -115,6 +118,15 @@ final class HtmlView extends BaseHtmlView
 	/** Pro membership state for the Pro Activation card. */
 	public bool $proActivated = false;
 	public string $proEmail = '';
+
+	/** Who is looking, and what they may see and do on the account card and the apps list (#62). */
+	public int $viewerId = 0;
+	public bool $viewerIsSuper = false;
+	public bool $proIsLinker = false;
+	public bool $proCanSeeEmail = false;
+	public bool $proCanManage = false;
+	public string $proLinkerName = '';
+	public string $proLinkedAt = '';
 	/**
 	 * Pro state machine — one of:
 	 *   ''             — never activated (clean slate)
@@ -190,6 +202,7 @@ final class HtmlView extends BaseHtmlView
 		$this->oauthEnabled     = $oauth::isEnabled();
 		$this->optionsUrl       = OptionsLink::url('oauth');
 		$this->permissionsUrl   = OptionsLink::url('permissions');
+		$this->apiAccessChecked = \Cybersalt\Component\Csmcpforj\Administrator\Helper\PermissionHelper::joomlaChecksApiAccess();
 		$this->firewalls        = FirewallHelper::detect();
 		$this->connectionCheckUrl = Route::_('index.php?option=com_csmcpforj&task=dashboard.connectionCheck', false);
 		$this->claudeChecklistUrl = Route::_('index.php?option=com_csmcpforj&view=setupguide', false) . '#trouble-claudeai';
@@ -200,8 +213,13 @@ final class HtmlView extends BaseHtmlView
 			? '/.well-known/oauth-authorization-server?selftest=1'
 			: '/.well-known/oauth-protected-resource?selftest=1');
 
+		// Super Users see every user's connected apps; everyone else their own (#62).
+		$viewer                 = Factory::getApplication()->getIdentity();
+		$this->viewerId         = (int) $viewer->id;
+		$this->viewerIsSuper    = $viewer->authorise('core.admin', 'com_csmcpforj');
+
 		try {
-			$this->oauthAuthorisations = $oauth::listAuthorisations();
+			$this->oauthAuthorisations = $oauth::listAuthorisations($this->viewerIsSuper ? 0 : $this->viewerId);
 		} catch (\Throwable $e) {
 			// Tables not created yet (e.g. PostgreSQL): show none.
 			$this->oauthAuthorisations = [];
@@ -270,6 +288,22 @@ final class HtmlView extends BaseHtmlView
 		$this->proMessage        = $pro['message'];
 		$this->proPackageTitle   = $pro['package_title'];
 
+		// The purchase email is the buyer's (often an agency's), not the site's:
+		// only the user who linked it sees it. Links made before this was
+		// recorded: Super Users still see it (#62).
+		$linkedBy             = $pro['linked_by'];
+		$this->proIsLinker    = $linkedBy > 0 && $linkedBy === $this->viewerId;
+		$this->proCanSeeEmail = $this->proIsLinker || ($linkedBy === 0 && $this->viewerIsSuper);
+		$this->proCanManage   = $this->viewerIsSuper || ($this->proIsLinker && $viewer->authorise('core.manage', 'com_csmcpforj'));
+
+		if ($linkedBy > 0) {
+			$linker = Factory::getContainer()->get(\Joomla\CMS\User\UserFactoryInterface::class)->loadUserById($linkedBy);
+			$this->proLinkerName = ($linker && (int) $linker->id === $linkedBy)
+				? $linker->name . ' (' . $linker->username . ')'
+				: Text::_('COM_CSMCPFORJ_DASHBOARD_PRO_LINKED_BY_GONE');
+			$this->proLinkedAt = $pro['linked_at'];
+		}
+
 		if ($this->proStatus === 'lapsed') {
 			$this->proLapsedKind = match (true) {
 				$pro['access_reason'] === 'expired' => 'expired',
@@ -284,7 +318,7 @@ final class HtmlView extends BaseHtmlView
 		// per JOOMLA5-PLUGIN-GUIDE.md — opt in via the WebAssetManager.
 		Factory::getApplication()->getDocument()->getWebAssetManager()->useScript('bootstrap.tab');
 
-		ToolbarHelper::title(Text::_('COM_CSMCPFORJ'), 'cog');
+		ToolbarHelper::title(Text::_('COM_CSMCPFORJ_TITLE_DASHBOARD'), 'cog');
 
 		// "Browse MCP Add-ons" jumps to the catalog view. Modern Joomla 5/6
 		// fluent toolbar API — gets solid (not outline) styling so it's

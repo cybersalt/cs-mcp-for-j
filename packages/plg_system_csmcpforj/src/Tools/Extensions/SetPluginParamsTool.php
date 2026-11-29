@@ -31,7 +31,8 @@ final class SetPluginParamsTool extends AbstractTool
 	{
 		return 'Modify a Joomla plugin\'s params (its Options screen settings). Required: '
 			. 'folder, element, params. Default mode "merge" preserves existing keys not in '
-			. 'the supplied params object; mode="replace" overwrites the whole params object. '
+			. 'the supplied params object (a list you pass, such as user groups, replaces the stored list whole); '
+			. 'mode="replace" overwrites the whole params object. '
 			. 'Refuses protected core plugins outright. Refuses locked plugins by default; pass '
 			. '`allow_locked: true` to override the lock — most "locked" plugins (notably '
 			. 'plg_system_schemaorg) are legitimately user-editable through Joomla\'s admin UI.';
@@ -118,7 +119,7 @@ final class SetPluginParamsTool extends AbstractTool
 		$existing = $row['params'] ? json_decode((string) $row['params'], true) : [];
 		$existing = is_array($existing) ? $existing : [];
 
-		$merged = $mode === 'replace' ? $incoming : array_replace_recursive($existing, $incoming);
+		$merged = $mode === 'replace' ? $incoming : self::mergeParams($existing, $incoming);
 
 		$update = $this->db->getQuery(true)
 			->update($this->db->quoteName('#__extensions'))
@@ -132,8 +133,30 @@ final class SetPluginParamsTool extends AbstractTool
 			'folder'       => $folder,
 			'element'      => $element,
 			'mode'         => $mode,
-			'changed_keys' => array_keys($incoming),
+			'changed_keys' => array_values(array_filter(
+				array_keys($incoming),
+				static fn ($key): bool => !array_key_exists($key, $existing) || $existing[$key] !== ($merged[$key] ?? null)
+			)),
 			'params'       => $merged,
 		]);
+	}
+
+	/**
+	 * Merge mode: objects are merged key by key, at any depth, but a list
+	 * (user groups, IP lists, a subform's rows) is replaced whole (#64).
+	 * array_replace_recursive() merged lists by index, so ["8"] over
+	 * ["8","12"] stayed ["8","12"] and a group kept a right it seemed to lose.
+	 */
+	public static function mergeParams(array $existing, array $incoming): array
+	{
+		foreach ($incoming as $key => $value) {
+			$current = $existing[$key] ?? null;
+
+			$existing[$key] = is_array($value) && is_array($current) && !array_is_list($value) && !array_is_list($current)
+				? self::mergeParams($current, $value)
+				: $value;
+		}
+
+		return $existing;
 	}
 }

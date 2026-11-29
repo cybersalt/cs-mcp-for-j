@@ -468,6 +468,11 @@
 			readonly="true"
 			filter="string"
 		/>
+
+		<!-- Who linked the account (#62). Hidden fields only so that saving these
+		     Options keeps the values (Joomla replaces the whole params on save). -->
+		<field name="pro_linked_by" type="hidden" filter="integer" />
+		<field name="pro_linked_at" type="hidden" filter="string" />
 	</fieldset>
 
 	<!-- Standard Joomla Permissions tab: the only place to grant "Use MCP endpoint"

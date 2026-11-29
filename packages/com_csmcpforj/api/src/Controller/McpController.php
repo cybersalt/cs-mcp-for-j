@@ -12,7 +12,6 @@ namespace Cybersalt\Component\Csmcpforj\Api\Controller;
 \defined('_JEXEC') or die;
 
 use Cybersalt\Component\Csmcpforj\Administrator\Log\ActivityLog;
-use Cybersalt\Component\Csmcpforj\Administrator\MCP\Event\RegisterToolsEvent;
 use Cybersalt\Component\Csmcpforj\Administrator\MCP\Server;
 use Cybersalt\Component\Csmcpforj\Administrator\MCP\ToolAccess;
 use Cybersalt\Component\Csmcpforj\Administrator\MCP\ToolRegistry;
@@ -183,70 +182,55 @@ final class McpController extends BaseController
 	 */
 	/**
 	 * Lets every plugin register its tools, one listener at a time, so a broken
-	 * add-on costs only its own tools instead of the whole endpoint.
+	 * add-on costs only its own tools instead of the whole endpoint (see
+	 * ToolRegistry::collect()).
 	 *
-	 * A plain dispatch() runs the listeners in one loop, so a single throw (a
-	 * tool class with a parse error, a missing class after a half-finished
-	 * update, a constructor that fatals) aborted registration for everyone and
-	 * the endpoint answered every request with HTTP 500, core tools included.
-	 * Found 2026-10-19 on mcpfree when one add-on's quoting typo took MCP down
-	 * for every client. On a customer site that left no MCP route to fix it.
-	 *
-	 * Each listener now runs on its own. If one throws, the tools it had
-	 * already registered are dropped (half an add-on is worse than none), the
-	 * failure goes to the activity log naming the add-on, file and line (at
-	 * most once an hour per add-on, see registerFailureLoggedRecently()), and
-	 * the remaining listeners still run. A tool it overwrote by name cannot be
-	 * restored, but names are unique by convention (see ToolRegistry).
+	 * A failure goes to the activity log naming the add-on, file and line, at
+	 * most once an hour per add-on (see registerFailureLoggedRecently()). A
+	 * tool name registered twice keeps the first tool; the refused one is
+	 * logged the same way, once an hour per name.
 	 */
 	private function registerTools(CMSApplication $app, ToolRegistry $registry, int $userId): void
 	{
-		$dispatcher = $app->getDispatcher();
-		$event      = new RegisterToolsEvent($registry);
+		$registry->collect($app->getDispatcher(), function (callable $listener, \Throwable $e, array $dropped) use ($userId): void {
+			$addon = $this->describeListener($listener, $e);
 
-		if (!method_exists($dispatcher, 'getListeners')) {
-			$dispatcher->dispatch(RegisterToolsEvent::EVENT_NAME, $event);
-			return;
-		}
-
-		foreach ($dispatcher->getListeners(RegisterToolsEvent::EVENT_NAME) as $listener) {
-			if ($event->isStopped()) {
-				break;
+			// A broken add-on fails on every request, so log it once an
+			// hour, not once per request (2.9.2).
+			if ($this->registerFailureLoggedRecently($addon)) {
+				return;
 			}
 
-			$before = array_keys($registry->all());
+			ActivityLog::exception('mcp', 'register_tools', $e, [
+				'user_id' => $userId,
+				'subject' => $addon,
+				'details' => [
+					'addon'         => $addon,
+					'tools_dropped' => $dropped,
+					'note'          => 'This add-on was skipped; every other add-on and the core tools are still available. '
+						. 'It is skipped on every request until fixed, but logged at most once an hour.',
+				],
+			]);
+			error_log('cs-mcp-for-j: ' . $addon . ' failed to register its tools and was skipped: '
+				. get_class($e) . ': ' . $e->getMessage() . ' in ' . $e->getFile() . ':' . $e->getLine()
+				. ' (logged at most once an hour while it keeps failing)');
+		});
 
-			try {
-				$listener($event);
-			} catch (\Throwable $e) {
-				$added = array_diff(array_keys($registry->all()), $before);
+		foreach ($registry->duplicates() as $duplicate) {
+			$subject = 'duplicate tool ' . $duplicate['name'];
 
-				foreach ($added as $name) {
-					$registry->remove($name);
-				}
-
-				$addon = $this->describeListener($listener, $e);
-
-				// A broken add-on fails on every request, so log it once an
-				// hour, not once per request (2.9.2).
-				if ($this->registerFailureLoggedRecently($addon)) {
-					continue;
-				}
-
-				ActivityLog::exception('mcp', 'register_tools', $e, [
-					'user_id' => $userId,
-					'subject' => $addon,
-					'details' => [
-						'addon'         => $addon,
-						'tools_dropped' => array_values($added),
-						'note'          => 'This add-on was skipped; every other add-on and the core tools are still available. '
-							. 'It is skipped on every request until fixed, but logged at most once an hour.',
-					],
-				]);
-				error_log('cs-mcp-for-j: ' . $addon . ' failed to register its tools and was skipped: '
-					. get_class($e) . ': ' . $e->getMessage() . ' in ' . $e->getFile() . ':' . $e->getLine()
-					. ' (logged at most once an hour while it keeps failing)');
+			if ($this->registerFailureLoggedRecently($subject)) {
+				continue;
 			}
+
+			ActivityLog::warning('mcp', 'register_tools', 'Two tools are named ' . $duplicate['name']
+				. '; the first one registered is kept and the other is left out.', [
+				'user_id' => $userId,
+				'subject' => $subject,
+				'details' => $duplicate + [
+					'note' => 'Tool names must be unique across MCP for J and its add-ons. Logged at most once an hour.',
+				],
+			]);
 		}
 	}
 

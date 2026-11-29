@@ -24,6 +24,9 @@ use Joomla\CMS\Router\Route;
 $tokenUrl = htmlspecialchars($this->tokenProfileUrl, ENT_QUOTES, 'UTF-8');
 $permsUrl = $this->escape($this->permissionsUrl);
 $endpoint = htmlspecialchars($this->endpointUrl, ENT_QUOTES, 'UTF-8');
+
+// Bootstrap's modal script, for the Check connection lock-out.
+HTMLHelper::_('bootstrap.modal');
 ?>
 <?php echo FieldStyleHelper::css(); ?>
 <style>
@@ -286,6 +289,9 @@ $endpoint = htmlspecialchars($this->endpointUrl, ENT_QUOTES, 'UTF-8');
 								<?php endif; ?>
 
 								<h4 class="h6"><?php echo Text::_('COM_CSMCPFORJ_DASHBOARD_OAUTH_APPS_HEADING'); ?></h4>
+								<?php if (!$this->viewerIsSuper) : ?>
+									<p class="card-text small text-body-secondary mb-2"><?php echo Text::_('COM_CSMCPFORJ_DASHBOARD_OAUTH_APPS_OWN'); ?></p>
+								<?php endif; ?>
 								<?php if ($this->oauthAuthorisations === []) : ?>
 									<p class="card-text small text-body-secondary mb-0"><?php echo Text::_('COM_CSMCPFORJ_DASHBOARD_OAUTH_APPS_NONE'); ?></p>
 								<?php else : ?>
@@ -308,12 +314,22 @@ $endpoint = htmlspecialchars($this->endpointUrl, ENT_QUOTES, 'UTF-8');
 														<td><small><?php echo $grant->first_seen ? HTMLHelper::_('date', $grant->first_seen, Text::_('DATE_FORMAT_LC5')) : '&mdash;'; ?></small></td>
 														<td><small><?php echo $grant->last_used ? HTMLHelper::_('date', $grant->last_used, Text::_('DATE_FORMAT_LC5')) : '&mdash;'; ?></small></td>
 														<td class="text-end">
-															<form method="post" action="<?php echo Route::_('index.php?option=com_csmcpforj&task=dashboard.revokeOAuth'); ?>" class="d-inline">
-																<input type="hidden" name="client_id" value="<?php echo $this->escape((string) $grant->client_id); ?>">
-																<input type="hidden" name="user_id" value="<?php echo (int) $grant->user_id; ?>">
-																<?php echo HTMLHelper::_('form.token'); ?>
-																<button type="submit" class="btn btn-sm btn-danger text-white"><?php echo Text::_('COM_CSMCPFORJ_DASHBOARD_OAUTH_REVOKE'); ?></button>
-															</form>
+															<?php if ($this->viewerIsSuper || (int) $grant->user_id === $this->viewerId) : ?>
+																<form method="post" action="<?php echo Route::_('index.php?option=com_csmcpforj&task=dashboard.revokeOAuth'); ?>" class="d-inline">
+																	<input type="hidden" name="client_id" value="<?php echo $this->escape((string) $grant->client_id); ?>">
+																	<input type="hidden" name="user_id" value="<?php echo (int) $grant->user_id; ?>">
+																	<?php echo HTMLHelper::_('form.token'); ?>
+																	<button type="submit" class="btn btn-sm btn-danger text-white"><?php echo Text::_('COM_CSMCPFORJ_DASHBOARD_OAUTH_REVOKE'); ?></button>
+																</form>
+															<?php endif; ?>
+															<?php if ($this->viewerIsSuper) : ?>
+																<form method="post" action="<?php echo Route::_('index.php?option=com_csmcpforj&task=dashboard.revokeUserOAuth'); ?>" class="d-inline">
+																	<input type="hidden" name="user_id" value="<?php echo (int) $grant->user_id; ?>">
+																	<?php echo HTMLHelper::_('form.token'); ?>
+																	<button type="submit" class="btn btn-sm btn-secondary text-white"
+																		onclick="return confirm(<?php echo $this->escape(json_encode(Text::sprintf('COM_CSMCPFORJ_DASHBOARD_OAUTH_REVOKE_USER_CONFIRM', (string) ($grant->username ?? '#' . (int) $grant->user_id)))); ?>);"><?php echo Text::_('COM_CSMCPFORJ_DASHBOARD_OAUTH_REVOKE_USER'); ?></button>
+																</form>
+															<?php endif; ?>
 														</td>
 													</tr>
 												<?php endforeach; ?>
@@ -439,6 +455,13 @@ $endpoint = htmlspecialchars($this->endpointUrl, ENT_QUOTES, 'UTF-8');
 						<?php echo Text::_('COM_CSMCPFORJ_DASHBOARD_PERMISSIONS_API_LOGIN_BODY'); ?>
 					</div>
 
+					<?php if ($this->apiAccessChecked) : ?>
+					<div class="csmcpforj-notice mb-3">
+						<strong><?php echo Text::_('COM_CSMCPFORJ_DASHBOARD_PERMISSIONS_API_ACCESS_LABEL'); ?></strong>
+						<?php echo Text::_('COM_CSMCPFORJ_DASHBOARD_PERMISSIONS_API_ACCESS_BODY'); ?>
+					</div>
+					<?php endif; ?>
+
 					<table class="table table-sm">
 						<thead>
 							<tr>
@@ -553,6 +576,26 @@ $endpoint = htmlspecialchars($this->endpointUrl, ENT_QUOTES, 'UTF-8');
 				</div>
 			</div>
 
+			<?php // Lock-out modal while the check runs (standards): it can take several seconds. ?>
+			<div class="modal fade" id="csmcpforj-check-modal" tabindex="-1" data-bs-backdrop="static" data-bs-keyboard="false" aria-labelledby="csmcpforj-check-modal-title" aria-hidden="true">
+				<div class="modal-dialog modal-dialog-centered">
+					<div class="modal-content">
+						<div class="modal-header">
+							<h3 class="modal-title fs-5" id="csmcpforj-check-modal-title"><?php echo Text::_('COM_CSMCPFORJ_CHECK_BTN'); ?></h3>
+						</div>
+						<div class="modal-body p-3"><?php // Atum gives modal bodies no padding. ?>
+							<p class="mb-0" id="csmcpforj-check-modal-status">
+								<span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
+								<?php echo Text::_('COM_CSMCPFORJ_CHECK_MODAL_BODY'); ?>
+							</p>
+						</div>
+						<div class="modal-footer d-none" id="csmcpforj-check-modal-footer">
+							<button type="button" class="btn btn-secondary" data-bs-dismiss="modal"><?php echo Text::_('JCLOSE'); ?></button>
+						</div>
+					</div>
+				</div>
+			</div>
+
 			<?php if ($this->firewalls !== []) : ?>
 				<?php // Joomla firewalls that are known to block MCP and OAuth requests (#2). ?>
 				<div class="card mb-3">
@@ -594,6 +637,17 @@ $endpoint = htmlspecialchars($this->endpointUrl, ENT_QUOTES, 'UTF-8');
 			//     help on a blocked domain).
 			$cardBorder = $this->proStatus === 'active' ? 'border-success' : '';
 			$emailEscaped = htmlspecialchars($this->proEmail, ENT_QUOTES, 'UTF-8');
+
+			// #62: who linked it, and the Disconnect confirm. A Super User who isn't
+			// the linker is told whose link they are removing.
+			$linkedByText = $this->proLinkerName !== ''
+				? Text::sprintf('COM_CSMCPFORJ_DASHBOARD_PRO_LINKED_BY', $this->escape($this->proLinkerName),
+					$this->proLinkedAt !== '' ? HTMLHelper::_('date', $this->proLinkedAt, Text::_('DATE_FORMAT_LC4')) : '?')
+				: '';
+			$deactivateConfirm = ($this->proIsLinker || $this->proLinkerName === '')
+				? Text::_('COM_CSMCPFORJ_DASHBOARD_PRO_DEACTIVATE_CONFIRM')
+				: Text::sprintf('COM_CSMCPFORJ_DASHBOARD_PRO_DEACTIVATE_CONFIRM_OTHER', $this->proLinkerName);
+			$deactivateOnclick = 'return confirm(' . htmlspecialchars(json_encode($deactivateConfirm), ENT_QUOTES, 'UTF-8') . ');';
 			?>
 			<div class="card mb-3 <?php echo $cardBorder; ?>">
 				<div class="card-body">
@@ -639,7 +693,9 @@ $endpoint = htmlspecialchars($this->endpointUrl, ENT_QUOTES, 'UTF-8');
 
 					<p class="card-text small"><?php echo Text::_('COM_CSMCPFORJ_DASHBOARD_PRO_INTRO'); ?></p>
 
-					<?php if (!$hasEmail) : ?>
+					<?php if (!$hasEmail && !$this->viewerIsSuper) : ?>
+						<p class="card-text small text-body-secondary mb-0"><?php echo Text::_('COM_CSMCPFORJ_DASHBOARD_PRO_SUPER_ONLY'); ?></p>
+					<?php elseif (!$hasEmail) : ?>
 						<?php // === CLEAN SLATE: editable input + Activate Pro button === ?>
 						<form action="<?php echo $proSubmitUrl; ?>" method="post" class="row g-2 align-items-end">
 							<input type="hidden" name="<?php echo $proFormToken; ?>" value="1">
@@ -680,20 +736,30 @@ $endpoint = htmlspecialchars($this->endpointUrl, ENT_QUOTES, 'UTF-8');
 									</div>
 								<?php endif; ?>
 
-								<label for="pro-email" class="form-label mb-1">
-									<?php echo Text::_('COM_CSMCPFORJ_DASHBOARD_PRO_EMAIL_LABEL'); ?>
-								</label>
-								<input type="email" id="pro-email" class="form-control"
-									value="<?php echo $emailEscaped; ?>"
-									readonly>
+								<?php if ($linkedByText !== '') : ?>
+									<p class="small mb-2"><?php echo $linkedByText; ?></p>
+								<?php endif; ?>
+
+								<?php if ($this->proCanSeeEmail) : ?>
+									<label for="pro-email" class="form-label mb-1">
+										<?php echo Text::_('COM_CSMCPFORJ_DASHBOARD_PRO_EMAIL_LABEL'); ?>
+									</label>
+									<input type="email" id="pro-email" class="form-control"
+										value="<?php echo $emailEscaped; ?>"
+										readonly>
+								<?php else : ?>
+									<p class="small text-body-secondary mb-0">
+										<?php echo Text::_($linkedByText !== '' ? 'COM_CSMCPFORJ_DASHBOARD_PRO_EMAIL_LINKER_ONLY' : 'COM_CSMCPFORJ_DASHBOARD_PRO_EMAIL_SUPER_ONLY'); ?>
+									</p>
+								<?php endif; ?>
 							</div>
 
 							<div class="col-12">
-								<?php if ($this->proStatus === 'active') : ?>
+								<?php if ($this->proStatus === 'active' && $this->proCanManage) : ?>
 									<form action="<?php echo $proDeactivate; ?>" method="post">
 										<input type="hidden" name="<?php echo $proFormToken; ?>" value="1">
 										<button type="submit" class="btn btn-danger text-white w-100"
-											onclick="return confirm('<?php echo Text::_('COM_CSMCPFORJ_DASHBOARD_PRO_DEACTIVATE_CONFIRM', true); ?>');">
+											onclick="<?php echo $deactivateOnclick; ?>">
 											<span class="icon-remove" aria-hidden="true"></span>
 											<?php echo Text::_('COM_CSMCPFORJ_DASHBOARD_PRO_DEACTIVATE'); ?>
 										</button>
@@ -732,6 +798,7 @@ $endpoint = htmlspecialchars($this->endpointUrl, ENT_QUOTES, 'UTF-8');
 						// scheduled recheck. The button also covers the "I'm Active
 						// but my package_title looks stale" case — cheap to click.
 						?>
+						<?php if ($this->viewerIsSuper) : ?>
 						<form action="<?php echo $proRefresh; ?>" method="post" class="mt-2">
 							<input type="hidden" name="<?php echo $proFormToken; ?>" value="1">
 							<button type="submit" class="btn btn-success text-white w-100">
@@ -742,6 +809,7 @@ $endpoint = htmlspecialchars($this->endpointUrl, ENT_QUOTES, 'UTF-8');
 								<?php echo Text::_('COM_CSMCPFORJ_DASHBOARD_PRO_REFRESH_HINT'); ?>
 							</small>
 						</form>
+						<?php endif; ?>
 
 						<?php
 						// Second button below the primary state-specific action:
@@ -749,11 +817,11 @@ $endpoint = htmlspecialchars($this->endpointUrl, ENT_QUOTES, 'UTF-8');
 						// it visually parallels the primary CTA (Renew / Register).
 						// Active state has its own big Deactivate button as the
 						// primary action; no need to duplicate here.
-						if ($this->proStatus !== 'active') : ?>
+						if ($this->proStatus !== 'active' && $this->proCanManage) : ?>
 							<form action="<?php echo $proDeactivate; ?>" method="post" class="mt-2">
 								<input type="hidden" name="<?php echo $proFormToken; ?>" value="1">
 								<button type="submit" class="btn btn-danger text-white w-100"
-									onclick="return confirm('<?php echo Text::_('COM_CSMCPFORJ_DASHBOARD_PRO_DEACTIVATE_CONFIRM', true); ?>');">
+									onclick="<?php echo $deactivateOnclick; ?>">
 									<span class="icon-remove" aria-hidden="true"></span>
 									<?php echo Text::_('COM_CSMCPFORJ_DASHBOARD_PRO_DISCONNECT_BTN'); ?>
 								</button>
@@ -1138,9 +1206,37 @@ document.addEventListener('DOMContentLoaded', function () {
 		});
 	};
 
+	// Lock-out modal (standards): static backdrop, no Esc, closes itself on
+	// success and shows the error in place on failure.
+	var modalEl  = document.getElementById('csmcpforj-check-modal');
+	var modal    = modalEl && window.bootstrap && window.bootstrap.Modal ? window.bootstrap.Modal.getOrCreateInstance(modalEl) : null;
+	var status   = document.getElementById('csmcpforj-check-modal-status');
+	var footer   = document.getElementById('csmcpforj-check-modal-footer');
+	var waitHtml = status ? status.innerHTML : '';
+
+	// Bootstrap ignores hide() while the modal is still fading in, and a fast
+	// check can finish before that: close it once it is fully shown.
+	var shown = false, finished = false;
+	var closeModal = function () {
+		finished = true;
+		if (modal && shown) { modal.hide(); }
+	};
+
+	if (modal) {
+		modalEl.addEventListener('shown.bs.modal', function () { shown = true; if (finished) { modal.hide(); } });
+		modalEl.addEventListener('hidden.bs.modal', function () { shown = false; });
+	}
+
 	btn.addEventListener('click', function () {
 		btn.disabled = true;
 		out.innerHTML = '<li class="text-body-secondary">' + esc(running) + '</li>';
+
+		if (modal) {
+			finished = false;
+			status.innerHTML = waitHtml;
+			footer.classList.add('d-none');
+			modal.show();
+		}
 
 		var body = new FormData();
 		body.append(<?php echo json_encode(\Joomla\CMS\Session\Session::getFormToken()); ?>, '1');
@@ -1152,8 +1248,17 @@ document.addEventListener('DOMContentLoaded', function () {
 					return '<li class="mb-2"><span class="' + (c.ok ? 'text-success' : 'text-danger') + '">' + (c.ok ? '&#10003; ' : '&#10007; ')
 						+ '<strong>' + esc(c.label) + '</strong></span><br><span class="text-body-secondary">' + esc(c.detail) + '</span></li>';
 				}).join('');
+
+				closeModal();
 			})
-			.catch(function () { out.innerHTML = '<li class="text-danger">' + esc(failed) + '</li>'; })
+			.catch(function () {
+				out.innerHTML = '<li class="text-danger">' + esc(failed) + '</li>';
+
+				if (modal) {
+					status.innerHTML = '<span class="text-danger">' + esc(failed) + '</span>';
+					footer.classList.remove('d-none');
+				}
+			})
 			.then(function () { btn.disabled = false; });
 	});
 });

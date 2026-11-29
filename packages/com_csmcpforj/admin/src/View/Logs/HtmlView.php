@@ -72,7 +72,7 @@ final class HtmlView extends BaseHtmlView
 		$toolbar = Toolbar::getInstance('toolbar');
 		$token   = Session::getFormToken();
 
-		ToolbarHelper::title(Text::_('COM_CSMCPFORJ_LOGS_TITLE'), 'list');
+		ToolbarHelper::title(Text::_('COM_CSMCPFORJ_TITLE_LOGS'), 'list');
 
 		$toolbar->linkButton('refresh', 'COM_CSMCPFORJ_LOGS_BTN_REFRESH')
 			->url(Route::_('index.php?option=com_csmcpforj&view=logs', false))

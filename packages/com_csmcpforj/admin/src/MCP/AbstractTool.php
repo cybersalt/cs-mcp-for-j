@@ -114,13 +114,35 @@ abstract class AbstractTool implements ToolInterface
 	 *     → readOnlyHint=false, destructiveHint=false, idempotentHint=false
 	 *   update_* / set_* / enable_* / disable_* / reset_* / install_*
 	 *     → readOnlyHint=false, destructiveHint=false, idempotentHint=true
-	 *   anything else
-	 *     → readOnlyHint=false, destructiveHint=false (treat as write but
-	 *       unknown, safest default for the read-only-mode filter)
+	 *   anything else (search_*, count_*, publish_*...)
+	 *     → read-only when getRequiredPermission() isn't 'write', otherwise
+	 *       readOnlyHint=false, destructiveHint=false
+	 *
+	 * A tool that needs 'write' is never marked read-only, whatever its name.
+	 *
+	 * Before 2.15.0 an unknown verb always counted as a write, so a read tool
+	 * named search_* or count_* vanished in read-only mode and from read-only
+	 * Tool access rules (reported by Brent Cordis, Proclaim discussion #2420).
+	 * The permission is the better signal: a tool that needs only Use already
+	 * runs for users who may not write.
+	 *
+	 * Declaring getMcpAnnotations() in the tool itself is still best.
 	 *
 	 * @return array<string, bool|string>
 	 */
 	public function getMcpAnnotations(): array
+	{
+		$annotations = $this->annotationsFromName();
+
+		if (!empty($annotations['readOnlyHint']) && $this->getRequiredPermission() === 'write') {
+			$annotations['readOnlyHint'] = false;
+		}
+
+		return $annotations;
+	}
+
+	/** @return array<string, bool|string> */
+	private function annotationsFromName(): array
 	{
 		$name = $this->getName();
 
@@ -180,12 +202,14 @@ abstract class AbstractTool implements ToolInterface
 			];
 		}
 
-		// Unknown verb — assume write, non-destructive. Safe default for the
-		// read-only-mode filter (will be excluded as "not read-only").
+		// Unknown verb: the permission decides. A Use-only tool reads; any
+		// other is treated as a non-destructive write.
+		$reads = $this->getRequiredPermission() !== 'write';
+
 		return [
-			'readOnlyHint'    => false,
+			'readOnlyHint'    => $reads,
 			'destructiveHint' => false,
-			'idempotentHint'  => false,
+			'idempotentHint'  => $reads,
 			'openWorldHint'   => false,
 		];
 	}

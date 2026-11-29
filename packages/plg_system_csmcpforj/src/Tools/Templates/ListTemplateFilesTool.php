@@ -62,7 +62,10 @@ final class ListTemplateFilesTool extends AbstractTool
 		$subpath  = trim((string) ($arguments['subpath'] ?? ''));
 		$limit    = max(1, min(5000, (int) ($arguments['limit'] ?? 500)));
 
-		$rootAbsolute = $this->resolveTemplatePath($clientId, $template, $subpath, true, false);
+		// mustExist=false: the trait's must-exist check accepts files only, so it
+		// refused every folder (#57). A missing path is still refused there, and
+		// the jail check still runs; a file is refused just below.
+		$rootAbsolute = $this->resolveTemplatePath($clientId, $template, $subpath, false, false);
 		if (!is_dir($rootAbsolute)) {
 			return ToolResult::error('Listing target is not a directory: ' . $subpath);
 		}

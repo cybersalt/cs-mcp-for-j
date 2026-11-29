@@ -119,7 +119,7 @@ final class HtmlView extends BaseHtmlView
 			));
 		}
 
-		ToolbarHelper::title(Text::_('COM_CSMCPFORJ_CATALOG_TITLE'), 'cog');
+		ToolbarHelper::title(Text::_('COM_CSMCPFORJ_TITLE_CATALOG'), 'cog');
 
 		$toolbar = Toolbar::getInstance('toolbar');
 		$toolbar->linkButton('dashboard', 'COM_CSMCPFORJ_TOOLBAR_DASHBOARD')

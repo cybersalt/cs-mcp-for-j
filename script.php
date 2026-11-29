@@ -180,6 +180,7 @@ class Pkg_csmcpforjInstallerScript implements InstallerScriptInterface
 			$this->ensureApiAuthorizationPreserved();
 			$this->migrateLegacyCatalogUrl();
 			$this->ensureOAuthSchema();
+			$this->ensureApiAccessForMcpGroups();
 			$this->stampDownloadId();
 		} catch (\Throwable $e) {
 			// Surface unexpected install errors instead of silently swallowing.
@@ -224,6 +225,61 @@ class Pkg_csmcpforjInstallerScript implements InstallerScriptInterface
 				$class::ensureSchema(Factory::getContainer()->get(DatabaseInterface::class));
 			}
 		}
+	}
+
+	/**
+	 * Joomla 5.4.11 / 6.2.1 (#63): every API request also needs Access Web
+	 * Services (core.api) on the component, or Joomla answers 403 before MCP
+	 * for J runs. Joomla's own update copied Access Administration Interface
+	 * into it, which misses groups allowed only "Use MCP endpoint". Allow it on
+	 * MCP for J alone for the groups the owner allowed to use MCP for J, so they
+	 * keep working. A value already set (Allow or Deny) is never changed.
+	 * Idempotent; the rules are left alone when nothing needs adding.
+	 */
+	private function ensureApiAccessForMcpGroups(): void
+	{
+		$db  = Factory::getContainer()->get(DatabaseInterface::class);
+		$row = $db->setQuery(
+			$db->getQuery(true)
+				->select($db->quoteName(['id', 'rules']))
+				->from($db->quoteName('#__assets'))
+				->where($db->quoteName('name') . ' = ' . $db->quote('com_csmcpforj'))
+		)->loadObject();
+
+		if (!$row) {
+			return;
+		}
+
+		$rules = json_decode((string) $row->rules, true);
+
+		if (!is_array($rules)) {
+			return;
+		}
+
+		$api   = is_array($rules['core.api'] ?? null) ? $rules['core.api'] : [];
+		$added = false;
+
+		foreach (['csmcpforj.use', 'csmcpforj.write'] as $action) {
+			foreach ((array) ($rules[$action] ?? []) as $groupId => $value) {
+				if ((int) $value === 1 && !array_key_exists($groupId, $api)) {
+					$api[$groupId] = 1;
+					$added         = true;
+				}
+			}
+		}
+
+		if (!$added) {
+			return;
+		}
+
+		$rules['core.api'] = $api;
+
+		$db->setQuery(
+			$db->getQuery(true)
+				->update($db->quoteName('#__assets'))
+				->set($db->quoteName('rules') . ' = ' . $db->quote(json_encode($rules, JSON_FORCE_OBJECT)))
+				->where($db->quoteName('id') . ' = ' . (int) $row->id)
+		)->execute();
 	}
 
 	/**

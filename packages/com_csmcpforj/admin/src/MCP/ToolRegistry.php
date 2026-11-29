@@ -11,14 +11,93 @@ namespace Cybersalt\Component\Csmcpforj\Administrator\MCP;
 
 \defined('_JEXEC') or die;
 
+use Cybersalt\Component\Csmcpforj\Administrator\MCP\Event\RegisterToolsEvent;
+use Joomla\Event\DispatcherInterface;
+
 final class ToolRegistry
 {
 	/** @var array<string, ToolInterface> */
 	private array $tools = [];
 
+	/** @var array<int, array{name: string, kept: string, refused: string}> */
+	private array $duplicates = [];
+
+	/**
+	 * The first tool registered under a name keeps it. Before 2.15.0 a second
+	 * one silently replaced it, so an add-on could hide a core tool (or another
+	 * add-on's) without anyone noticing. A refused duplicate is recorded for
+	 * the activity log (see duplicates()).
+	 */
 	public function register(ToolInterface $tool): void
 	{
-		$this->tools[$tool->getName()] = $tool;
+		$name = $tool->getName();
+
+		if (isset($this->tools[$name])) {
+			$this->duplicates[] = [
+				'name'    => $name,
+				'kept'    => get_class($this->tools[$name]),
+				'refused' => get_class($tool),
+			];
+			return;
+		}
+
+		$this->tools[$name] = $tool;
+	}
+
+	/** @return array<int, array{name: string, kept: string, refused: string}> */
+	public function duplicates(): array
+	{
+		return $this->duplicates;
+	}
+
+	/**
+	 * Lets every plugin register its tools, one listener at a time, so a broken
+	 * add-on costs only its own tools. Used by the MCP endpoint and by Options →
+	 * Tool access, which must list the same tools.
+	 *
+	 * A plain dispatch() runs the listeners in one loop, so a single throw (a
+	 * tool class with a parse error, a missing class after a half-finished
+	 * update, a constructor that fatals) stops every listener after it. On the
+	 * endpoint that once took MCP down for every client (2026-10-19, mcpfree);
+	 * on the Options page it dropped later add-ons from the Tool access list
+	 * (reported by Brent Cordis, Proclaim discussion #2420).
+	 *
+	 * If a listener throws, the tools it had already registered are dropped
+	 * (half an add-on is worse than none) and $onFailure gets the listener, the
+	 * error and the dropped names. The remaining listeners still run.
+	 *
+	 * @param callable(callable, \Throwable, array<int, string>): void|null $onFailure
+	 */
+	public function collect(DispatcherInterface $dispatcher, ?callable $onFailure = null): void
+	{
+		$event = new RegisterToolsEvent($this);
+
+		if (!method_exists($dispatcher, 'getListeners')) {
+			$dispatcher->dispatch(RegisterToolsEvent::EVENT_NAME, $event);
+			return;
+		}
+
+		foreach ($dispatcher->getListeners(RegisterToolsEvent::EVENT_NAME) as $listener) {
+			if ($event->isStopped()) {
+				break;
+			}
+
+			$before = array_keys($this->tools);
+
+			try {
+				$listener($event);
+			} catch (\Throwable $e) {
+				$added = array_values(array_diff(array_keys($this->tools), $before));
+
+				foreach ($added as $name) {
+					$this->remove($name);
+				}
+
+				if ($onFailure !== null) {
+					$onFailure($listener, $e, $added);
+				}
+			}
+		}
 	}
 
 	/** Used to drop a failed add-on's partial registrations. */

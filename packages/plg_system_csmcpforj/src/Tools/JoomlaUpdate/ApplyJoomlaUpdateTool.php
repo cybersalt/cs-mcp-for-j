@@ -250,6 +250,10 @@ final class ApplyJoomlaUpdateTool extends AbstractTool
 			);
 		}
 
+		// The core files that template overrides shadow, as they are before the
+		// update, for the override check after it (#58).
+		$overridesBefore = $this->overrideCoreList();
+
 		// From here on the site is being changed. JPATH_ROOT, not JPATH_BASE:
 		// in the API application JPATH_BASE is the api/ folder.
 		try {
@@ -276,6 +280,7 @@ final class ApplyJoomlaUpdateTool extends AbstractTool
 			'to'         => $latest,
 			'package'    => $tmpPath . '/' . $basename,
 			'extractdir' => $package['extractdir'],
+			'overrides'  => $overridesBefore,
 		]);
 		$this->flushOpcache();
 
@@ -339,6 +344,7 @@ final class ApplyJoomlaUpdateTool extends AbstractTool
 		}
 
 		$sourceReset = method_exists($model, 'resetUpdateSource') ? $model->resetUpdateSource() : null;
+		$overrides   = $this->recordChangedOverrides($marker['overrides'] ?? null);
 
 		$this->cleanUpPackage((string) ($marker['package'] ?? ''), (string) ($marker['extractdir'] ?? ''));
 		$this->cleanUp($from);
@@ -384,6 +390,8 @@ final class ApplyJoomlaUpdateTool extends AbstractTool
 		if ($sourceReset === true) {
 			$result['update_channel'] = 'Joomla switched its update channel back to "Default".';
 		}
+
+		$result['template_overrides'] = $overrides;
 
 		if ($marker === []) {
 			$result['note'] = 'This finished an upgrade started elsewhere, so the downloaded package '
@@ -484,8 +492,10 @@ final class ApplyJoomlaUpdateTool extends AbstractTool
 	/**
 	 * What the web UI's cleanUp() does, without the session it relies on:
 	 * remove the leftover marker files, drop the namespace map so new classes
-	 * are found, and fire onJoomlaAfterUpdate (the template override checker
-	 * listens for it). The package itself goes through cleanUpPackage().
+	 * are found, and fire onJoomlaAfterUpdate for anything else that listens.
+	 * Joomla's template override checker can't use it here (its "before" list
+	 * lives in a session the API doesn't keep), so recordChangedOverrides()
+	 * does its work. The package itself goes through cleanUpPackage().
 	 */
 	private function cleanUp(string $fromVersion): void
 	{
@@ -506,6 +516,151 @@ final class ApplyJoomlaUpdateTool extends AbstractTool
 			Factory::getApplication()->getDispatcher()->dispatch('onJoomlaAfterUpdate', $event);
 		} catch (\Throwable $e) {
 			// The override check is a convenience; the update itself is done.
+		}
+	}
+
+	/**
+	 * What Joomla's "Installer - Override" plugin stores before an update: for
+	 * each template override, the MD5 of the core file it shadows. The plugin
+	 * keeps it in the session, which an API request doesn't carry to the
+	 * second call, so after an update through this tool Templates → Updated
+	 * Files stayed empty (#58). The tool keeps it in its marker file instead.
+	 * Null when that plugin is switched off (Joomla records nothing then) or
+	 * the list can't be read.
+	 *
+	 * @return array<int, array<string, mixed>>|null
+	 */
+	private function overrideCoreList(): ?array
+	{
+		if (!PluginHelper::isEnabled('installer', 'override')) {
+			return null;
+		}
+
+		try {
+			$list = $this->getModel('com_templates', 'Template')->getCoreList();
+		} catch (\Throwable $e) {
+			return null;
+		}
+
+		$files = [];
+
+		foreach ((array) $list as $item) {
+			$files[] = [
+				'id'           => (string) $item->id,
+				'client'       => (int) $item->client,
+				'template'     => (string) $item->template,
+				'extension_id' => (int) $item->extension_id,
+				'coreFile'     => $item->coreFile === null ? null : (string) $item->coreFile,
+			];
+		}
+
+		return $files;
+	}
+
+	/**
+	 * After the upgrade: record the overrides whose core file changed, as the
+	 * plugin's onJoomlaAfterUpdate does after a web update (same rows in
+	 * #__template_overrides, action "Joomla Update", state 0 = not reviewed),
+	 * and say which they are.
+	 */
+	private function recordChangedOverrides(mixed $before): array
+	{
+		if (!\is_array($before)) {
+			return ['checked' => false, 'note' => PluginHelper::isEnabled('installer', 'override')
+				? 'Not checked: the list from before the update is missing (the update was started elsewhere or by an older MCP for J).'
+				: 'Not checked: the "Installer - Override" plugin is switched off, so Joomla records no override changes.'];
+		}
+
+		$after = $this->overrideCoreList();
+
+		if ($after === null) {
+			return ['checked' => false, 'note' => 'Not checked: the template override list could not be read after the update.'];
+		}
+
+		$previous = [];
+
+		foreach ($before as $file) {
+			$previous[$file['extension_id'] . ':' . $file['id']] = $file['coreFile'] ?? null;
+		}
+
+		$changed = array_values(array_filter(
+			$after,
+			static fn (array $file): bool => \array_key_exists($file['extension_id'] . ':' . $file['id'], $previous)
+				&& $previous[$file['extension_id'] . ':' . $file['id']] !== $file['coreFile']
+		));
+
+		if ($changed !== []) {
+			$this->saveOverrideRows($changed);
+		}
+
+		$byTemplate = [];
+
+		foreach ($changed as $file) {
+			$byTemplate[$file['template']][] = (string) base64_decode($file['id']);
+		}
+
+		return [
+			'checked'        => true,
+			'changed'        => \count($changed),
+			'by_template'    => $byTemplate,
+			'note'           => $changed === []
+				? 'None of the template overrides shadow a core file that this update changed.'
+				: \count($changed) . ' template override(s) shadow core files that this update changed. They are listed in the '
+					. 'Joomla admin under System → Site Templates → (template) → Updated Files, as after a web update; review each one.',
+		];
+	}
+
+	/** The rows Joomla's override plugin writes (saveOverrides), one per changed override. */
+	private function saveOverrideRows(array $files): void
+	{
+		$db  = Factory::getContainer()->get(\Joomla\Database\DatabaseInterface::class);
+		$now = Factory::getDate()->toSql();
+
+		foreach ($files as $file) {
+			$id       = (string) $file['id'];
+			$exid     = (int) $file['extension_id'];
+			$modified = $file['coreFile'] === null ? null : $now;
+			$action   = 'Joomla Update';
+
+			$exists = (int) $db->setQuery(
+				$db->getQuery(true)
+					->select('COUNT(*)')
+					->from($db->quoteName('#__template_overrides'))
+					->where($db->quoteName('hash_id') . ' = :id')
+					->where($db->quoteName('extension_id') . ' = :exid')
+					->bind(':id', $id)
+					->bind(':exid', $exid, \Joomla\Database\ParameterType::INTEGER)
+			)->loadResult();
+
+			if ($exists > 0) {
+				$db->setQuery(
+					$db->getQuery(true)
+						->update($db->quoteName('#__template_overrides'))
+						->set($db->quoteName('modified_date') . ' = :modified')
+						->set($db->quoteName('action') . ' = :action')
+						->set($db->quoteName('state') . ' = 0')
+						->where($db->quoteName('hash_id') . ' = :id')
+						->where($db->quoteName('extension_id') . ' = :exid')
+						->bind(':modified', $modified)
+						->bind(':action', $action)
+						->bind(':id', $id)
+						->bind(':exid', $exid, \Joomla\Database\ParameterType::INTEGER)
+				)->execute();
+
+				continue;
+			}
+
+			$row = (object) [
+				'template'      => (string) $file['template'],
+				'hash_id'       => $id,
+				'action'        => $action,
+				'created_date'  => $now,
+				'modified_date' => $modified,
+				'extension_id'  => $exid,
+				'state'         => 0,
+				'client_id'     => (int) $file['client'],
+			];
+			$db->insertObject('#__template_overrides', $row);
 		}
 	}
 

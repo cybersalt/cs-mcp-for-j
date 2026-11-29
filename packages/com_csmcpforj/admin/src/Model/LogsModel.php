@@ -34,7 +34,7 @@ final class LogsModel extends ListModel
 				'subject', 'a.subject',
 				'elapsed_ms', 'a.elapsed_ms',
 				'username', 'u.username',
-				'since', 'request_id', 'user_id',
+				'since', 'request_id', 'user_id', 'summary', 'elapsed', 'log_id',
 			];
 		}
 
@@ -49,7 +49,7 @@ final class LogsModel extends ListModel
 
 	protected function getStoreId($id = ''): string
 	{
-		foreach (['search', 'status', 'source', 'event', 'since', 'request_id', 'user_id'] as $f) {
+		foreach (['search', 'status', 'source', 'event', 'since', 'request_id', 'user_id', 'summary', 'elapsed', 'log_id'] as $f) {
 			$id .= ':' . $this->getState('filter.' . $f);
 		}
 
@@ -277,6 +277,26 @@ final class LogsModel extends ListModel
 
 		if ($userId > 0) {
 			$query->where($db->quoteName('a.user_id') . ' = :uid')->bind(':uid', $userId, ParameterType::INTEGER);
+		}
+
+		// One filter per column (standards): Summary, Elapsed and ID.
+		$summary = trim((string) $this->getState('filter.summary'));
+
+		if ($summary !== '') {
+			$summaryLike = '%' . str_replace(['\\', '%', '_'], ['\\\\', '\%', '\_'], $summary) . '%';
+			$query->where($db->quoteName('a.summary') . ' LIKE :summary')->bind(':summary', $summaryLike);
+		}
+
+		$slowerThan = (int) $this->getState('filter.elapsed');
+
+		if (in_array($slowerThan, [1000, 5000, 30000], true)) {
+			$query->where($db->quoteName('a.elapsed_ms') . ' >= :slower')->bind(':slower', $slowerThan, ParameterType::INTEGER);
+		}
+
+		$logId = (int) $this->getState('filter.log_id');
+
+		if ($logId > 0) {
+			$query->where($db->quoteName('a.id') . ' = :logid')->bind(':logid', $logId, ParameterType::INTEGER);
 		}
 
 		$seconds = match ((string) $this->getState('filter.since')) {

@@ -90,7 +90,7 @@ final class HtmlView extends BaseHtmlView
 		// Dashboard view uses for its Setup Methods tabs.
 		Factory::getApplication()->getDocument()->getWebAssetManager()->useScript('bootstrap.tab');
 
-		ToolbarHelper::title(Text::_('COM_CSMCPFORJ_SETUPGUIDE_TITLE'), 'cog');
+		ToolbarHelper::title(Text::_('COM_CSMCPFORJ_TITLE_SETUPGUIDE'), 'cog');
 
 		$toolbar = Toolbar::getInstance('toolbar');
 		$toolbar->linkButton('dashboard', 'COM_CSMCPFORJ_TOOLBAR_DASHBOARD')
