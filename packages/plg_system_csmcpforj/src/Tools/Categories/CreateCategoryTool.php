@@ -130,14 +130,31 @@ final class CreateCategoryTool extends AbstractTool
 
 		$model->setState($model->getName() . '.extension', $extension);
 
-		$result = $this->ctWithVersionNote($versionNote, fn (): array => $this->saveAdminModel($model, $data));
+		$maxIdBefore = $this->ctMaxCategoryId();
+		$result      = $this->ctWithVersionNote($versionNote, fn (): array => $this->saveAdminModel($model, $data));
+
+		// #47: a plugin that throws after the row is stored leaves it saved with
+		// an empty path and no id in the model state. Find it, finish the save.
+		$pathRebuilt = false;
+		if (!$result['ok']) {
+			$storedId = $result['id'] > 0 ? $result['id'] : $this->ctFindNewCategory($maxIdBefore, $extension, $parentId, $title);
+
+			if ($storedId > 0) {
+				$result['id'] = $storedId;
+				$pathRebuilt  = $this->ctRebuildCategoryPath($model, $storedId);
+			}
+		}
+
 		if ($result['id'] <= 0) {
 			return ToolResult::error('com_categories rejected the category: ' . ($result['error'] ?: 'unknown error'));
 		}
 
 		$response = ['ok' => true, 'id' => $result['id'], 'title' => $title, 'alias' => $alias, 'extension' => $extension];
-		if (!$result['ok'] && $result['error'] !== '') {
-			$response['post_save_warning'] = $result['error'];
+		if (!$result['ok']) {
+			$response['post_save_warning'] = 'The category was saved'
+				. ($pathRebuilt ? ' and its path was built' : ', but its path could not be built (open and save it once in the admin)')
+				. '. A plugin reported an error after the save: ' . ($result['error'] ?: 'unknown error')
+				. (array_key_exists('associations', $data) ? ' Language associations were not saved; set them with update_category.' : '');
 		}
 		return ToolResult::json($response);
 	}

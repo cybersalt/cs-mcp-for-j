@@ -35,7 +35,9 @@ final class ListTemplateFilesTool extends AbstractTool
 			. '(media/templates/<client>/<template>/). Returns an array of {path, size, mtime} '
 			. 'with paths relative to the template root, suitable to feed back to '
 			. 'read_template_file or write_template_file. Use this to discover what files exist '
-			. 'before reading or writing — e.g. find css/user.css before adding custom CSS.';
+			. 'before reading or writing — e.g. find css/user.css before adding custom CSS. '
+			. 'Older-style templates with no media folder (e.g. Helix) are listed from their own '
+			. 'templates/<template>/ folder (location "template", Super Users only).';
 	}
 
 	public function getInputSchema(): array
@@ -46,6 +48,7 @@ final class ListTemplateFilesTool extends AbstractTool
 			'properties' => [
 				'client'   => ['type' => 'string', 'enum' => ['site', 'administrator'], 'description' => 'Optional. "site" (default) or "administrator".'],
 				'template' => ['type' => 'string', 'description' => 'Template short element name, e.g. "cassiopeia", "atum", "cassiopeia-child".'],
+				'location' => $this->locationSchema(),
 				'subpath'  => ['type' => 'string', 'description' => 'Optional. Subdirectory within the template root to scope the listing (e.g. "css" or "html/com_content"). Default = root.'],
 				'limit'    => ['type' => 'integer', 'description' => 'Optional. Cap on returned entries (default 500).'],
 			],
@@ -61,17 +64,18 @@ final class ListTemplateFilesTool extends AbstractTool
 		$template = $this->requireString($arguments, 'template');
 		$subpath  = trim((string) ($arguments['subpath'] ?? ''));
 		$limit    = max(1, min(5000, (int) ($arguments['limit'] ?? 500)));
+		$root     = $this->selectTemplateRoot($clientId, $template, $arguments, $actor);
 
 		// mustExist=false: the trait's must-exist check accepts files only, so it
 		// refused every folder (#57). A missing path is still refused there, and
 		// the jail check still runs; a file is refused just below.
-		$rootAbsolute = $this->resolveTemplatePath($clientId, $template, $subpath, false, false);
+		$rootAbsolute = $this->resolveTemplatePath($clientId, $template, $subpath, false, false, $root['root']);
 		if (!is_dir($rootAbsolute)) {
 			return ToolResult::error('Listing target is not a directory: ' . $subpath);
 		}
 
 		// Anchor for "relative to template root" path calculation.
-		$jailRoot = realpath(JPATH_ROOT . '/media/templates/' . ($clientId === 1 ? 'administrator' : 'site') . '/' . $template);
+		$jailRoot = realpath($root['root']);
 		$jailLen  = strlen((string) $jailRoot) + 1;
 
 		$files = [];
@@ -101,8 +105,9 @@ final class ListTemplateFilesTool extends AbstractTool
 		return ToolResult::json([
 			'client'     => $clientId === 1 ? 'administrator' : 'site',
 			'template'   => $template,
+			'location'   => $root['location'],
 			'subpath'    => $subpath,
-			'root'       => 'media/templates/' . ($clientId === 1 ? 'administrator' : 'site') . '/' . $template . ($subpath !== '' ? '/' . $subpath : ''),
+			'root'       => $root['label'] . ($subpath !== '' ? '/' . $subpath : ''),
 			'count'      => count($files),
 			'limit'      => $limit,
 			'files'      => $files,

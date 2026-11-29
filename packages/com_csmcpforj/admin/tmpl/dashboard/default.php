@@ -43,6 +43,7 @@ HTMLHelper::_('bootstrap.modal');
 	   also useful when the placeholder is showing (nothing to hide there
 	   but the transition looks intentional). The blur is deliberately
 	   heavy enough to defeat frame-grab OCR at normal reading distances. */
+	/* Light mode; Atum dark mode below. */
 	.csmcpforj-token-mark {
 		background-color: #fff3cd;
 		color: #664d03;
@@ -163,15 +164,14 @@ HTMLHelper::_('bootstrap.modal');
 		margin-bottom: 0;
 	}
 
-	/* Atum dark mode */
-	[data-bs-theme="dark"] .csmcpforj-token-mark,
-	.atum-dark .csmcpforj-token-mark {
+	/* Atum dark mode: Atum doesn't switch Bootstrap's *-subtle tokens, so
+	   the pills get their dark colours here (checked on Joomla 6.2.1). */
+	[data-bs-theme="dark"] .csmcpforj-token-mark {
 		background-color: #664d03;
 		color: #ffecb5;
 		border-color: #997404;
 	}
-	[data-bs-theme="dark"] .csmcpforj-token-mark-empty,
-	.atum-dark .csmcpforj-token-mark-empty {
+	[data-bs-theme="dark"] .csmcpforj-token-mark-empty {
 		background-color: #343a40;
 		color: #adb5bd;
 		border-color: #495057;
@@ -211,7 +211,7 @@ HTMLHelper::_('bootstrap.modal');
 						</label>
 						<div class="input-group">
 							<input type="password" class="form-control" id="csmcpforj-token-input-<?php echo $suffix; ?>" placeholder="sha256:42:abc123def456..." autocomplete="off" data-csmcpforj-token-input>
-							<button type="button" class="btn btn-outline-secondary" data-csmcpforj-token-toggle title="<?php echo htmlspecialchars(Text::_('COM_CSMCPFORJ_DASHBOARD_TOKEN_INPUT_TOGGLE_SHOW'), ENT_QUOTES, 'UTF-8'); ?>">
+							<button type="button" class="btn btn-secondary" data-csmcpforj-token-toggle title="<?php echo htmlspecialchars(Text::_('COM_CSMCPFORJ_DASHBOARD_TOKEN_INPUT_TOGGLE_SHOW'), ENT_QUOTES, 'UTF-8'); ?>">
 								<span class="icon-eye" aria-hidden="true"></span>
 							</button>
 							<button type="button" class="btn btn-danger text-white d-none" data-csmcpforj-token-clear title="<?php echo htmlspecialchars(Text::_('COM_CSMCPFORJ_DASHBOARD_TOKEN_INPUT_CLEAR'), ENT_QUOTES, 'UTF-8'); ?>">

@@ -23,6 +23,7 @@ use Joomla\CMS\Router\Route;
 use Joomla\CMS\Toolbar\Toolbar;
 use Joomla\CMS\Toolbar\ToolbarHelper;
 use Joomla\CMS\Uri\Uri;
+use Joomla\Database\DatabaseInterface;
 
 /**
  * Dashboard view.
@@ -174,6 +175,70 @@ final class HtmlView extends BaseHtmlView
 		],
 	];
 
+	/**
+	 * #70: the same check for every installed MCP for J add-on
+	 * (plugins/system/csmcpforj<name>/integrity.json, written by the add-on
+	 * repos' build). One alert per add-on with a problem, named after it, so the
+	 * owner knows which one to install again. An add-on whose missing tool file
+	 * takes every tool with it says nothing anywhere else, and add-ons have no
+	 * screen of their own. Add-ons built before the list existed have none
+	 * ('nolist') and show nothing.
+	 */
+	private function addonIntegrityAlerts(): string
+	{
+		$html = '';
+
+		try {
+			$lists = glob(JPATH_PLUGINS . '/system/csmcpforj?*/' . IntegrityCheck::LIST_NAME) ?: [];
+			sort($lists);
+
+			foreach ($lists as $list) {
+				$element = basename(\dirname($list));
+
+				if ($element === 'csmcpforj' || preg_match('/^csmcpforj[a-z0-9_]+$/', $element) !== 1) {
+					continue;
+				}
+
+				$result = IntegrityCheck::run(['plugins/system/' . $element . '/' . IntegrityCheck::LIST_NAME]);
+
+				if (\in_array($result['status'], ['ok', 'nolist'], true)) {
+					continue;
+				}
+
+				$html .= IntegrityCheck::renderAlert($result, $this->addonName($element));
+			}
+		} catch (\Throwable $e) {
+			// The check must never break the Dashboard.
+		}
+
+		return $html;
+	}
+
+	/** An add-on's own name (its manifest name, translated), else its element. */
+	private function addonName(string $element): string
+	{
+		$db = Factory::getContainer()->get(DatabaseInterface::class);
+		$q  = $db->getQuery(true)
+			->select($db->quoteName('name'))
+			->from($db->quoteName('#__extensions'))
+			->where($db->quoteName('type') . ' = ' . $db->quote('plugin'))
+			->where($db->quoteName('folder') . ' = ' . $db->quote('system'))
+			->where($db->quoteName('element') . ' = :element')
+			->bind(':element', $element);
+
+		$name = (string) $db->setQuery($q)->loadResult();
+
+		if ($name === '') {
+			return $element;
+		}
+
+		$lang = Factory::getApplication()->getLanguage();
+		$lang->load('plg_system_' . $element . '.sys', JPATH_ADMINISTRATOR)
+			|| $lang->load('plg_system_' . $element . '.sys', JPATH_PLUGINS . '/system/' . $element);
+
+		return Text::_($name);
+	}
+
 	public function display($tpl = null): void
 	{
 		$this->siteUrl     = rtrim(Uri::root(), '/');
@@ -192,6 +257,8 @@ final class HtmlView extends BaseHtmlView
 		} catch (\Throwable $e) {
 			$this->integrityAlert = '';
 		}
+
+		$this->integrityAlert .= $this->addonIntegrityAlerts();
 
 		$this->buildToolGroups();
 		$this->mcpConfigJson   = $this->buildMcpConfigJson();

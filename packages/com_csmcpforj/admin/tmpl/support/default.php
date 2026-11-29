@@ -10,6 +10,7 @@ declare(strict_types=1);
 \defined('_JEXEC') or die;
 
 use Cybersalt\Component\Csmcpforj\Administrator\Helper\FieldStyleHelper;
+use Cybersalt\Component\Csmcpforj\Administrator\Helper\SupportDetails;
 use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Router\Route;
@@ -30,6 +31,12 @@ $types = ['bug', 'feature', 'question', 'idea', 'other'];
 // "priority-support" banner; Free users see a friendly blue "we love ideas +
 // priority comes with Pro" banner. Neither gates access to the form.
 $isPro = !empty($this->proActivated);
+
+// Options → Support (pre-filled with Cybersalt's). The Pro / Community banner
+// describes Cybersalt's own support, so it only shows while support goes there.
+$supportEmail = SupportDetails::email();
+$supportUrl   = SupportDetails::url();
+$showBanner   = SupportDetails::isCybersalt();
 ?>
 <?php echo FieldStyleHelper::css(); ?>
 <style>
@@ -64,6 +71,7 @@ $isPro = !empty($this->proActivated);
 	<div class="row">
 		<div class="col-lg-9">
 
+			<?php if ($showBanner) : ?>
 			<div class="csmcpforj-support-banner csmcpforj-support-banner-<?php echo $isPro ? 'pro' : 'community'; ?> mb-3">
 				<?php if ($isPro) : ?>
 					<h3>
@@ -83,11 +91,17 @@ $isPro = !empty($this->proActivated);
 					); ?></p>
 				<?php endif; ?>
 			</div>
+			<?php endif; ?>
 
 			<div class="card mb-3">
 				<div class="card-body">
 					<h3 class="card-title"><?php echo Text::_('COM_CSMCPFORJ_SUPPORT_FORM_HEADING'); ?></h3>
-					<p class="mb-3"><?php echo Text::_('COM_CSMCPFORJ_SUPPORT_FORM_INTRO'); ?></p>
+					<p class="mb-3"><?php echo Text::sprintf('COM_CSMCPFORJ_SUPPORT_FORM_INTRO', htmlspecialchars($supportEmail, ENT_QUOTES, 'UTF-8')); ?></p>
+					<p class="mb-3">
+						<span class="icon-question-circle" aria-hidden="true"></span>
+						<?php echo Text::_('COM_CSMCPFORJ_SUPPORT_PAGE_LABEL'); ?>
+						<a href="<?php echo htmlspecialchars($supportUrl, ENT_QUOTES, 'UTF-8'); ?>" target="_blank" rel="noopener"><?php echo htmlspecialchars($supportUrl, ENT_QUOTES, 'UTF-8'); ?></a>
+					</p>
 
 					<form action="<?php echo $submitUrl; ?>" method="post" class="form-validate">
 						<input type="hidden" name="<?php echo $formToken; ?>" value="1">

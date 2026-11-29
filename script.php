@@ -184,15 +184,38 @@ class Pkg_csmcpforjInstallerScript implements InstallerScriptInterface
 			$this->stampDownloadId();
 		} catch (\Throwable $e) {
 			// Surface unexpected install errors instead of silently swallowing.
+			$this->loadPackageLanguage($adapter);
 			Factory::getApplication()->enqueueMessage(
-				'cs-mcp-for-j postflight setup failed: ' . $e->getMessage(),
+				Text::sprintf('PKG_CSMCPFORJ_POSTINSTALL_SETUP_FAILED', htmlspecialchars($e->getMessage(), self::ESCAPE_FLAGS, 'UTF-8')),
 				'warning'
 			);
 		}
 
+		$this->loadPackageLanguage($adapter);
 		$this->showPostInstallMessage($type);
 
 		return true;
+	}
+
+	/**
+	 * The package's .sys.ini, so the messages below show text and not raw keys
+	 * on a first install too: the site's language folder first (an update, or
+	 * once Joomla copied it), else the package being installed.
+	 */
+	private function loadPackageLanguage(InstallerAdapter $adapter): void
+	{
+		try {
+			$lang = Factory::getApplication()->getLanguage();
+
+			if ($lang->hasKey('PKG_CSMCPFORJ_POSTINSTALL_NEXT')) {
+				return;
+			}
+
+			$lang->load('pkg_csmcpforj.sys', JPATH_SITE)
+				|| $lang->load('pkg_csmcpforj.sys', (string) $adapter->getParent()->getPath('source'));
+		} catch (\Throwable $e) {
+			// No language: the keys show, nothing breaks.
+		}
 	}
 
 	/**
@@ -585,24 +608,24 @@ class Pkg_csmcpforjInstallerScript implements InstallerScriptInterface
 		$db->setQuery($update)->execute();
 	}
 
+	/**
+	 * Install / update result as Joomla's own messages (standards: better
+	 * install messages, no HTML card): what happened, then where to go next
+	 * (Dashboard, Setup Guide, Support), the same shape as the add-ons'.
+	 */
 	private function showPostInstallMessage(string $type): void
 	{
-		$messageKey = $type === 'update'
+		$app = Factory::getApplication();
+
+		$app->enqueueMessage(Text::_($type === 'update'
 			? 'PKG_CSMCPFORJ_POSTINSTALL_UPDATED'
-			: 'PKG_CSMCPFORJ_POSTINSTALL_INSTALLED';
+			: 'PKG_CSMCPFORJ_POSTINSTALL_INSTALLED'), 'message');
 
-		$title   = htmlspecialchars(Text::_('PKG_CSMCPFORJ'), self::ESCAPE_FLAGS, 'UTF-8');
-		$message = htmlspecialchars(Text::_($messageKey), self::ESCAPE_FLAGS, 'UTF-8');
-		$button  = htmlspecialchars(Text::_('PKG_CSMCPFORJ_POSTINSTALL_OPEN'), self::ESCAPE_FLAGS, 'UTF-8');
-		$url     = 'index.php?option=com_csmcpforj';
-
-		echo '<div class="card mb-3" style="margin: 20px 0;">'
-			. '<div class="card-body">'
-			. '<h3 class="card-title">' . $title . '</h3>'
-			. '<p class="card-text">' . $message . '</p>'
-			. '<a href="' . $url . '" class="btn btn-primary text-white">'
-			. '<span class="icon-cog" aria-hidden="true"></span> '
-			. $button
-			. '</a></div></div>';
+		$app->enqueueMessage(Text::sprintf(
+			'PKG_CSMCPFORJ_POSTINSTALL_NEXT',
+			'index.php?option=com_csmcpforj',
+			'index.php?option=com_csmcpforj&view=setupguide',
+			'index.php?option=com_csmcpforj&view=support'
+		), 'message');
 	}
 }

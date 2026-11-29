@@ -45,7 +45,9 @@ final class WriteTemplateFileTool extends AbstractTool
 			. 'this version — use the Joomla admin Template Files editor for layout '
 			. 'overrides until the per-permission .php gate ships in a future release. '
 			. 'No backup snapshot is taken before overwrite — call read_template_file '
-			. 'first if you need to preserve the prior contents.';
+			. 'first if you need to preserve the prior contents. Older-style templates with '
+			. 'no media folder (e.g. Helix) are written in their own templates/<template>/ '
+			. 'folder (location "template", Super Users only; the same file types, never PHP).';
 	}
 
 	public function getInputSchema(): array
@@ -56,7 +58,8 @@ final class WriteTemplateFileTool extends AbstractTool
 			'properties' => [
 				'client'           => ['type' => 'string', 'enum' => ['site', 'administrator'], 'description' => 'Optional. "site" (default) or "administrator".'],
 				'template'         => ['type' => 'string', 'description' => 'Template short element name, e.g. "cassiopeia".'],
-				'path'             => ['type' => 'string', 'description' => 'Path relative to the template root, e.g. "css/user.css". Parent directory must exist.'],
+				'location'         => $this->locationSchema(),
+				'path'           => ['type' => 'string', 'description' => 'Path relative to the template root, e.g. "css/user.css". Parent directory must exist.'],
 				'content'          => ['type' => 'string', 'description' => 'File contents. For binary files, base64-encode and set content_encoding=base64.'],
 				'content_encoding' => ['type' => 'string', 'enum' => ['utf-8', 'base64'], 'description' => 'Default utf-8. Set to base64 for binary files (images, fonts).'],
 			],
@@ -74,7 +77,8 @@ final class WriteTemplateFileTool extends AbstractTool
 		$content  = (string) ($arguments['content'] ?? '');
 		$encoding = strtolower((string) ($arguments['content_encoding'] ?? 'utf-8'));
 
-		$absolute = $this->resolveTemplatePath($clientId, $template, $path, false, true);
+		$root     = $this->selectTemplateRoot($clientId, $template, $arguments, $actor);
+		$absolute = $this->resolveTemplatePath($clientId, $template, $path, false, true, $root['root']);
 		$this->assertWritableExtension($absolute);
 
 		// Decode binary payloads. Reject malformed base64 explicitly instead of
@@ -102,6 +106,7 @@ final class WriteTemplateFileTool extends AbstractTool
 			'ok'         => true,
 			'client'     => $clientId === 1 ? 'administrator' : 'site',
 			'template'   => $template,
+			'location'   => $root['location'],
 			'path'       => $path,
 			'created'    => !$existed,
 			'prior_size' => $priorSize,

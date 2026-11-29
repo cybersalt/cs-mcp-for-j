@@ -16,6 +16,13 @@ use Joomla\CMS\Session\Session;
 
 /** @var \Cybersalt\Component\Csmcpforj\Administrator\View\Catalog\HtmlView $this */
 
+// Bootstrap's modal script, for the install / update / uninstall lock-out.
+HTMLHelper::_('bootstrap.modal');
+
+/** data-csmcpforj-lock attribute: the lock-out modal's heading for this action on this add-on. */
+$lockAttr = static fn (string $key, array $addon): string => ' data-csmcpforj-lock="'
+	. htmlspecialchars(Text::sprintf($key, (string) ($addon['name'] ?? '')), ENT_QUOTES, 'UTF-8') . '"';
+
 $endpoint   = htmlspecialchars($this->sourceUrl, ENT_QUOTES, 'UTF-8');
 $optionsUrl = htmlspecialchars(\Cybersalt\Component\Csmcpforj\Administrator\Helper\OptionsLink::url('catalog', 'index.php?option=com_csmcpforj&view=catalog'), ENT_QUOTES, 'UTF-8');
 $refreshUrl = Route::_('index.php?option=com_csmcpforj&task=catalog.refresh&' . Session::getFormToken() . '=1');
@@ -312,10 +319,8 @@ if ($this->fetchedAt) {
 						if ($isInstalled) {
 							$toggleTask     = $isEnabled ? '0' : '1';
 							$toggleLabelKey = $isEnabled ? 'COM_CSMCPFORJ_CATALOG_DISABLE_BUTTON' : 'COM_CSMCPFORJ_CATALOG_ENABLE_BUTTON';
-							$toggleBtnClass = $isEnabled ? 'btn-outline-secondary' : 'btn-success';
-							// btn-outline-* is unreadable in Atum dark mode for the destructive variant;
-							// keep it because the SECONDARY-grey-outline still renders fine Ã¢â‚¬â€ the bug only
-							// hits colored outlines (success/danger). Use solid btn-success on enable.
+							// Solid buttons only: btn-outline-* fades into Atum's dark card background.
+							$toggleBtnClass = $isEnabled ? 'btn-secondary' : 'btn-success';
 							$toggleUrl      = Route::_(
 								'index.php?option=com_csmcpforj&task=catalog.toggleAddon'
 								. '&extension_id=' . $extensionId
@@ -462,9 +467,9 @@ if ($this->fetchedAt) {
 										// hardcoded #ffc107 for text and clashed against dark card bg
 										// combined with the default-blue link inside the message body
 										// — Tim 2026-07-21.
-										$sevAccent = $sev === 'danger'  ? '#dc3545'  // Bootstrap danger
-												   : ($sev === 'warning' ? '#ffc107' // Bootstrap warning
-												   : '#0dcaf0');                      // Bootstrap info
+										$sevAccent = $sev === 'danger'  ? '#dc3545'
+												   : ($sev === 'warning' ? '#ffc107'
+												   : '#0dcaf0');
 										$sevEmphasisVar = $sev === 'danger'  ? '--bs-danger-emphasis'
 														: ($sev === 'warning' ? '--bs-warning-emphasis'
 														: '--bs-info-emphasis');
@@ -544,7 +549,7 @@ if ($this->fetchedAt) {
 											</a>
 											<?php if ($uninstallUrl !== '') : ?>
 												<a href="<?php echo $uninstallUrl; ?>"
-													class="btn btn-sm btn-danger"
+													class="btn btn-sm btn-danger"<?php echo $lockAttr('COM_CSMCPFORJ_CATALOG_LOCK_UNINSTALL', $addon); ?>
 													onclick="return confirm('<?php echo Text::_('COM_CSMCPFORJ_CATALOG_UNINSTALL_CONFIRM_JS', true); ?>');">
 													<span class="icon-trash" aria-hidden="true"></span>
 													<?php echo Text::_('COM_CSMCPFORJ_CATALOG_UNINSTALL_BUTTON'); ?>
@@ -569,7 +574,7 @@ if ($this->fetchedAt) {
 										?>
 										<?php if ($canInstall) : ?>
 											<?php $isPro = !empty($addon['requires_pro_membership']); ?>
-											<a href="<?php echo $installUrl; ?>"
+											<a href="<?php echo $installUrl; ?>"<?php echo $lockAttr('COM_CSMCPFORJ_CATALOG_LOCK_INSTALL', $addon); ?>
 												class="btn btn-sm <?php echo $isPro ? 'btn-success' : 'btn-primary'; ?>"
 												<?php if ($isPro) : ?>title="<?php echo Text::_('COM_CSMCPFORJ_CATALOG_PRO_ACTIVE_HINT'); ?>"<?php endif; ?>>
 												<span class="icon-<?php echo $isPro ? 'checkmark' : 'download'; ?>" aria-hidden="true"></span>
@@ -598,7 +603,7 @@ if ($this->fetchedAt) {
 											</a>
 										<?php elseif ($canUpdate) : ?>
 											<?php $isPro = !empty($addon['requires_pro_membership']); ?>
-											<a href="<?php echo $installUrl; ?>"
+											<a href="<?php echo $installUrl; ?>"<?php echo $lockAttr('COM_CSMCPFORJ_CATALOG_LOCK_UPDATE', $addon); ?>
 												class="btn btn-sm <?php echo $isPro ? 'btn-success' : 'btn-warning'; ?>"
 												<?php if ($isPro) : ?>title="<?php echo Text::_('COM_CSMCPFORJ_CATALOG_PRO_ACTIVE_HINT'); ?>"<?php endif; ?>>
 												<span class="icon-<?php echo $isPro ? 'checkmark' : 'upload'; ?>" aria-hidden="true"></span>
@@ -720,6 +725,46 @@ if ($this->fetchedAt) {
 					selects.forEach(function (el) { el.addEventListener('change', apply); });
 
 					apply();
+				})();
+				</script>
+
+				<?php // Lock-out modal while an add-on installs, updates or uninstalls (standards): the request can take a minute. ?>
+				<div class="modal fade" id="csmcpforj-catalog-lock" tabindex="-1" data-bs-backdrop="static" data-bs-keyboard="false" aria-labelledby="csmcpforj-catalog-lock-title" aria-hidden="true">
+					<div class="modal-dialog modal-dialog-centered">
+						<div class="modal-content">
+							<div class="modal-header">
+								<h3 class="modal-title fs-5" id="csmcpforj-catalog-lock-title"></h3>
+							</div>
+							<div class="modal-body p-3"><?php // Atum gives modal bodies no padding. ?>
+								<p class="mb-0">
+									<span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
+									<?php echo Text::_('COM_CSMCPFORJ_CATALOG_LOCK_BODY'); ?>
+								</p>
+							</div>
+						</div>
+					</div>
+				</div>
+				<script>
+				(function () {
+					// Static backdrop, no Esc: the page stays locked until the install
+					// request answers with the next page. Delegated, so it runs after the
+					// Uninstall link's own confirm(); a cancelled confirm stays cancelled.
+					// Looked up on click: Joomla loads Bootstrap's modal script deferred,
+					// after this inline script has run.
+					var modalEl = document.getElementById('csmcpforj-catalog-lock');
+					var modal   = function () {
+						return modalEl && window.bootstrap && window.bootstrap.Modal ? window.bootstrap.Modal.getOrCreateInstance(modalEl) : null;
+					};
+
+					document.addEventListener('click', function (e) {
+						var link = e.target.closest ? e.target.closest('a[data-csmcpforj-lock]') : null;
+						if (!link || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || !modal()) { return; }
+						document.getElementById('csmcpforj-catalog-lock-title').textContent = link.getAttribute('data-csmcpforj-lock');
+						modal().show();
+					});
+
+					// Back button from the result page: don't come back to a locked screen.
+					window.addEventListener('pageshow', function (e) { if (e.persisted && modal()) { modal().hide(); } });
 				})();
 				</script>
 			<?php endif; ?>

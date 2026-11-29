@@ -158,8 +158,22 @@ final class UpdateCategoryTool extends AbstractTool
 			);
 		}
 
+		$rowBefore = $this->ctCategoryRow($id);
+		$warning   = null;
+
 		if (!$this->ctWithVersionNote($versionNote, fn (): bool => (bool) $model->save($data))) {
-			return ToolResult::error('com_categories rejected the update: ' . $model->getError());
+			$error = (string) $model->getError();
+
+			// #47: the row may already be stored when a plugin throws after the
+			// save. Then the path rebuild was skipped; do it, and say what happened.
+			if ($this->ctCategoryRow($id) === $rowBefore) {
+				return ToolResult::error('com_categories rejected the update: ' . $error);
+			}
+
+			$warning = 'The category was saved'
+				. ($this->ctRebuildCategoryPath($model, $id) ? ' and its path was rebuilt' : ', but its path could not be rebuilt (open and save it once in the admin)')
+				. '. A plugin reported an error after the save: ' . $error
+				. (array_key_exists('associations', $data) ? ' Language associations may not have been saved; read the category back to check.' : '');
 		}
 
 		$changed = array_keys(array_diff_key(
@@ -167,6 +181,11 @@ final class UpdateCategoryTool extends AbstractTool
 			['id' => 1, 'modified_user_id' => 1] + (array_key_exists('tags', $arguments) ? [] : ['tags' => 1])
 		));
 
-		return ToolResult::json(['ok' => true, 'id' => $id, 'fields_changed' => $changed]);
+		$response = ['ok' => true, 'id' => $id, 'fields_changed' => $changed];
+		if ($warning !== null) {
+			$response['post_save_warning'] = $warning;
+		}
+
+		return ToolResult::json($response);
 	}
 }

@@ -309,7 +309,7 @@ details.csmcpforj-setup-advanced[open] summary::before {
 					<div class="input-group mb-2">
 						<span class="input-group-text"><span class="icon-key" aria-hidden="true"></span></span>
 						<input type="password" class="form-control" id="csmcpforj-setupguide-token-input" placeholder="sha256:42:abc123def456..." autocomplete="off" data-csmcpforj-token-input>
-						<button type="button" class="btn btn-outline-secondary" data-csmcpforj-token-toggle title="<?php echo $this->escape(Text::_('COM_CSMCPFORJ_SETUPGUIDE_TOKEN_TOGGLE_SHOW')); ?>">
+						<button type="button" class="btn btn-secondary" data-csmcpforj-token-toggle title="<?php echo $this->escape(Text::_('COM_CSMCPFORJ_SETUPGUIDE_TOKEN_TOGGLE_SHOW')); ?>">
 							<span class="icon-eye" aria-hidden="true"></span>
 						</button>
 						<button type="button" class="btn btn-danger text-white d-none" data-csmcpforj-token-clear title="<?php echo $this->escape(Text::_('COM_CSMCPFORJ_SETUPGUIDE_TOKEN_CLEAR')); ?>">

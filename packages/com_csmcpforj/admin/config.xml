@@ -379,6 +379,38 @@
 	</fieldset>
 
 	<!--
+	Support details (Tim 2026-11-28): where "contact support" sends people and
+	where the Support form's messages go. Pre-filled with Cybersalt's; an agency
+	that supports its own clients can point both at itself. Read through
+	Helper\SupportDetails, which falls back to Cybersalt's if a value is invalid.
+	-->
+	<fieldset
+		name="support"
+		label="COM_CSMCPFORJ_CONFIG_SUPPORT_FIELDSET_LABEL"
+		description="COM_CSMCPFORJ_CONFIG_SUPPORT_FIELDSET_DESC"
+	>
+		<field
+			name="support_email"
+			type="email"
+			label="COM_CSMCPFORJ_CONFIG_SUPPORT_EMAIL_LABEL"
+			description="COM_CSMCPFORJ_CONFIG_SUPPORT_EMAIL_DESC"
+			default="support@cybersalt.com"
+			validate="email"
+			filter="string"
+		/>
+		<field
+			name="support_url"
+			type="url"
+			label="COM_CSMCPFORJ_CONFIG_SUPPORT_URL_LABEL"
+			description="COM_CSMCPFORJ_CONFIG_SUPPORT_URL_DESC"
+			default="https://www.cybersalt.com/services/support-request-form"
+			validate="url"
+			scheme="http,https"
+			filter="url"
+		/>
+	</fieldset>
+
+	<!--
 	Pro Membership / Activation — set by the Activate Pro flow in the dashboard,
 	NOT meant to be edited by hand here. Listed for completeness so an operator
 	can see / clear values if they get into a bad state. Read/write via

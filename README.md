@@ -4,7 +4,7 @@ Turns a Joomla 5/6 site into its own [MCP](https://modelcontextprotocol.io) serv
 
 **Documentation:** <https://docs.cybersalt.com/extensions/mcp-for-j> · **Download:** <https://www.cybersalt.com/extensions/mcp-for-j>
 
-> **Status:** v2.14.0. Since 2.9.0: optional OAuth sign-in (so ChatGPT and claude.ai can connect), an activity log, and Super-User-only gates on the tools that can change who has power over a site. 2.11.0 adds claude.ai's "published identity" sign-in, a **Check connection** button and firewall warnings on the Dashboard; 2.12.0 fixes ChatGPT's connection and adds 16 translations. 2.13.0 adds the Database-screen tools and a warning when a sign-in is blocked before the token step; 2.14.0 adds media uploads, tool access per user group, Joomla's article permissions and article version history. Free and fully featured; optional add-ons extend it to specific third-party extensions.
+> **Status:** v2.15.0. Since 2.9.0: optional OAuth sign-in (so ChatGPT and claude.ai can connect), an activity log, and Super-User-only gates on the tools that can change who has power over a site. 2.11.0 adds claude.ai's "published identity" sign-in, a **Check connection** button and firewall warnings on the Dashboard; 2.12.0 fixes ChatGPT's connection and adds 16 translations. 2.13.0 adds the Database-screen tools and a warning when a sign-in is blocked before the token step; 2.14.0 adds media uploads, tool access per user group, Joomla's article permissions and article version history; 2.15.0 adds who-sees-what for the linked account and connected apps, Joomla 6.2.1's Access Web Services permission, template files for older-style templates, a configurable support email and page, and a file check for add-ons. Free and fully featured; optional add-ons extend it to specific third-party extensions.
 
 > **Name:** this extension was called "Cybersalt MCP for Joomla" until 2.9.3. The Joomla trademark rules, which the Joomla Extensions Directory enforces, need a licence from Open Source Matters for any extension name containing "Joomla", so 2.9.3 renamed it "Cybersalt MCP for J". Since 2.9.4 its install name is **CS MCP for J**, matching its JED listing (the JED asks that the two match). The component is "MCP for J" in the Components menu. Only the name changed: the element (`pkg_csmcpforj`), the endpoint, settings, tokens and updates are all the same.
 
@@ -209,12 +209,12 @@ Through Joomla's Media Manager: its allowed file types, MIME check, size limit a
 | Tool | Access | What it does |
 |---|---|---|
 | `get_template_style` | read | Fetch a single template style by id. |
-| `list_template_files` | read | Recursively list every file under a Joomla template's media root (media/templates/<client>/<template>/). |
+| `list_template_files` | read | Recursively list every file under a Joomla template's media root (media/templates/<client>/<template>/), or, for older-style templates with no media folder, its own templates/<template>/ folder (Super Users only). |
 | `list_template_styles` | read | List template styles. |
-| `read_template_file` | read | Return the text contents of a file under a Joomla template's media root (media/templates/<client>/<template>/<path>). |
+| `read_template_file` | read | Return the text contents of a file under a Joomla template's media root (media/templates/<client>/<template>/<path>), or its own templates/<template>/ folder (Super Users only). |
 | `set_default_template_style` | write | Make a template style the default for its client (site or admin). |
 | `update_template_style` | write | Update a template style's params (and optionally its title). |
-| `write_template_file` | write | Save contents to a file under a Joomla template's media root (media/templates/<client>/<template>/<path>). |
+| `write_template_file` | write | Save contents to a file under a Joomla template's media root (media/templates/<client>/<template>/<path>), or its own templates/<template>/ folder (Super Users only). Never PHP. |
 
 ### Languages (2)
 
@@ -243,7 +243,7 @@ Through Joomla's Media Manager: its allowed file types, MIME check, size limit a
 | Tool | Access | What it does |
 |---|---|---|
 | `check_for_updates` | read | List extensions with pending updates from the locally cached update sites. |
-| `clear_cache` | write | Clear Joomla cache. |
+| `clear_cache` | write | Clear Joomla cache like System → Clear Cache: every group in every cache folder, page cache included, or one group. |
 | `fetch_rendered_url` | read | Fetch a rendered page from this same Joomla site (same-origin only — no SSRF). |
 | `get_joomla_version` | read | Returns the running Joomla version, codename, release/dev statuses, and the PHP version this Joomla instance is running on. |
 | `get_site_info` | read | Returns site name, base URL, locale, timezone, mailer-from settings, debug/SEF flags, default editor, and basic counts (articles, users,... |

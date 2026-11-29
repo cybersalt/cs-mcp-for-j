@@ -36,6 +36,69 @@ use Joomla\Database\ParameterType;
  */
 trait CategoryTagFieldsTrait
 {
+	/**
+	 * #47: CategoryModel::save() stores the row, then fires onContentAfterSave.
+	 * AdminModel::save() catches a throwing listener and returns false, so the
+	 * row stays stored while CategoryModel skips rebuildPath() (empty path) and
+	 * the model never records the new id. Seen with plugins that call
+	 * getMenu() or build a site route, which fail under the API application
+	 * ("Error loading menu: api"). These two helpers find a row a failed save
+	 * left behind and rebuild its path, as the model would have.
+	 */
+	protected function ctFindNewCategory(int $afterId, string $extension, int $parentId, string $title): int
+	{
+		// By title: Table\Category::check() may still rewrite the alias.
+		$db = $this->db;
+		$q  = $db->getQuery(true)
+			->select('MAX(' . $db->quoteName('id') . ')')
+			->from($db->quoteName('#__categories'))
+			->where($db->quoteName('id') . ' > :after')
+			->where($db->quoteName('extension') . ' = :ext')
+			->where($db->quoteName('parent_id') . ' = :parent')
+			->where($db->quoteName('title') . ' = :title')
+			->bind(':after', $afterId, ParameterType::INTEGER)
+			->bind(':ext', $extension)
+			->bind(':parent', $parentId, ParameterType::INTEGER)
+			->bind(':title', $title);
+
+		return (int) $db->setQuery($q)->loadResult();
+	}
+
+	/** Highest category id now, read before a create so ctFindNewCategory() only sees newer rows. */
+	protected function ctMaxCategoryId(): int
+	{
+		$db = $this->db;
+
+		return (int) $db->setQuery(
+			$db->getQuery(true)->select('MAX(' . $db->quoteName('id') . ')')->from($db->quoteName('#__categories'))
+		)->loadResult();
+	}
+
+	/** Rebuild a category's path and its children's, as CategoryModel::save() does after a clean save. */
+	protected function ctRebuildCategoryPath(object $model, int $id): bool
+	{
+		$table = $model->getTable();
+
+		if (!$table->load($id)) {
+			return false;
+		}
+
+		return $table->rebuildPath($table->id) && $table->rebuild($table->id, $table->lft, $table->level, $table->path);
+	}
+
+	/** One row of #__categories as an array, for a before/after comparison. */
+	protected function ctCategoryRow(int $id): array
+	{
+		$db = $this->db;
+		$q  = $db->getQuery(true)
+			->select('*')
+			->from($db->quoteName('#__categories'))
+			->where($db->quoteName('id') . ' = :id')
+			->bind(':id', $id, ParameterType::INTEGER);
+
+		return (array) ($db->setQuery($q)->loadAssoc() ?: []);
+	}
+
 	/** The robots list on both forms, minus "" (Use Global), which is also accepted. */
 	private static array $ctRobots = ['index, follow', 'noindex, follow', 'index, nofollow', 'noindex, nofollow'];
 

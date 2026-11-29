@@ -59,9 +59,13 @@ $cards = [
 .csmcpforj-logs .csmcpforj-stat:hover { transform: translateY(-2px); box-shadow: 0 .25rem .75rem rgba(0,0,0,.15); }
 .csmcpforj-logs pre.csmcpforj-log-details { max-height: 320px; overflow: auto; white-space: pre-wrap; word-break: break-word; }
 .csmcpforj-logs .csmcpforj-callout { background: var(--body-bg, var(--bs-body-bg)); border: 1px solid var(--bs-border-color); border-left: 4px solid #4dd0e1; border-radius: .25rem; padding: .75rem 1rem; margin-bottom: 1rem; }
-.csmcpforj-logs .csmcpforj-callout strong.csmcpforj-callout-title { color: #4dd0e1; }
+/* Title text: a darker shade on white (the bright one was hard to read there), the bright one on Atum dark.
+   Atum doesn't define Bootstrap's --bs-* colour tokens, so the pairs are explicit. */
+.csmcpforj-logs .csmcpforj-callout strong.csmcpforj-callout-title { color: #087990; }
 .csmcpforj-logs .csmcpforj-callout-warning { border-left-color: #ffc107; }
-.csmcpforj-logs .csmcpforj-callout-warning strong.csmcpforj-callout-title { color: #ffc107; }
+.csmcpforj-logs .csmcpforj-callout-warning strong.csmcpforj-callout-title { color: #997404; }
+[data-bs-theme="dark"] .csmcpforj-logs .csmcpforj-callout strong.csmcpforj-callout-title { color: #4dd0e1; }
+[data-bs-theme="dark"] .csmcpforj-logs .csmcpforj-callout-warning strong.csmcpforj-callout-title { color: #ffc107; }
 </style>
 
 <div class="csmcpforj-logs">

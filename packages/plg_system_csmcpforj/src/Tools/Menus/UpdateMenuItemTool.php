@@ -93,6 +93,7 @@ final class UpdateMenuItemTool extends AbstractTool
 				'associations'      => ['type' => 'object', 'description' => 'Multilingual sites: language tag => menu item id for every translation of this item. Replaces the current set, like saving the Associations tab. Requires the item to have a specific language (not "*").'],
 			], $this->menuNamedParamSchema(), [
 				'params_set'   => ['type' => 'object', 'description' => 'Any params key => value, merged into the existing params. A null value deletes that key. Named args win on collision.'],
+				'params'       => ['type' => 'object', 'description' => 'Same as params_set (the name create_menu_item uses). If both are given, params_set wins on collision.'],
 				'params_unset' => ['type' => 'array', 'items' => ['type' => 'string'], 'description' => 'params keys to delete (the "Use Global" state for list options).'],
 			]),
 			'additionalProperties' => false,
@@ -103,6 +104,18 @@ final class UpdateMenuItemTool extends AbstractTool
 
 	protected function run(array $arguments, User $actor): ToolResult
 	{
+		// #61: an argument the tool doesn't know (e.g. a misspelt params key) was
+		// ignored and the call still answered ok. Refuse it instead.
+		$this->refuseUnknownArguments($arguments, 'Menu item params go in params_set (or params), e.g. {"params_set": {"show_title": "0"}}.');
+
+		if (array_key_exists('params', $arguments)) {
+			if (!is_array($arguments['params']) || ($arguments['params'] !== [] && array_is_list($arguments['params']))) {
+				return ToolResult::error('params must be an object of key/value pairs, not a list.');
+			}
+			$arguments['params_set'] = array_merge($arguments['params'], is_array($arguments['params_set'] ?? null) ? $arguments['params_set'] : []);
+			unset($arguments['params']);
+		}
+
 		$id    = $this->requirePositiveInt($arguments, 'id');
 		$model = $this->getModel('com_menus', 'Item');
 		$existing = $model->getItem($id);
@@ -361,8 +374,53 @@ final class UpdateMenuItemTool extends AbstractTool
 		$response = ['ok' => true, 'id' => $id];
 		if ($paramsTouched) {
 			$response['params_modified'] = array_keys($paramsTouchedKeys);
+
+			// Read back (#61): only report a key as saved if the stored row holds it.
+			$notSaved = $this->paramsNotStored($id, (array) $data['params'], array_keys($paramsTouchedKeys));
+			if ($notSaved !== []) {
+				return ToolResult::error('The menu item was saved, but these params did not keep the value sent: '
+					. implode(', ', $notSaved) . '. Read the item back with get_menu_item and report this, with the call you made.');
+			}
 		}
 		return ToolResult::json($response);
+	}
+
+	/**
+	 * Keys among $keys whose stored value differs from what was sent: a key sent
+	 * as a value must be stored with that value (compared as strings, since the
+	 * admin form stores "0"/"1"); a deleted key must be gone.
+	 *
+	 * @param  array<string,mixed> $sent
+	 * @param  array<int,string>   $keys
+	 * @return array<int,string>
+	 */
+	private function paramsNotStored(int $id, array $sent, array $keys): array
+	{
+		$stored = json_decode($this->storedParams($id), true);
+		$stored = is_array($stored) ? $stored : [];
+		$bad    = [];
+
+		foreach ($keys as $key) {
+			if (!array_key_exists($key, $sent)) {
+				if (array_key_exists($key, $stored)) {
+					$bad[] = $key;
+				}
+				continue;
+			}
+
+			$want = $sent[$key];
+			$have = $stored[$key] ?? null;
+
+			if (is_scalar($want) || $want === null) {
+				if (!array_key_exists($key, $stored) || (string) $have !== (string) $want) {
+					$bad[] = $key;
+				}
+			} elseif (json_encode($have) !== json_encode($want)) {
+				$bad[] = $key;
+			}
+		}
+
+		return $bad;
 	}
 
 	/** True when $candidateId is a menu item with the given parent (and client). */

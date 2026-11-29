@@ -12,6 +12,7 @@ namespace Cybersalt\Component\Csmcpforj\Administrator\Controller;
 \defined('_JEXEC') or die;
 
 use Cybersalt\Component\Csmcpforj\Administrator\Helper\ProActivationHelper;
+use Cybersalt\Component\Csmcpforj\Administrator\Helper\SupportDetails;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\MVC\Controller\BaseController;
@@ -25,8 +26,9 @@ use Joomla\Database\DatabaseInterface;
  *
  * Two actions:
  *   display() — inherited from BaseController, renders the Support view.
- *   submit()  — receives the form POST, validates, sends email to
- *               support@cybersalt.com, redirects back with a message.
+ *   submit()  — receives the form POST, validates, sends email to the
+ *               support email in Options → Support (SupportDetails, pre-filled
+ *               with support@cybersalt.com), redirects back with a message.
  *
  * Design (Tim 2026-08-19):
  *   - Email is the destination (RSTicketsPro on cybersalt.com not in use).
@@ -39,14 +41,6 @@ use Joomla\Database\DatabaseInterface;
  */
 final class SupportController extends BaseController
 {
-	/**
-	 * Support inbox destination. Change here (and in language strings' visible
-	 * copy) if the routing target changes. Not exposed as a component option
-	 * because the Support form ONLY goes to cybersalt.com support — this isn't
-	 * a per-site override surface.
-	 */
-	private const SUPPORT_TO_EMAIL = 'support@cybersalt.com';
-
 	/**
 	 * Valid submission types. Wire the picker options in the template AND
 	 * the Text keys COM_CSMCPFORJ_SUPPORT_TYPE_<X> — keep them in sync.
@@ -160,7 +154,7 @@ final class SupportController extends BaseController
 
 		try {
 			$mailer = Factory::getContainer()->get(\Joomla\CMS\Mail\MailerFactoryInterface::class)->createMailer();
-			$mailer->addRecipient(self::SUPPORT_TO_EMAIL);
+			$mailer->addRecipient(SupportDetails::email());
 			$mailer->addReplyTo($replyEmail, $user->name);
 			$mailer->setSubject($emailSubject);
 			$mailer->setBody($emailBody);
@@ -172,14 +166,14 @@ final class SupportController extends BaseController
 			// so they can copy the content elsewhere while their site's mail is
 			// broken. Also log so ops has breadcrumb.
 			$app->enqueueMessage(
-				Text::sprintf('COM_CSMCPFORJ_SUPPORT_ERROR_MAILER_FAILED', $e->getMessage()),
+				Text::sprintf('COM_CSMCPFORJ_SUPPORT_ERROR_MAILER_FAILED', $e->getMessage(), SupportDetails::email()),
 				'error'
 			);
 			$this->setRedirect($redirect);
 			return;
 		}
 
-		$this->setMessage(Text::sprintf('COM_CSMCPFORJ_SUPPORT_SENT_SUCCESS', $tierTag));
+		$this->setMessage(Text::sprintf('COM_CSMCPFORJ_SUPPORT_SENT_SUCCESS', $tierTag, SupportDetails::email()));
 		$this->setRedirect($redirect);
 	}
 

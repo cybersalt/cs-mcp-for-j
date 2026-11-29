@@ -11,6 +11,8 @@ namespace Cybersalt\Plugin\System\Csmcpforj\Tools\Templates;
 
 \defined('_JEXEC') or die;
 
+use Joomla\CMS\User\User;
+
 /**
  * Shared path-safety surface for the template-file tools.
  *
@@ -59,6 +61,7 @@ trait TemplateFilePathTrait
 	 * @param  string $relPath     Path within the template root, forward-slash separated
 	 * @param  bool   $mustExist   If true, the resolved path must be an existing file
 	 * @param  bool   $allowMissingForWrite If true, an absent target file is OK (write_*)
+	 * @param  string|null $jailRoot Root chosen by selectTemplateRoot(); null = the media root
 	 * @return string Canonical absolute path inside the jail
 	 */
 	protected function resolveTemplatePath(
@@ -66,21 +69,12 @@ trait TemplateFilePathTrait
 		string $template,
 		string $relPath,
 		bool $mustExist,
-		bool $allowMissingForWrite = false
+		bool $allowMissingForWrite = false,
+		?string $jailRoot = null
 	): string {
-		if ($clientId !== 0 && $clientId !== 1) {
-			throw new \InvalidArgumentException('client_id must be 0 (site) or 1 (administrator).');
-		}
+		$template = $this->assertTemplateName($clientId, $template);
 
-		$template = trim($template);
-		if ($template === '' || preg_match('/^[a-z0-9_][a-z0-9._-]*$/', $template) !== 1) {
-			throw new \InvalidArgumentException(
-				'template must be a valid template element name (lowercase alphanumeric, '
-				. 'underscore, hyphen, dot; no path separators).'
-			);
-		}
-
-		$jailRoot = $this->templateJailRoot($clientId, $template);
+		$jailRoot ??= $this->templateJailRoot($clientId, $template);
 		if (!is_dir($jailRoot)) {
 			throw new \InvalidArgumentException(
 				'Template not installed at this path: ' . $jailRoot
@@ -167,6 +161,105 @@ trait TemplateFilePathTrait
 	{
 		$client = $clientId === 1 ? 'administrator' : 'site';
 		return JPATH_ROOT . '/media/templates/' . $client . '/' . $template;
+	}
+
+	/** The template's own folder: templates/<name> or administrator/templates/<name>. */
+	private function templateFolderRoot(int $clientId, string $template): string
+	{
+		return ($clientId === 1 ? JPATH_ADMINISTRATOR : JPATH_SITE) . '/templates/' . $template;
+	}
+
+	/**
+	 * Validate client + template name (layers 1 and 2 above) before any path is built.
+	 * Returns the trimmed name.
+	 */
+	protected function assertTemplateName(int $clientId, string $template): string
+	{
+		if ($clientId !== 0 && $clientId !== 1) {
+			throw new \InvalidArgumentException('client_id must be 0 (site) or 1 (administrator).');
+		}
+
+		$template = trim($template);
+		if ($template === '' || preg_match('/^[a-z0-9_][a-z0-9._-]*$/', $template) !== 1) {
+			throw new \InvalidArgumentException(
+				'template must be a valid template element name (lowercase alphanumeric, '
+				. 'underscore, hyphen, dot; no path separators).'
+			);
+		}
+
+		return $template;
+	}
+
+	/** Schema entry for the optional "location" argument, shared by the three file tools. */
+	protected function locationSchema(): array
+	{
+		return [
+			'type'        => 'string',
+			'enum'        => ['auto', 'media', 'template'],
+			'description' => 'Optional. Which folder to use. "media" = media/templates/<client>/<template>/ '
+				. '(Joomla 4+ templates such as Cassiopeia). "template" = the template\'s own folder, '
+				. 'templates/<template>/ (or administrator/templates/<template>/), where older-style '
+				. 'templates (e.g. Helix) keep their CSS, JS, images and layout files; Super Users only. '
+				. '"auto" (default) = media when that folder exists, otherwise the template folder.',
+		];
+	}
+
+	/**
+	 * Pick the root folder the tool works in, from the "location" argument.
+	 *
+	 * The template's own folder holds PHP (index.php, layouts, overrides), and Joomla
+	 * itself lets only Super Users browse or edit template files (TemplateController::
+	 * allowEdit() checks core.admin), so that folder is for Super Users only. The media
+	 * folder keeps the existing use/write rule.
+	 *
+	 * @return array{root: string, label: string, location: string}
+	 */
+	protected function selectTemplateRoot(int $clientId, string $template, array $arguments, User $actor): array
+	{
+		$template = $this->assertTemplateName($clientId, $template);
+		$location = strtolower(trim((string) ($arguments['location'] ?? 'auto')));
+		if (!in_array($location, ['auto', 'media', 'template'], true)) {
+			throw new \InvalidArgumentException('location must be "auto", "media" or "template".');
+		}
+
+		$client = $clientId === 1 ? 'administrator' : 'site';
+		$media  = $this->templateJailRoot($clientId, $template);
+
+		if ($location === 'auto') {
+			$location = (is_dir($media) || !is_dir($this->templateFolderRoot($clientId, $template))) ? 'media' : 'template';
+		}
+
+		if ($location === 'media') {
+			if (!is_dir($media) && is_dir($this->templateFolderRoot($clientId, $template))) {
+				throw new \InvalidArgumentException(
+					'This template has no media/templates/' . $client . '/' . $template . '/ folder. It is an '
+					. 'older-style template that keeps its files in ' . ($clientId === 1 ? 'administrator/' : '')
+					. 'templates/' . $template . '/: call again with location "template" (Super Users only).'
+				);
+			}
+
+			return ['root' => $media, 'label' => 'media/templates/' . $client . '/' . $template, 'location' => 'media'];
+		}
+
+		if ($actor->guest || (int) $actor->id <= 0 || !$actor->authorise('core.admin')) {
+			throw new \InvalidArgumentException(
+				'Only a Super User can use the template\'s own folder (' . ($clientId === 1 ? 'administrator/' : '')
+				. 'templates/' . $template . '/). It holds the template\'s PHP files, and Joomla itself lets only '
+				. 'Super Users browse and edit template files (System → Site Templates). Files under '
+				. 'media/templates/ follow the normal MCP for J permissions.'
+			);
+		}
+
+		$folder = $this->templateFolderRoot($clientId, $template);
+		if (!is_dir($folder)) {
+			throw new \InvalidArgumentException('Template folder not found: ' . ($clientId === 1 ? 'administrator/' : '') . 'templates/' . $template);
+		}
+
+		return [
+			'root'     => $folder,
+			'label'    => ($clientId === 1 ? 'administrator/' : '') . 'templates/' . $template,
+			'location' => 'template',
+		];
 	}
 
 	private function isInsideJail(string $resolved, string $canonicalJail): bool
