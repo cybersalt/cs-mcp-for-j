@@ -47,7 +47,9 @@ final class WriteTemplateFileTool extends AbstractTool
 			. 'No backup snapshot is taken before overwrite — call read_template_file '
 			. 'first if you need to preserve the prior contents. Older-style templates with '
 			. 'no media folder (e.g. Helix) are written in their own templates/<template>/ '
-			. 'folder (location "template", Super Users only; the same file types, never PHP).';
+			. 'folder (location "template", Super Users only; the same file types, never PHP). '
+			. 'Only Super Users can write an administrator template\'s files, or .js, .mjs, .svg '
+			. 'and .json files anywhere, since those run as script.';
 	}
 
 	public function getInputSchema(): array
@@ -80,6 +82,7 @@ final class WriteTemplateFileTool extends AbstractTool
 		$root     = $this->selectTemplateRoot($clientId, $template, $arguments, $actor);
 		$absolute = $this->resolveTemplatePath($clientId, $template, $path, false, true, $root['root']);
 		$this->assertWritableExtension($absolute);
+		$this->assertMayWrite($clientId, $absolute, $actor);
 
 		// Decode binary payloads. Reject malformed base64 explicitly instead of
 		// silently writing garbage to disk.

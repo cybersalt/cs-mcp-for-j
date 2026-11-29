@@ -155,6 +155,54 @@ trait TemplateFilePathTrait
 				. 'use the Joomla admin Template Files editor for PHP overrides.'
 			);
 		}
+
+		// "x.php.css": some Apache setups (AddHandler) run a file as PHP when any
+		// of its extensions is a PHP one, not only the last.
+		$parts = array_slice(explode('.', strtolower(basename($absolutePath))), 1, -1);
+		foreach ($parts as $part) {
+			if (preg_match('/^(php\d*|phtml|phar|pht|phps|shtml|cgi|pl|asp|aspx|jsp)$/', $part) === 1) {
+				throw new \InvalidArgumentException('file names with .' . $part . ' inside them are refused (some servers would run them as code).');
+			}
+		}
+	}
+
+	/** File types that run as script in a browser, so only a Super User may write them (see assertMayWrite()). */
+	private const SCRIPT_EXTENSIONS = ['js', 'mjs', 'svg', 'json'];
+
+	/**
+	 * Who may write what (release-gate review, 2.15.0). Joomla itself lets only
+	 * Super Users edit template files. MCP for J lets other users with Write
+	 * change a site template's styles, images and fonts, but not:
+	 *   - any file of an administrator template: its script and styles run in
+	 *     every admin session, Super Users' included;
+	 *   - script-type files (.js, .mjs, .svg, .json) of a site template: they run
+	 *     on the site's own origin, where a Super User's admin session lives too.
+	 */
+	protected function assertMayWrite(int $clientId, string $absolutePath, User $actor): void
+	{
+		if ($this->isTemplateSuperUser($actor)) {
+			return;
+		}
+
+		if ($clientId === 1) {
+			throw new \InvalidArgumentException(
+				'Only a Super User can change an administrator template\'s files: they run in every admin session. '
+				. 'Joomla itself lets only Super Users edit template files.'
+			);
+		}
+
+		$ext = strtolower(pathinfo($absolutePath, PATHINFO_EXTENSION));
+		if (in_array($ext, self::SCRIPT_EXTENSIONS, true)) {
+			throw new \InvalidArgumentException(
+				'Only a Super User can write .' . $ext . ' files in a template: they can run as script on the site. '
+				. 'Styles (.css, .scss, .less), images and fonts can be written with MCP for J\'s Write permission.'
+			);
+		}
+	}
+
+	private function isTemplateSuperUser(User $actor): bool
+	{
+		return !$actor->guest && (int) $actor->id > 0 && $actor->authorise('core.admin');
 	}
 
 	private function templateJailRoot(int $clientId, string $template): string
@@ -241,7 +289,7 @@ trait TemplateFilePathTrait
 			return ['root' => $media, 'label' => 'media/templates/' . $client . '/' . $template, 'location' => 'media'];
 		}
 
-		if ($actor->guest || (int) $actor->id <= 0 || !$actor->authorise('core.admin')) {
+		if (!$this->isTemplateSuperUser($actor)) {
 			throw new \InvalidArgumentException(
 				'Only a Super User can use the template\'s own folder (' . ($clientId === 1 ? 'administrator/' : '')
 				. 'templates/' . $template . '/). It holds the template\'s PHP files, and Joomla itself lets only '

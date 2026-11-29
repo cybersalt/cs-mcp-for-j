@@ -45,9 +45,11 @@ trait CategoryTagFieldsTrait
 	 * ("Error loading menu: api"). These two helpers find a row a failed save
 	 * left behind and rebuild its path, as the model would have.
 	 */
-	protected function ctFindNewCategory(int $afterId, string $extension, int $parentId, string $title): int
+	protected function ctFindNewCategory(int $afterId, string $extension, int $parentId, string $title, int $createdBy): int
 	{
-		// By title: Table\Category::check() may still rewrite the alias.
+		// By title: Table\Category::check() may still rewrite the alias. And by
+		// creator, so a same-titled category someone else saved meanwhile is
+		// never taken for ours.
 		$db = $this->db;
 		$q  = $db->getQuery(true)
 			->select('MAX(' . $db->quoteName('id') . ')')
@@ -56,6 +58,8 @@ trait CategoryTagFieldsTrait
 			->where($db->quoteName('extension') . ' = :ext')
 			->where($db->quoteName('parent_id') . ' = :parent')
 			->where($db->quoteName('title') . ' = :title')
+			->where($db->quoteName('created_user_id') . ' = :createdBy')
+			->bind(':createdBy', $createdBy, ParameterType::INTEGER)
 			->bind(':after', $afterId, ParameterType::INTEGER)
 			->bind(':ext', $extension)
 			->bind(':parent', $parentId, ParameterType::INTEGER)

@@ -137,7 +137,7 @@ final class CreateCategoryTool extends AbstractTool
 		// an empty path and no id in the model state. Find it, finish the save.
 		$pathRebuilt = false;
 		if (!$result['ok']) {
-			$storedId = $result['id'] > 0 ? $result['id'] : $this->ctFindNewCategory($maxIdBefore, $extension, $parentId, $title);
+			$storedId = $result['id'] > 0 ? $result['id'] : $this->ctFindNewCategory($maxIdBefore, $extension, $parentId, $title, (int) $data['created_user_id']);
 
 			if ($storedId > 0) {
 				$result['id'] = $storedId;
@@ -153,7 +153,8 @@ final class CreateCategoryTool extends AbstractTool
 		if (!$result['ok']) {
 			$response['post_save_warning'] = 'The category was saved'
 				. ($pathRebuilt ? ' and its path was built' : ', but its path could not be built (open and save it once in the admin)')
-				. '. A plugin reported an error after the save: ' . ($result['error'] ?: 'unknown error')
+				. '. A plugin reported an error after the save: '
+			. $this->exceptionTextForClient(new \RuntimeException($result['error'] ?: 'unknown error'), $actor)
 				. (array_key_exists('associations', $data) ? ' Language associations were not saved; set them with update_category.' : '');
 		}
 		return ToolResult::json($response);

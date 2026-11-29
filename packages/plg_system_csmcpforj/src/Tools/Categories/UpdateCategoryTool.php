@@ -172,7 +172,7 @@ final class UpdateCategoryTool extends AbstractTool
 
 			$warning = 'The category was saved'
 				. ($this->ctRebuildCategoryPath($model, $id) ? ' and its path was rebuilt' : ', but its path could not be rebuilt (open and save it once in the admin)')
-				. '. A plugin reported an error after the save: ' . $error
+				. '. A plugin reported an error after the save: ' . $this->exceptionTextForClient(new \RuntimeException($error), $actor)
 				. (array_key_exists('associations', $data) ? ' Language associations may not have been saved; read the category back to check.' : '');
 		}
 
