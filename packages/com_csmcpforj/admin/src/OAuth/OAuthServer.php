@@ -1790,7 +1790,13 @@ final class OAuthServer
 	/**
 	 * Revoke every app connected with one user's account (#62): a Super User's
 	 * "All of this user's apps", and the account being blocked or deleted, so
-	 * the apps don't come back if the account is unblocked later.
+	 * the apps don't come back if the account is unblocked later, and the
+	 * account's password changing (#71).
+	 *
+	 * Sign-in codes not yet exchanged for tokens are deleted too: a code is
+	 * worth tokens for 10 minutes, and the tokens it gives carry the NEW
+	 * password's fingerprint, so a code handed out just before a password
+	 * change would otherwise still connect an app after it.
 	 */
 	public static function revokeUserAuthorisations(int $userId, int $actorId, string $why): int
 	{
@@ -1799,15 +1805,30 @@ final class OAuthServer
 		}
 
 		$count = self::revokeWhere(['user_id' => $userId]);
+		$codes = self::deleteUnusedCodes($userId);
 
-		if ($count > 0) {
-			ActivityLog::info('oauth', 'oauth.revoke', 'Revoked ' . $count . ' app token(s) of user #' . $userId . ': ' . $why . '.', [
+		if ($count > 0 || $codes > 0) {
+			ActivityLog::info('oauth', 'oauth.revoke', 'Revoked ' . $count . ' app token(s) of user #' . $userId
+				. ($codes > 0 ? ' and ' . $codes . ' unused sign-in code(s)' : '') . ': ' . $why . '.', [
 				'user_id' => $userId,
-				'details' => ['actor_id' => $actorId, 'tokens' => $count],
+				'details' => ['actor_id' => $actorId, 'tokens' => $count, 'codes' => $codes],
 			]);
 		}
 
 		return $count;
+	}
+
+	private static function deleteUnusedCodes(int $userId): int
+	{
+		$db = self::db();
+		$db->setQuery(
+			$db->getQuery(true)
+				->delete($db->quoteName(self::T_CODES))
+				->where($db->quoteName('user_id') . ' = ' . $userId)
+				->where($db->quoteName('used') . ' = 0')
+		)->execute();
+
+		return (int) $db->getAffectedRows();
 	}
 
 	private static function revokeWhere(array $conditions): int

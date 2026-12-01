@@ -1,5 +1,10 @@
 <div class="changelog-container">
 <h1>📋 MCP for J — Changelog</h1>
+<h2>🧪 Unreleased (next release)</h2>
+<h3>🔒 Security</h3>
+<ul>
+<li><strong>Changing a user's password now revokes the AI apps connected with that account</strong> (<a href="https://github.com/cybersalt/cs-mcp-for-j/issues/71">#71</a>). After an account is taken over, changing the password is the usual fix, so the apps connected before it must stop working. Their access tokens were already refused after a password change, but the apps stayed listed under Connected apps, and a sign-in code handed out just before the change could still be exchanged for working tokens for up to 10 minutes. Now every way Joomla changes a password (the user form in the admin, Edit Profile on the site, "Forgot your password?", Joomla's API, <code>update_user</code> and the <code>user:reset-password</code> command) revokes the account's apps and deletes its unused sign-in codes, and the Logs say why. Saving a user without changing the password leaves the apps alone, and so does changing another user's password. Blocking or deleting a user still revokes too. Found in our own review before 2.15.0.</li>
+</ul>
 <h2>🚀 Version 2.15.0 (November 28, 2026)</h2>
 <p><strong>Another MCP server on the same site can be found by AI apps again, and accounts below Super User keep working on Joomla 5.4.11 / 6.2.1.</strong> The discovery bug was reported by Dan Hummel (Wesemann New Media), who tracked it down on his own site and offered to test the fix. Thank you, Dan.</p>
 <h3>🔒 Security</h3>

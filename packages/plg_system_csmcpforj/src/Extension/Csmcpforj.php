@@ -13,6 +13,7 @@ namespace Cybersalt\Plugin\System\Csmcpforj\Extension;
 
 use Cybersalt\Component\Csmcpforj\Administrator\Helper\PermissionHelper;
 use Cybersalt\Component\Csmcpforj\Administrator\Helper\ProActivationHelper;
+use Cybersalt\Component\Csmcpforj\Administrator\OAuth\PasswordChange;
 use Cybersalt\Component\Csmcpforj\Administrator\Log\ActivityLog;
 use Cybersalt\Component\Csmcpforj\Administrator\MCP\Event\RegisterToolsEvent;
 use Cybersalt\Component\Csmcpforj\Administrator\Helper\MediaUploadLink;
@@ -191,6 +192,7 @@ final class Csmcpforj extends CMSPlugin implements SubscriberInterface
 		return [
 			'onAfterInitialise'                => 'onAfterInitialise',
 			'onAfterInitialiseDocument'        => 'onAfterInitialiseDocument',
+			'onUserBeforeSave'                 => 'onUserBeforeSave',
 			'onUserAfterSave'                  => 'onUserAfterSave',
 			'onUserAfterDelete'                => 'onUserAfterDelete',
 			RegisterToolsEvent::EVENT_NAME     => 'onRegisterTools',
@@ -607,18 +609,64 @@ final class Csmcpforj extends CMSPlugin implements SubscriberInterface
 	}
 
 	/**
+	 * Password hashes of the accounts being saved in this request, from
+	 * onUserBeforeSave, keyed by user id (#71).
+	 *
+	 * @var array<int,string>
+	 */
+	private array $passwordsBeforeSave = [];
+
+	/** Remember the stored password hash, to tell in onUserAfterSave whether it changed (#71). */
+	public function onUserBeforeSave($event): void
+	{
+		$old   = method_exists($event, 'getUser') ? (array) $event->getUser() : (array) $event->getArgument('0', []);
+		$isNew = method_exists($event, 'getIsNew') ? (bool) $event->getIsNew() : (bool) $event->getArgument('1', false);
+		$id    = (int) ($old['id'] ?? 0);
+
+		if (!$isNew && $id > 0) {
+			$this->passwordsBeforeSave[$id] = (string) ($old['password'] ?? '');
+		}
+	}
+
+	/**
 	 * A blocked account's AI apps lose their access for good (#62). A blocked
 	 * user's tokens were already refused, but they worked again if the account
 	 * was unblocked later, for whatever reason. Deleted accounts: the rows are
 	 * revoked too, so the Dashboard's Connected apps list doesn't show them.
+	 *
+	 * A changed password revokes them too (#71): after an account is taken
+	 * over, changing the password is the usual fix, and the apps connected
+	 * before it must not keep working. Their access tokens were already
+	 * refused (password fingerprint), but the apps stayed listed as connected
+	 * and an unused sign-in code could still be exchanged.
 	 */
 	public function onUserAfterSave($event): void
 	{
 		$user  = method_exists($event, 'getUser') ? (array) $event->getUser() : (array) $event->getArgument('0', []);
 		$saved = method_exists($event, 'getSavingResult') ? (bool) $event->getSavingResult() : true;
+		$id    = (int) ($user['id'] ?? 0);
+		$old   = $this->passwordsBeforeSave[$id] ?? null;
 
-		if ($saved && (int) ($user['block'] ?? 0) === 1) {
-			$this->revokeUserApps((int) ($user['id'] ?? 0), 'the account was blocked');
+		unset($this->passwordsBeforeSave[$id]);
+
+		if (!$saved) {
+			return;
+		}
+
+		if ((int) ($user['block'] ?? 0) === 1) {
+			$this->revokeUserApps($id, 'the account was blocked');
+
+			return;
+		}
+
+		if (!class_exists(PasswordChange::class)) {
+			return;
+		}
+
+		$why = PasswordChange::reason($old, $user);
+
+		if ($why !== null) {
+			$this->revokeUserApps($id, $why);
 		}
 	}
 
