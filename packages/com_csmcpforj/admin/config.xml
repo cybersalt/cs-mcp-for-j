@@ -412,8 +412,9 @@
 
 	<!--
 	Pro Membership / Activation — set by the Activate Pro flow in the dashboard,
-	NOT meant to be edited by hand here. Listed for completeness so an operator
-	can see / clear values if they get into a bad state. Read/write via
+	and NOT editable here: shown read-only so an operator can see them. Saving
+	Options never changes them (ProParamsGuard puts the stored values back);
+	the Dashboard's Disconnect button clears them. Read/write via
 	ProActivationHelper at runtime.
 	-->
 	<fieldset
@@ -501,10 +502,11 @@
 			filter="string"
 		/>
 
-		<!-- Who linked the account (#62). Hidden fields only so that saving these
-		     Options keeps the values (Joomla replaces the whole params on save). -->
-		<field name="pro_linked_by" type="hidden" filter="integer" />
-		<field name="pro_linked_at" type="hidden" filter="string" />
+		<!-- pro_linked_by / pro_linked_at (#62) and the other pro_* values with no
+		     field here are kept on save by the system plugin (ProParamsGuard), which
+		     also puts back every pro_* value an Options save posts, so these
+		     read-only fields can't be used to change them. No hidden fields: a
+		     hidden field is something a crafted POST can set. -->
 	</fieldset>
 
 	<!-- Standard Joomla Permissions tab: the only place to grant "Use MCP endpoint"

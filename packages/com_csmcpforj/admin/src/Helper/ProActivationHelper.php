@@ -130,8 +130,10 @@ final class ProActivationHelper
 			'email'           => (string) ($data['pro_email'] ?? ''),
 			'email_hash'      => (string) ($data['pro_email_hash'] ?? ''),
 			'status'          => (string) ($data['pro_status'] ?? ''),
-			'renewal_url'     => (string) ($data['pro_renewal_url'] ?? ''),
-			'signup_url'      => (string) ($data['pro_signup_url'] ?? ''),
+			// Links on the Dashboard and Support screens: http(s) only, so a
+			// stored javascript: address can never end up behind a button.
+			'renewal_url'     => self::webUrl((string) ($data['pro_renewal_url'] ?? '')),
+			'signup_url'      => self::webUrl((string) ($data['pro_signup_url'] ?? '')),
 			'message'         => (string) ($data['pro_message'] ?? ''),
 			'package_title'   => (string) ($data['pro_package_title'] ?? ''),
 			'last_verified'   => (string) ($data['pro_last_verified'] ?? ''),
@@ -151,6 +153,14 @@ final class ProActivationHelper
 			'linked_at'       => (string) ($data['pro_linked_at'] ?? ''),
 			'has_paid'        => (string) ($data['pro_has_paid'] ?? '') === '1',
 		];
+	}
+
+	/** The address when it is an http(s) URL, else ''. */
+	private static function webUrl(string $url): string
+	{
+		$url = trim($url);
+
+		return preg_match('#^https?://[^\s"\'<>]+$#i', $url) ? $url : '';
 	}
 
 	/**

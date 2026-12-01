@@ -13,6 +13,7 @@ namespace Cybersalt\Plugin\System\Csmcpforj\Extension;
 
 use Cybersalt\Component\Csmcpforj\Administrator\Helper\PermissionHelper;
 use Cybersalt\Component\Csmcpforj\Administrator\Helper\ProActivationHelper;
+use Cybersalt\Component\Csmcpforj\Administrator\Helper\ProParamsGuard;
 use Cybersalt\Component\Csmcpforj\Administrator\OAuth\PasswordChange;
 use Cybersalt\Component\Csmcpforj\Administrator\Log\ActivityLog;
 use Cybersalt\Component\Csmcpforj\Administrator\MCP\Event\RegisterToolsEvent;
@@ -195,6 +196,7 @@ final class Csmcpforj extends CMSPlugin implements SubscriberInterface
 			'onUserBeforeSave'                 => 'onUserBeforeSave',
 			'onUserAfterSave'                  => 'onUserAfterSave',
 			'onUserAfterDelete'                => 'onUserAfterDelete',
+			'onExtensionBeforeSave'            => 'onExtensionBeforeSave',
 			RegisterToolsEvent::EVENT_NAME     => 'onRegisterTools',
 			'onInstallerBeforePackageDownload' => 'onInstallerBeforePackageDownload',
 			// Lowest priority: Joomla's own "Extension - Joomla" plugin creates an
@@ -667,6 +669,35 @@ final class Csmcpforj extends CMSPlugin implements SubscriberInterface
 
 		if ($why !== null) {
 			$this->revokeUserApps($id, $why);
+		}
+	}
+
+	/**
+	 * Saving MCP for J's Options (or set_component_params, or Joomla's
+	 * com_config API) must not change the account-link values: they are
+	 * written by the Dashboard's Link account flow only. See ProParamsGuard.
+	 */
+	public function onExtensionBeforeSave($event): void
+	{
+		$table = method_exists($event, 'getItem') ? $event->getItem() : $event->getArgument('1');
+
+		if (!\is_object($table) || !class_exists(ProParamsGuard::class)) {
+			return;
+		}
+
+		try {
+			$changed = ProParamsGuard::protectTable($table);
+		} catch (\Throwable $e) {
+			// Never let this stop an extension save; the values just aren't re-applied.
+			return;
+		}
+
+		if ($changed !== []) {
+			$user = $this->getApplication()?->getIdentity();
+
+			ActivityLog::warning('auth', 'auth.pro_values_kept', 'An Options save tried to change the account-link values (' . implode(', ', $changed) . '); the stored values were kept. Use the Dashboard to link or disconnect the account.', [
+				'user_id' => $user ? (int) $user->id : 0,
+			]);
 		}
 	}
 

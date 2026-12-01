@@ -4,6 +4,10 @@
 
 ### 🔒 Security
 - **Changing a user's password now revokes the AI apps connected with that account** ([#71](https://github.com/cybersalt/cs-mcp-for-j/issues/71)). After an account is taken over, changing the password is the usual fix, so the apps connected before it must stop working. Their access tokens were already refused after a password change, but the apps stayed listed under Connected apps, and a sign-in code handed out just before the change could still be exchanged for working tokens for up to 10 minutes. Now every way Joomla changes a password (the user form in the admin, Edit Profile on the site, "Forgot your password?", Joomla's API, `update_user` and the `user:reset-password` command) revokes the account's apps and deletes its unused sign-in codes, and the Logs say why. Saving a user without changing the password leaves the apps alone, and so does changing another user's password. Blocking or deleting a user still revokes too. Found in our own review before 2.15.0.
+- **Saving MCP for J's Options can no longer change the linked Cybersalt account's values.** They are shown read-only on Options → Pro Membership, but a crafted save by anyone allowed to save these Options (not only Super Users) could change them, for example to count as the person who linked the account, or to put a `javascript:` address behind the Dashboard's Renew button. Now every save through Joomla (the Options screen, and Joomla's own `v1/config` API) keeps the stored values, which only the Dashboard's Link account and Disconnect change, and an attempt is in the Logs. The Dashboard and Support screens also link only to `http(s)` addresses from those values. Found in our own review before 2.15.0.
+
+### 🔧 Fixed
+- **Saving Options no longer drops the account's add-on list and membership details** until the next check with cybersalt.com (the values with no field on the Options screen: which add-ons the account may install, when it was last checked, why access lapsed).
 
 ## 🚀 Version 2.15.0 (November 28, 2026)
 
