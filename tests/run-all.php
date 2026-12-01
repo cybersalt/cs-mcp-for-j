@@ -1,0 +1,35 @@
+<?php
+
+/**
+ * Runs the repo's offline tests (CI's "Repo tests" step calls this).
+ * Each script exits non-zero on failure.
+ *
+ * Run: php tests/run-all.php
+ */
+
+declare(strict_types=1);
+
+$tests = [
+	'pro-params-guard-test.php',
+	'partial-save-guard.php',
+	'enum-guard.php',
+];
+
+$php    = escapeshellarg(PHP_BINARY);
+$failed = [];
+
+foreach ($tests as $test) {
+	echo "== $test\n";
+	passthru($php . ' ' . escapeshellarg(__DIR__ . '/' . $test), $code);
+
+	if ($code !== 0) {
+		$failed[] = $test;
+	}
+}
+
+if ($failed !== []) {
+	fwrite(STDERR, 'Failed: ' . implode(', ', $failed) . "\n");
+	exit(1);
+}
+
+echo "All repo tests passed.\n";
