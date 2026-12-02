@@ -70,7 +70,7 @@ The Joomla user who owns the token (or who signed in) is the actor on every tool
 
 **Tool access** (Options → Tool access) limits the members of a user group to the tool areas you pick (for example Articles and Media for news editors), optionally read-only. A user is limited as soon as one of their groups has a rule; Super Users never are.
 
-## Built-in tools (108)
+## Built-in tools (109)
 
 `read` = Use MCP endpoint, `write` = Write through MCP endpoint, `write (Super User)` = also needs a Super User. Every tool publishes its JSON schema and MCP annotations through `tools/list`.
 
