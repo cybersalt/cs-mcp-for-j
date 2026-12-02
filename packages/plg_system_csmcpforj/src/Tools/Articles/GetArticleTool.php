@@ -18,6 +18,7 @@ use Joomla\CMS\User\User;
 final class GetArticleTool extends AbstractTool
 {
 	use ItemAssociationsTrait;
+	use \Cybersalt\Plugin\System\Csmcpforj\Tools\Fields\FieldValuesTrait;
 
 	public function getName(): string { return 'get_article'; }
 
@@ -26,7 +27,9 @@ final class GetArticleTool extends AbstractTool
 		return 'Fetch a single article by id, returning every field on its edit screen: core fields, resolved category title, '
 			. 'author (created_by as {id, name, username}, plus created_by_alias), tags (array of {id, title}), note, '
 			. 'images (intro and full-text image, alt text, image class, figure class, caption), urls (links A to C), '
-			. 'attribs (the Options tab), metadata (robots, author, rights), the featured dates and the version number. '
+			. 'attribs (the Options tab), metadata (robots, author, rights), the featured dates and the version number, '
+			. 'and custom_fields (the Fields tabs: each field\'s id, name, title, type, value and default_value, the same '
+			. 'list get_custom_field_values returns; fields your access level cannot view are left out). '
 			. 'All dates (created, modified, publish_up, publish_down, featured_up, featured_down) are UTC, '
 			. 'in the same format update_article accepts.';
 	}
@@ -112,6 +115,9 @@ final class GetArticleTool extends AbstractTool
 
 		// Language associations (the Associations tab): tag => article id.
 		$row['associations'] = (object) $this->storedItemAssociations('article', $id);
+
+		// The Fields tabs (#72): values live in #__fields_values, not on the row.
+		$row['custom_fields'] = $this->itemFieldValues($actor, 'com_content.article', $id, (int) $row['catid'])['fields'];
 
 		return ToolResult::json($row);
 	}

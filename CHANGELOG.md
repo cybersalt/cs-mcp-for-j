@@ -1,6 +1,15 @@
 # Changelog
 
-## 🧪 Unreleased (next release)
+## 🚀 Version 2.16.0 (December 2, 2026)
+
+**AI apps can now read the custom field values on articles, categories, users and contacts, and changing a password signs out the apps connected with that account.** The missing field values were reported by Richard Sparks, who found that his AI app could set a value but never read one back. Thank you, Richard.
+
+### 🚀 Added
+- **New tool `get_custom_field_values`** ([#72](https://github.com/cybersalt/cs-mcp-for-j/issues/72)) reads the custom field values stored on one item in any context: an article, a contact, a user, a category, or another extension's items. `set_custom_field_value` could write a value, but no tool could read one back. For each field it gives the id, name, title, type and group, the stored value (a list for checkboxes and multiple-select lists, nothing when the field shows its default), and the default value. It follows the same rules as the Fields tabs on the edit screen. Only published fields are listed, unless you ask for unpublished ones too. A field assigned to categories is listed when the item is in one of them or below one. Fields whose Access level the account can't view are left out, as in the Joomla admin, and the answer says how many. Super Users see every field. Reading another user's fields needs the same permission as `get_user`.
+- **`get_article`, `get_category` and `get_user` now include `custom_fields`**: the same list, so one call shows everything on the item's edit screen. `get_article`'s description already promised "every field on its edit screen", but the custom fields were missing.
+
+### ✨ Improved
+- **`get_article_version` now says that custom field values aren't in a saved version.** Joomla's version history keeps only the article's own columns, so a version can't show or bring back field values. The tool points to `get_custom_field_values` for the values now.
 
 ### 🔒 Security
 - **Changing a user's password now revokes the AI apps connected with that account** ([#71](https://github.com/cybersalt/cs-mcp-for-j/issues/71)). After an account is taken over, changing the password is the usual fix, so the apps connected before it must stop working. Their access tokens were already refused after a password change, but the apps stayed listed under Connected apps, and a sign-in code handed out just before the change could still be exchanged for working tokens for up to 10 minutes. Now every way Joomla changes a password (the user form in the admin, Edit Profile on the site, "Forgot your password?", Joomla's API, `update_user` and the `user:reset-password` command) revokes the account's apps and deletes its unused sign-in codes, and the Logs say why. Saving a user without changing the password leaves the apps alone, and so does changing another user's password. Blocking or deleting a user still revokes too. Found in our own review before 2.15.0.

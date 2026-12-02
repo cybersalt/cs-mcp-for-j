@@ -152,6 +152,7 @@ final class Csmcpforj extends CMSPlugin implements SubscriberInterface
 			\Cybersalt\Plugin\System\Csmcpforj\Tools\Fields\CreateCustomFieldTool::class,
 			\Cybersalt\Plugin\System\Csmcpforj\Tools\Fields\UpdateCustomFieldTool::class,
 			\Cybersalt\Plugin\System\Csmcpforj\Tools\Fields\DeleteCustomFieldTool::class,
+			\Cybersalt\Plugin\System\Csmcpforj\Tools\Fields\GetFieldValuesTool::class,
 			\Cybersalt\Plugin\System\Csmcpforj\Tools\Fields\SetFieldValueTool::class,
 			\Cybersalt\Plugin\System\Csmcpforj\Tools\Fields\ListFieldGroupsTool::class,
 			\Cybersalt\Plugin\System\Csmcpforj\Tools\Fields\GetFieldGroupTool::class,

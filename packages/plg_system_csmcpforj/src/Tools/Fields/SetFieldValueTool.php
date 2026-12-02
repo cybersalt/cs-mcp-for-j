@@ -46,7 +46,7 @@ final class SetFieldValueTool extends AbstractTool
 			. 'so the field falls back to its default, as when it is cleared in the Joomla admin. '
 			. 'Respects the field\'s "Edit Custom Field Value" permission. Subform values are one JSON string in value. Use list_custom_fields to '
 			. 'find a field id and its context — the item_id is the id of the row in that context '
-			. '(e.g. #__content.id for com_content.article).';
+			. '(e.g. #__content.id for com_content.article). Read the stored values back with get_custom_field_values.';
 	}
 
 	public function getInputSchema(): array

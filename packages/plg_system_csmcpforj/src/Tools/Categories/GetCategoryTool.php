@@ -19,6 +19,7 @@ final class GetCategoryTool extends AbstractTool
 {
 	use CategoryTagFieldsTrait;
 	use \Cybersalt\Plugin\System\Csmcpforj\Tools\Articles\ItemAssociationsTrait;
+	use \Cybersalt\Plugin\System\Csmcpforj\Tools\Fields\FieldValuesTrait;
 
 	public function getName(): string { return 'get_category'; }
 
@@ -29,7 +30,8 @@ final class GetCategoryTool extends AbstractTool
 			. 'metadesc, metakey, created/modified user and time (UTC), hits, version, '
 			. 'params (the Options: layout, image, image alt text, workflow) and metadata '
 			. '(author, robots) as objects in the shape update_category takes, plus its '
-			. 'tags (array of {id, title}).';
+			. 'tags (array of {id, title}) and custom_fields (the category\'s Fields tab, as '
+			. 'get_custom_field_values returns it for context "<extension>.categories").';
 	}
 
 	public function getInputSchema(): array
@@ -68,6 +70,9 @@ final class GetCategoryTool extends AbstractTool
 		// params and metadata are JSON text in the table; return them as
 		// objects, the shape update_category takes.
 		$row = $this->ctDecodeJsonColumns($row, ['params', 'metadata']);
+
+		// Category fields use the context "<extension>.categories" (#72).
+		$row['custom_fields'] = $this->itemFieldValues($actor, (string) $row['extension'] . '.categories', $id, null)['fields'];
 
 		return ToolResult::json($row);
 	}

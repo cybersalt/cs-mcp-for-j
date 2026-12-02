@@ -19,6 +19,7 @@ final class GetUserTool extends AbstractTool
 {
 	use UsersAclTrait;
 	use UserProfileTrait;
+	use \Cybersalt\Plugin\System\Csmcpforj\Tools\Fields\FieldValuesTrait;
 
 	public function getName(): string { return 'get_user'; }
 
@@ -29,7 +30,8 @@ final class GetUserTool extends AbstractTool
 			. 'resetCount, authProvider), activated (false while an activation link is outstanding), group '
 			. 'memberships, params (Basic and Accessibility Settings, decoded) and mfa (the Multi-factor '
 			. 'Authentication methods set up: method, title, default, dates — never their secrets), and profile '
-			. '(the User - Profile plugin\'s fields, when that plugin is enabled). Your own account is always readable; '
+			. '(the User - Profile plugin\'s fields, when that plugin is enabled), and custom_fields (the user\'s '
+			. 'custom fields, as get_custom_field_values returns them for context "com_users.user"). Your own account is always readable; '
 			. 'anyone else\'s needs Access Administration Interface on Users, as in the Joomla admin. '
 			. 'Password hash, otpKey, otep, MFA options and activation tokens are NEVER returned. '
 			. 'Set include_profile=true to also return #__user_profiles rows (joomlatoken state, '
@@ -116,6 +118,9 @@ final class GetUserTool extends AbstractTool
 		if ($profile !== null) {
 			$user['profile'] = (object) $profile;
 		}
+
+		// User custom fields (#72), context com_users.user.
+		$user['custom_fields'] = $this->itemFieldValues($actor, 'com_users.user', (int) $user['id'], null)['fields'];
 
 		return ToolResult::json($user);
 	}

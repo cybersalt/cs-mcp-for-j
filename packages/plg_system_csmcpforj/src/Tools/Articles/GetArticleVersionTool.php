@@ -27,7 +27,8 @@ final class GetArticleVersionTool extends AbstractTool
 	{
 		return 'Show one saved version of an article (version_id from list_article_versions): its title, text, '
 			. 'images and other fields as they were, and which fields differ from the article now. Needs Edit (or Edit '
-			. 'Own) on the article.';
+			. 'Own) on the article. Custom field values are not part of a version: Joomla\'s version history keeps only '
+			. 'the article\'s own columns, so use get_custom_field_values for the values now.';
 	}
 
 	public function getInputSchema(): array
