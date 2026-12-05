@@ -113,6 +113,19 @@
 			<option value="lean">COM_CSMCPFORJ_CONFIG_TOOL_LIST_LEAN</option>
 			<option value="compact">COM_CSMCPFORJ_CONFIG_TOOL_LIST_COMPACT</option>
 		</field>
+		<!-- After a password change (Tim, 3 Dec 2026): off = ask whether to reset
+		     the account's Joomla API token, on = reset it. TokenOnPasswordChange. -->
+		<field
+			name="reset_token_on_password_change"
+			type="radio"
+			layout="joomla.form.field.radio.switcher"
+			label="COM_CSMCPFORJ_CONFIG_RESET_TOKEN_ON_PASSWORD_LABEL"
+			description="COM_CSMCPFORJ_CONFIG_RESET_TOKEN_ON_PASSWORD_DESC"
+			default="0"
+		>
+			<option value="0">JNO</option>
+			<option value="1">JYES</option>
+		</field>
 	</fieldset>
 
 	<!-- Restricted tier (#10, 2.17.0): tools that can do lasting damage work only

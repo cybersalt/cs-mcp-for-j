@@ -20,6 +20,7 @@ use Cybersalt\Component\Csmcpforj\Administrator\MCP\Event\RegisterToolsEvent;
 use Cybersalt\Component\Csmcpforj\Administrator\Helper\MediaUploadLink;
 use Cybersalt\Component\Csmcpforj\Administrator\OAuth\OAuthServer;
 use Cybersalt\Component\Csmcpforj\Administrator\MCP\ToolRegistry;
+use Cybersalt\Plugin\System\Csmcpforj\Helper\TokenOnPasswordChange;
 use Joomla\CMS\Plugin\CMSPlugin;
 use Joomla\Database\DatabaseAwareTrait;
 use Joomla\Event\Priority;
@@ -350,6 +351,7 @@ final class Csmcpforj extends CMSPlugin implements SubscriberInterface
 		return [
 			'onAfterInitialise'                => 'onAfterInitialise',
 			'onAfterInitialiseDocument'        => 'onAfterInitialiseDocument',
+			'onAfterRoute'                     => 'onAfterRoute',
 			'onUserBeforeSave'                 => 'onUserBeforeSave',
 			'onUserAfterSave'                  => 'onUserAfterSave',
 			'onUserAfterDelete'                => 'onUserAfterDelete',
@@ -826,6 +828,25 @@ final class Csmcpforj extends CMSPlugin implements SubscriberInterface
 
 		if ($why !== null) {
 			$this->revokeUserApps($id, $why);
+		}
+
+		// A password typed into a form: ask about (or reset) the Joomla API token.
+		if ($why === PasswordChange::REASON_CHANGED) {
+			try {
+				TokenOnPasswordChange::afterPasswordChange($this->getApplication(), $this->getDatabase(), $user);
+			} catch (\Throwable $e) {
+				// Never let this stop a user save.
+			}
+		}
+	}
+
+	/** The token notice's buttons (TokenOnPasswordChange), on the site or in the admin, after routing so the user is known. */
+	public function onAfterRoute(): void
+	{
+		$app = $this->getApplication();
+
+		if ($app !== null && ($app->isClient('site') || $app->isClient('administrator')) && isset($_GET[TokenOnPasswordChange::QUERY_KEY])) {
+			TokenOnPasswordChange::handle($app, $this->getDatabase());
 		}
 	}
 

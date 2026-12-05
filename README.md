@@ -72,6 +72,8 @@ The Joomla user who owns the token (or who signed in) is the actor on every tool
 
 **Restricted tools** (Options → Restricted tools, since 2.17.0). Tools that can do lasting damage (uninstalling extensions, changing update sites, changing Global Configuration, sending mass mail; one switch each) work only while a Super User has switched them on there, for accounts that may use restricted tools (Super Users, or groups given **Use restricted tools** under Permissions). An AI app can't switch them on: MCP for J never changes its own Options, and the permission tools refuse that permission. Every use is logged.
 
+**Password changes and API tokens** (since 2.17.0). A changed password ends the account's OAuth connections. Its Joomla API token keeps working, so right after the change MCP for J asks the person who changed it whether to reset the token (Reset token now / Keep it). With Options → MCP server → **Reset the API token when the password changes** on, it is reset at once instead.
+
 **Tool list size** (Options → MCP server, since 2.17.0). Some AI apps can't take a very large tool list: ChatGPT fails to connect when many add-ons are switched on, VS Code takes at most 128 tools. Each app can get one of three sizes:
 
 - **Full:** every tool with its full description.
