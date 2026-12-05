@@ -80,6 +80,15 @@ final class Csmcpforj extends CMSPlugin implements SubscriberInterface
 			\Cybersalt\Plugin\System\Csmcpforj\Tools\Tags\UpdateTagTool::class,
 			\Cybersalt\Plugin\System\Csmcpforj\Tools\Tags\DeleteTagTool::class,
 		],
+		'Redirects' => [
+			\Cybersalt\Plugin\System\Csmcpforj\Tools\Redirects\ListRedirectsTool::class,
+			\Cybersalt\Plugin\System\Csmcpforj\Tools\Redirects\GetRedirectTool::class,
+			\Cybersalt\Plugin\System\Csmcpforj\Tools\Redirects\CreateRedirectTool::class,
+			\Cybersalt\Plugin\System\Csmcpforj\Tools\Redirects\UpdateRedirectTool::class,
+			\Cybersalt\Plugin\System\Csmcpforj\Tools\Redirects\DeleteRedirectTool::class,
+			\Cybersalt\Plugin\System\Csmcpforj\Tools\Redirects\PurgeUnpublishedRedirectsTool::class,
+			\Cybersalt\Plugin\System\Csmcpforj\Tools\Redirects\GetRedirectStatusTool::class,
+		],
 		'Menus' => [
 			\Cybersalt\Plugin\System\Csmcpforj\Tools\Menus\ListMenusTool::class,
 			\Cybersalt\Plugin\System\Csmcpforj\Tools\Menus\ListMenuItemsTool::class,

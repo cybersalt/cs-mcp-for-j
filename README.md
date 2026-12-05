@@ -78,7 +78,7 @@ The Joomla user who owns the token (or who signed in) is the actor on every tool
 
 The defaults are **Automatic** for ChatGPT (the biggest size that fits) and **Full** for Claude and other apps. The app is recognised by the OAuth app it signed in with (ChatGPT's comes back to chatgpt.com), otherwise by its User-Agent. A connection can pick its own size with `?tools=full`, `?tools=lean` or `?tools=compact` on the endpoint URL. The size never changes what a user may do: a tool run through `run_read_tool` or `run_write_tool` passes every check above, and the Logs show the real tool. An add-on's tools are also left out while the extension it is for isn't installed or is switched off.
 
-## Built-in tools (109)
+## Built-in tools (116)
 
 `read` = Use MCP endpoint, `write` = Write through MCP endpoint, `write (Super User)` = also needs a Super User. Every tool publishes its JSON schema and MCP annotations through `tools/list`.
 
@@ -131,6 +131,20 @@ Through Joomla's Media Manager: its allowed file types, MIME check, size limit a
 | `get_tag` | read | Fetch a single tag by id. |
 | `list_tags` | read | List Joomla tags. |
 | `update_tag` | write | Update an existing tag. |
+
+### Redirects (7)
+
+Joomla's Redirects component (com_redirect) and the 404s its System - Redirect plugin collects. Joomla's Redirects permissions apply: Access Administration Interface to read, Create, Edit, Edit State and Delete to change.
+
+| Tool | Access | What it does |
+|---|---|---|
+| `create_redirect` | write | Add a redirect (old URL → new URL), or up to 500 in one call. Refuses an address that already has one, as a path or a full URL. |
+| `delete_redirect` | write | Trash redirects, or delete them for good. |
+| `get_redirect` | read | One redirect by id. |
+| `get_redirect_status` | read | Is the Redirect plugin on, does it collect 404s, Advanced Mode, counts by status, unhandled 404s. |
+| `list_redirects` | read | List redirects: filter by status or text, only the unhandled 404s, sort by hits. |
+| `purge_unpublished_redirects` | write | Delete every disabled redirect for good (the admin's Purge Unpublished). |
+| `update_redirect` | write | Change a redirect, or point several collected 404s at one page. |
 
 ### Menus (7)
 
