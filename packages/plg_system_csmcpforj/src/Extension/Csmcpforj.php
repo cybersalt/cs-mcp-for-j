@@ -254,6 +254,15 @@ final class Csmcpforj extends CMSPlugin implements SubscriberInterface
 		'Languages' => [
 			\Cybersalt\Plugin\System\Csmcpforj\Tools\Languages\ListLanguagesTool::class,
 			\Cybersalt\Plugin\System\Csmcpforj\Tools\Languages\ListContentLanguagesTool::class,
+			\Cybersalt\Plugin\System\Csmcpforj\Tools\Languages\SaveContentLanguageTool::class,
+			\Cybersalt\Plugin\System\Csmcpforj\Tools\Languages\DeleteContentLanguageTool::class,
+			\Cybersalt\Plugin\System\Csmcpforj\Tools\Languages\SetDefaultLanguageTool::class,
+			\Cybersalt\Plugin\System\Csmcpforj\Tools\Languages\ListLanguagePacksTool::class,
+			\Cybersalt\Plugin\System\Csmcpforj\Tools\Languages\InstallLanguagePackTool::class,
+			\Cybersalt\Plugin\System\Csmcpforj\Tools\Languages\ListLanguageOverridesTool::class,
+			\Cybersalt\Plugin\System\Csmcpforj\Tools\Languages\SetLanguageOverrideTool::class,
+			\Cybersalt\Plugin\System\Csmcpforj\Tools\Languages\DeleteLanguageOverridesTool::class,
+			\Cybersalt\Plugin\System\Csmcpforj\Tools\Languages\SearchLanguageStringsTool::class,
 		],
 		'Custom Fields' => [
 			\Cybersalt\Plugin\System\Csmcpforj\Tools\Fields\ListCustomFieldsTool::class,

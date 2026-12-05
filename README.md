@@ -78,7 +78,7 @@ The Joomla user who owns the token (or who signed in) is the actor on every tool
 
 The defaults are **Automatic** for ChatGPT (the biggest size that fits) and **Full** for Claude and other apps. The app is recognised by the OAuth app it signed in with (ChatGPT's comes back to chatgpt.com), otherwise by its User-Agent. A connection can pick its own size with `?tools=full`, `?tools=lean` or `?tools=compact` on the endpoint URL. The size never changes what a user may do: a tool run through `run_read_tool` or `run_write_tool` passes every check above, and the Logs show the real tool. An add-on's tools are also left out while the extension it is for isn't installed or is switched off.
 
-## Built-in tools (190)
+## Built-in tools (199)
 
 `read` = Use MCP endpoint, `write` = Write through MCP endpoint, `write (Super User)` = also needs a Super User. Every tool publishes its JSON schema and MCP annotations through `tools/list`.
 
@@ -394,12 +394,21 @@ Joomla's Workflows (com_workflow) for articles or any extension that uses them. 
 | `update_template_style` | write | Update a template style's params (and optionally its title). |
 | `write_template_file` | write | Save contents to a file under a Joomla template's media root (media/templates/<client>/<template>/<path>), or its own templates/<template>/ folder (Super Users only). Never PHP. |
 
-### Languages (2)
+### Languages (11)
 
 | Tool | Access | What it does |
 |---|---|---|
 | `list_content_languages` | read | List content languages (the records in #__languages used to tag articles, menu items, modules with a language). |
 | `list_languages` | read | List installed languages (the language packs in #__extensions). |
+| `delete_content_language` | write | Delete content languages (not the default). |
+| `delete_language_overrides` | write | Remove language overrides. |
+| `install_language_pack` | write (Super User) | Install or update an accredited language pack from Joomla's language update site. |
+| `list_language_overrides` | read | The texts one language overrides, for the site or the administrator. |
+| `list_language_packs` | read | The accredited language packs for this Joomla version, and which are installed. |
+| `save_content_language` | write | Create or change a content language (tag, URL code, flag, site name). |
+| `search_language_strings` | read | Find the constant behind a text, to override it. |
+| `set_default_language` | write | Make an installed language the site's or administrator's default. |
+| `set_language_override` | write | Override texts (constant to your text), for one client or both. |
 
 ### Schema.org / SEO (10)
 
