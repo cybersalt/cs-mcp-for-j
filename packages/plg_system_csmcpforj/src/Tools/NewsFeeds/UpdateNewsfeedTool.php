@@ -16,6 +16,9 @@ use Cybersalt\Component\Csmcpforj\Administrator\MCP\ToolResult;
 use Cybersalt\Plugin\System\Csmcpforj\Tools\CoreItems\CoreItemsTrait;
 use Joomla\CMS\User\User;
 
+/**
+ * @partial-save-safe CoreItemsTrait::ciUpdate() always sends id, catid and the title, the only keys NewsfeedModel::save() reads outside its save2copy branch (which needs task=save2copy in the request). Verified 2026-12-04 on Joomla 5.4 and 6.
+ */
 final class UpdateNewsfeedTool extends AbstractTool
 {
 	use CoreItemsTrait;

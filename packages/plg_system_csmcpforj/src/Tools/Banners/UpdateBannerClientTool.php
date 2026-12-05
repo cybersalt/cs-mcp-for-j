@@ -16,6 +16,9 @@ use Cybersalt\Component\Csmcpforj\Administrator\MCP\ToolResult;
 use Cybersalt\Plugin\System\Csmcpforj\Tools\CoreItems\CoreItemsTrait;
 use Joomla\CMS\User\User;
 
+/**
+ * @partial-save-safe ClientModel has no save() of its own; AdminModel::save() binds only supplied keys. Verified 2026-12-04.
+ */
 final class UpdateBannerClientTool extends AbstractTool
 {
 	use CoreItemsTrait;

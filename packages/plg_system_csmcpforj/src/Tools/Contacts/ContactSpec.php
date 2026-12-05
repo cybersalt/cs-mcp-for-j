@@ -20,7 +20,7 @@ final class ContactSpec
 {
 	public static function get(): array
 	{
-		$show = ['type' => 'string', 'enum' => ['', '0', '1']];
+		$show = ['type' => 'string', 'enum' => ['inherit', '0', '1']];
 
 		return [
 			'component'      => 'com_contact',
@@ -77,7 +77,7 @@ final class ContactSpec
 			],
 			'json'           => [
 				'params'   => [
-					'show_contact_category'   => ['type' => 'string', 'enum' => ['', 'hide', 'show_no_link', 'show_with_link']],
+					'show_contact_category'   => ['type' => 'string', 'enum' => ['inherit', 'hide', 'show_no_link', 'show_with_link']],
 					'show_contact_list'       => $show,
 					'show_tags'               => $show,
 					'show_info'               => $show,
@@ -115,12 +115,12 @@ final class ContactSpec
 					'redirect'                => ['type' => 'string', 'description' => 'Contact form redirect URL.'],
 				],
 				'metadata' => [
-					'robots' => ['type' => 'string', 'enum' => ['', 'index, follow', 'noindex, follow', 'index, nofollow', 'noindex, nofollow']],
+					'robots' => ['type' => 'string', 'enum' => ['inherit', 'index, follow', 'noindex, follow', 'index, nofollow', 'noindex, nofollow']],
 					'rights' => ['type' => 'string'],
 				],
 			],
 			'json_help'      => [
-				'params'   => 'The contact\'s Display, Links and Form options. "" = use the global setting, "0" hide, "1" show.',
+				'params'   => 'The contact\'s Display, Links and Form options. "inherit" = use the global setting, "0" hide, "1" show.',
 				'metadata' => 'Robots and Content Rights.',
 			],
 		];

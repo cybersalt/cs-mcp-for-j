@@ -24,8 +24,8 @@ final class NewsfeedSpec
 {
 	public static function get(): array
 	{
-		$show  = ['type' => 'string', 'enum' => ['', '0', '1']];
-		$float = ['type' => 'string', 'enum' => ['', 'right', 'left', 'none']];
+		$show  = ['type' => 'string', 'enum' => ['inherit', '0', '1']];
+		$float = ['type' => 'string', 'enum' => ['inherit', 'right', 'left', 'none']];
 
 		return [
 			'component'      => 'com_newsfeeds',
@@ -67,12 +67,12 @@ final class NewsfeedSpec
 					'image_first'           => ['type' => 'string'],
 					'float_first'           => $float,
 					'image_first_alt'       => ['type' => 'string'],
-					'image_first_alt_empty' => ['type' => 'string', 'enum' => ['', '0', '1']],
+					'image_first_alt_empty' => ['type' => 'string', 'enum' => ['inherit', '0', '1']],
 					'image_first_caption'   => ['type' => 'string'],
 					'image_second'          => ['type' => 'string'],
 					'float_second'          => $float,
 					'image_second_alt'      => ['type' => 'string'],
-					'image_second_alt_empty' => ['type' => 'string', 'enum' => ['', '0', '1']],
+					'image_second_alt_empty' => ['type' => 'string', 'enum' => ['inherit', '0', '1']],
 					'image_second_caption'  => ['type' => 'string'],
 				],
 				'params'   => [
@@ -81,16 +81,16 @@ final class NewsfeedSpec
 					'show_item_description' => $show,
 					'feed_character_count'  => ['type' => 'string', 'description' => 'Characters per item, "" for global.'],
 					'newsfeed_layout'       => ['type' => 'string'],
-					'feed_display_order'    => ['type' => 'string', 'enum' => ['', 'des', 'asc']],
+					'feed_display_order'    => ['type' => 'string', 'enum' => ['inherit', 'des', 'asc']],
 				],
 				'metadata' => [
-					'robots' => ['type' => 'string', 'enum' => ['', 'index, follow', 'noindex, follow', 'index, nofollow', 'noindex, nofollow']],
+					'robots' => ['type' => 'string', 'enum' => ['inherit', 'index, follow', 'noindex, follow', 'index, nofollow', 'noindex, nofollow']],
 					'rights' => ['type' => 'string'],
 				],
 			],
 			'json_help'      => [
 				'images'   => 'First and second image, float, alt text and caption.',
-				'params'   => 'Display options. "" = use the global setting.',
+				'params'   => 'Display options. "inherit" = use the global setting.',
 				'metadata' => 'Robots and Content Rights.',
 			],
 		];

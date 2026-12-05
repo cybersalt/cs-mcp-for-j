@@ -19,6 +19,8 @@ use Joomla\CMS\User\User;
  * TaskModel::save() always needs execution_rules and rebuilds next_execution
  * from them, so the stored schedule is passed back when it isn't changing.
  * The type can't change (the model keeps the stored one), as in the admin.
+ *
+ * @partial-save-safe TaskModel::save() reads execution_rules unconditionally; it is backfilled from the stored row unless a new schedule is passed. Verified 2026-12-04.
  */
 final class UpdateScheduledTaskTool extends AbstractTool
 {

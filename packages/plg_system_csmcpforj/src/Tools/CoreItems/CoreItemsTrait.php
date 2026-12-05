@@ -50,6 +50,13 @@ trait CoreItemsTrait
 
 	private static array $ciStates = ['published' => 1, 'unpublished' => 0, 'archived' => 2, 'trashed' => -2];
 
+	/**
+	 * "Use the global setting" in an enum. Joomla stores it as "", but Gemini
+	 * rejects the whole tool list when an enum contains "" (tests/enum-guard),
+	 * so the schemas say "inherit" and ciJsonPatch() writes "" ("" is accepted too).
+	 */
+	private static string $ciInherit = 'inherit';
+
 	// ---- schemas ----------------------------------------------------------
 
 	private function ciListSchema(array $spec): array
@@ -604,8 +611,12 @@ trait CoreItemsTrait
 				throw new McpException(-32602, 'Nothing was saved. ' . $column . '.' . $key . ' must be a single value.');
 			}
 
-			if ($v !== null && isset($keys[$key]['enum']) && !in_array($v, $keys[$key]['enum'], true)) {
+			if ($v !== null && isset($keys[$key]['enum']) && !in_array($v, $keys[$key]['enum'], true) && !($v === '' && in_array(self::$ciInherit, $keys[$key]['enum'], true))) {
 				throw new McpException(-32602, 'Nothing was saved. ' . $column . '.' . $key . ' must be one of ' . json_encode($keys[$key]['enum']) . '.');
+			}
+
+			if ($v === self::$ciInherit && isset($keys[$key]['enum'])) {
+				$value[$key] = '';
 			}
 		}
 

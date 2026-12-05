@@ -21,6 +21,8 @@ use Joomla\CMS\User\User;
  * "Update selected links to the following new URL"). Unlike that button it
  * enables them only when asked (published: 1), so a status change is never a
  * side effect. Status changes need Edit State, like Publish / Unpublish.
+ *
+ * @partial-save-safe LinkModel has no save() of its own; old_url, new_url and header (checked by LinkTable::check()) are backfilled from the stored row. Verified 2026-12-04.
  */
 final class UpdateRedirectTool extends AbstractTool
 {

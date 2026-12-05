@@ -67,8 +67,9 @@ final class InstallDiscoveredExtensionsTool extends AbstractTool
 
 		foreach ($ids as $id) {
 			$app->getMessageQueue(true);
-			$installer = new Installer();
-			$installer->setDatabase($db);
+			// The shared instance, not new Installer(): install scripts ask
+			// Installer::getInstance() for the paths (#73, tests/installer-guard).
+			$installer = Installer::getInstance();
 
 			try {
 				$ok = (bool) $installer->discover_install($id);
