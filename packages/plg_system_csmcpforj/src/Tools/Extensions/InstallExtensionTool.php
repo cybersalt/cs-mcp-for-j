@@ -117,12 +117,18 @@ final class InstallExtensionTool extends AbstractTool
 		// 3. Install through Joomla's standard Installer. This runs the
 		//    extension's own install script (preflight/install/postflight),
 		//    populates #__extensions, registers assets, etc.
-		$installer = new Installer();
-		$installer->setDatabase($this->db);
+		//
+		//    Use the shared instance and the manifest folder, as Joomla's own
+		//    Extensions: Install does (InstallModel). Install scripts such as
+		//    GDPR's call Installer::getInstance()->getPath('source'); with a
+		//    private `new Installer()` that path is empty and the install rolls
+		//    back with "Install path does not exist" (#73). getInstance() sets
+		//    the database itself.
+		$installer = Installer::getInstance();
 
 		$ok = false;
 		try {
-			$ok = (bool) $installer->install($package['extractdir']);
+			$ok = (bool) $installer->install($package['dir']);
 		} catch (\Throwable $e) {
 			$this->cleanup($localZip, $package, $downloaded);
 			return ToolResult::error('Installer threw: ' . $this->exceptionTextForClient($e, $actor));
@@ -235,7 +241,7 @@ final class InstallExtensionTool extends AbstractTool
 	 * Best-effort extraction of the installed element name from the manifest.
 	 * Joomla's Installer doesn't expose a single getElement() method across
 	 * adapter types in a stable way, so we read it off the parsed manifest:
-	 *   - component: <element>com_xxx</element>
+	 *   - component: <element>com_xxx</element>, or com_ + the cleaned <name>
 	 *   - plugin:    <element>xxx</element> (folder + element together)
 	 *   - module:    <element>mod_xxx</element>
 	 *   - package:   <packagename>xxx</packagename> → "pkg_xxx"
@@ -249,7 +255,19 @@ final class InstallExtensionTool extends AbstractTool
 			$name = (string) ($manifest->packagename ?? '');
 			return $name !== '' ? 'pkg_' . $name : '';
 		}
-		return (string) ($manifest->element ?? '');
+
+		$element = (string) ($manifest->element ?? '');
+
+		// A component manifest may have no <element> (GDPR has none): Joomla's
+		// ComponentAdapter then takes the <name>; either is cleaned to "cmd",
+		// lowercased and prefixed (InstallerAdapter/ComponentAdapter::getElement).
+		if ($type === 'component') {
+			$element = strtolower(preg_replace('/[^A-Z0-9_.-]/i', '', $element !== '' ? $element : (string) ($manifest->name ?? '')));
+
+			return $element === '' || str_starts_with($element, 'com_') ? $element : 'com_' . $element;
+		}
+
+		return $element;
 	}
 
 	private function cleanup(?string $localZip, ?array $package, bool $downloaded): void

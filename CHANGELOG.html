@@ -1,5 +1,17 @@
 <div class="changelog-container">
 <h1>📋 MCP for J — Changelog</h1>
+<h2>📝 Unreleased (ships with the next release)</h2>
+<h3>🚀 Added</h3>
+<ul>
+<li><strong>Prompts: ready-made conversation starters from add-ons.</strong> MCP for J now supports MCP prompts (<code>prompts/list</code> and <code>prompts/get</code>). An add-on can offer a guided job, such as "Create a quiz for an article" from the CS Continuous Learning add-on, and AI apps that support prompts show it in their menu (Claude Desktop's "+" menu, Claude Code's slash commands). A prompt only starts the conversation: the work is still done by tools, with all their permission checks. A prompt is offered only when every tool it needs is available to the account, so read-only mode, the categories filter and Tool access hide it too. Add-ons register prompts on the same registry as their tools, and keep working on older versions of MCP for J.</li>
+</ul>
+<h3>🐛 Fixed</h3>
+<ul>
+<li><strong><code>install_extension</code> couldn't install extensions whose install script asks Joomla for the install folder</strong> (<a href="https://github.com/cybersalt/cs-mcp-for-j/issues/73">#73</a>). GDPR 2.30 (JExtensions Store) is one: Joomla rolled the install back with "Install path does not exist" and "Custom install routine failure", while the same zip installed fine in Extensions → Install. The tool now installs the way that screen does, so these extensions install from an AI app too.</li>
+<li><strong><code>install_extension</code> reported an empty <code>element</code> for a component whose manifest has no <code>&lt;element&gt;</code></strong> (GDPR again). It now gives the same <code>com_…</code> name Joomla does.</li>
+<li><strong><code>publish_article</code>, <code>unpublish_article</code>, <code>get_article_version</code> and <code>list_article_versions</code> now refuse arguments they don't have</strong>, as the other article tools do, so a misspelt argument can't pass for one that was used. Read tools no longer start that message with "Nothing was saved."</li>
+<li><strong>For add-on developers: <code>refuseUnknownArguments()</code> failed on a tool that takes no arguments</strong> (<a href="https://github.com/cybersalt/cs-mcp-for-j/issues/74">#74</a>). Such a tool declares its <code>properties</code> as an empty object, and the check stopped with an internal error instead of running. No tool in MCP for J or its add-ons was affected yet.</li>
+</ul>
 <h2>🚀 Version 2.16.0 (December 2, 2026)</h2>
 <p><strong>AI apps can now read the custom field values on articles, categories, users and contacts, and changing a password signs out the apps connected with that account.</strong> The missing field values were reported by Richard Sparks, who found that his AI app could set a value but never read one back. Thank you, Richard.</p>
 <h3>🚀 Added</h3>
@@ -24,7 +36,7 @@
 <p><strong>Another MCP server on the same site can be found by AI apps again, and accounts below Super User keep working on Joomla 5.4.11 / 6.2.1.</strong> The discovery bug was reported by Dan Hummel (Wesemann New Media), who tracked it down on his own site and offered to test the fix. Thank you, Dan.</p>
 <h3>🔒 Security</h3>
 <ul>
-<li><strong>Template files that run as script can only be changed by a Super User.</strong> Users below Super User with MCP for J's Write permission could change an administrator template's files, and a site template's JavaScript, which run in other users' browsers, Super Users' included. Joomla itself lets only Super Users edit template files. Now only a Super User can change an administrator template's files or <code>.js</code>, <code>.mjs</code>, <code>.svg</code> and <code>.json</code> files; other users with Write can still change a site template's styles, images and fonts. File names such as <code>x.php.css</code> are refused too. Found in our own review before this release.</li>
+<li><strong>Security hardening for template files.</strong> Template files that run as script can now be changed only by a Super User, as in Joomla itself; other users with Write can still change a site template's styles, images and fonts. Found in our own review.</li>
 <li><strong>Who sees and manages the linked Cybersalt account, and the connected AI apps</strong> (<a href="https://github.com/cybersalt/cs-mcp-for-j/issues/62">#62</a>). Found while connecting ChatGPT on a client site as a second Super User.
 <ul>
 <li><strong>The purchase email is shown only to the user who linked the account.</strong> Everyone else sees "Linked by (name) on (date)". It is usually the buyer's or agency's address, not the site's. For links made before this version, which don't record who linked them, Super Users still see it.</li>

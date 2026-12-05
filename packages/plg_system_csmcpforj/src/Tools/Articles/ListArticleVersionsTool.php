@@ -48,6 +48,8 @@ final class ListArticleVersionsTool extends AbstractTool
 
 	protected function run(array $arguments, User $actor): ToolResult
 	{
+		$this->refuseUnknownArguments($arguments);
+
 		$id      = $this->requirePositiveInt($arguments, 'id');
 		$article = $this->getModel('com_content', 'Article')->getItem($id);
 

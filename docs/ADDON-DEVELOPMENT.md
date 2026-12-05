@@ -215,6 +215,23 @@ Reuse those **classes**, not the HTTP endpoints. An MCP tool already runs inside
 - read through the models your API controllers use, and keep to the fields your API views render;
 - move the write rules and the action logging out of the API controllers into a class your controllers and your MCP tools can both call, so the two can't drift apart.
 
+## 8. Prompts (since 2.17.0)
+
+A prompt is a ready-made conversation starter an AI app can offer in its menu (Claude Desktop's "+" menu, Claude Code's slash commands), for a guided job such as "Create a quiz for an article". Implement `Cybersalt\Component\Csmcpforj\Administrator\MCP\PromptInterface` and register it in the same listener as your tools:
+
+```php
+if (method_exists($registry, 'registerPrompt')
+    && interface_exists(\Cybersalt\Component\Csmcpforj\Administrator\MCP\PromptInterface::class)) {
+    $registry->registerPrompt(new MyPrompt());
+}
+```
+
+The check keeps your add-on working on older versions of MCP for J, which have no prompts. Keep the prompt class outside your `Tools` folder so it is only loaded when that check passes.
+
+- A prompt only returns text that starts the conversation. Put the work, and every permission check, in tools.
+- `getRequiredTools()` names the tools the prompt needs. The prompt is offered only when all of them are available to the session, so read-only mode, `?categories=` and Tool access hide it too.
+- Not every AI app supports prompts (ChatGPT doesn't). Put anything the AI must know into a tool the prompt tells it to call, so asking in plain words works the same way. The CS Continuous Learning add-on's `cslearning_create_quiz` prompt and `start_cslearning_quiz_builder` tool are an example.
+
 ## Minimum version
 
 Each section above says which version added the behaviour it describes. To require a version:

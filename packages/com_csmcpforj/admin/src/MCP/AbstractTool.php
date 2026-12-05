@@ -59,16 +59,21 @@ abstract class AbstractTool implements ToolInterface
 	/**
 	 * Refuse arguments the tool's input schema doesn't declare. For tools that
 	 * report their argument keys back as what changed: a key the tool ignores
-	 * must not read as saved.
+	 * must not read as saved. Read tools use it too, so an ignored filter
+	 * can't pass for an applied one.
+	 *
+	 * A tool with no arguments declares `properties` as `new \stdClass()` (so
+	 * it serialises as `{}`), hence the cast (#74).
 	 *
 	 * @throws McpException
 	 */
 	protected function refuseUnknownArguments(array $arguments, string $hint = ''): void
 	{
-		$unknown = array_diff(array_keys($arguments), array_keys($this->getInputSchema()['properties'] ?? []));
+		$unknown = array_diff(array_keys($arguments), array_keys((array) ($this->getInputSchema()['properties'] ?? [])));
 
 		if ($unknown !== []) {
-			throw new McpException(-32602, 'Nothing was saved. ' . $this->getName() . ' has no argument named '
+			throw new McpException(-32602, ($this->getRequiredPermission() === 'write' ? 'Nothing was saved. ' : '')
+				. $this->getName() . ' has no argument named '
 				. implode(', ', $unknown) . '.' . ($hint !== '' ? ' ' . $hint : ''));
 		}
 	}

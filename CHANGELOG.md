@@ -1,5 +1,16 @@
 # Changelog
 
+## 📝 Unreleased (ships with the next release)
+
+### 🚀 Added
+- **Prompts: ready-made conversation starters from add-ons.** MCP for J now supports MCP prompts (`prompts/list` and `prompts/get`). An add-on can offer a guided job, such as "Create a quiz for an article" from the CS Continuous Learning add-on, and AI apps that support prompts show it in their menu (Claude Desktop's "+" menu, Claude Code's slash commands). A prompt only starts the conversation: the work is still done by tools, with all their permission checks. A prompt is offered only when every tool it needs is available to the account, so read-only mode, the categories filter and Tool access hide it too. Add-ons register prompts on the same registry as their tools, and keep working on older versions of MCP for J.
+
+### 🐛 Fixed
+- **`install_extension` couldn't install extensions whose install script asks Joomla for the install folder** ([#73](https://github.com/cybersalt/cs-mcp-for-j/issues/73)). GDPR 2.30 (JExtensions Store) is one: Joomla rolled the install back with "Install path does not exist" and "Custom install routine failure", while the same zip installed fine in Extensions → Install. The tool now installs the way that screen does, so these extensions install from an AI app too.
+- **`install_extension` reported an empty `element` for a component whose manifest has no `<element>`** (GDPR again). It now gives the same `com_…` name Joomla does.
+- **`publish_article`, `unpublish_article`, `get_article_version` and `list_article_versions` now refuse arguments they don't have**, as the other article tools do, so a misspelt argument can't pass for one that was used. Read tools no longer start that message with "Nothing was saved."
+- **For add-on developers: `refuseUnknownArguments()` failed on a tool that takes no arguments** ([#74](https://github.com/cybersalt/cs-mcp-for-j/issues/74)). Such a tool declares its `properties` as an empty object, and the check stopped with an internal error instead of running. No tool in MCP for J or its add-ons was affected yet.
+
 ## 🚀 Version 2.16.0 (December 2, 2026)
 
 **AI apps can now read the custom field values on articles, categories, users and contacts, and changing a password signs out the apps connected with that account.** The missing field values were reported by Richard Sparks, who found that his AI app could set a value but never read one back. Thank you, Richard.
@@ -23,7 +34,7 @@
 **Another MCP server on the same site can be found by AI apps again, and accounts below Super User keep working on Joomla 5.4.11 / 6.2.1.** The discovery bug was reported by Dan Hummel (Wesemann New Media), who tracked it down on his own site and offered to test the fix. Thank you, Dan.
 
 ### 🔒 Security
-- **Template files that run as script can only be changed by a Super User.** Users below Super User with MCP for J's Write permission could change an administrator template's files, and a site template's JavaScript, which run in other users' browsers, Super Users' included. Joomla itself lets only Super Users edit template files. Now only a Super User can change an administrator template's files or `.js`, `.mjs`, `.svg` and `.json` files; other users with Write can still change a site template's styles, images and fonts. File names such as `x.php.css` are refused too. Found in our own review before this release.
+- **Security hardening for template files.** Template files that run as script can now be changed only by a Super User, as in Joomla itself; other users with Write can still change a site template's styles, images and fonts. Found in our own review.
 - **Who sees and manages the linked Cybersalt account, and the connected AI apps** ([#62](https://github.com/cybersalt/cs-mcp-for-j/issues/62)). Found while connecting ChatGPT on a client site as a second Super User.
   - **The purchase email is shown only to the user who linked the account.** Everyone else sees "Linked by (name) on (date)". It is usually the buyer's or agency's address, not the site's. For links made before this version, which don't record who linked them, Super Users still see it.
   - **Disconnect:** the user who linked it, or any Super User; a Super User who didn't link it is asked to confirm, with the linker's name. Link and Refresh Membership Status stay with Super Users, and admins who can't use them no longer see the buttons.

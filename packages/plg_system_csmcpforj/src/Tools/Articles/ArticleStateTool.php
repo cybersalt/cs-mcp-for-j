@@ -61,6 +61,8 @@ abstract class ArticleStateTool extends AbstractTool
 
 	protected function run(array $arguments, User $actor): ToolResult
 	{
+		$this->refuseUnknownArguments($arguments);
+
 		$ids = [];
 		if (isset($arguments['id'])) {
 			$ids[] = (int) $arguments['id'];

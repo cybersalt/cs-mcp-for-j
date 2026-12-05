@@ -13,6 +13,8 @@ $tests = [
 	'pro-params-guard-test.php',
 	'partial-save-guard.php',
 	'enum-guard.php',
+	'installer-guard.php',
+	'tool-arguments-test.php',
 ];
 
 $php    = escapeshellarg(PHP_BINARY);

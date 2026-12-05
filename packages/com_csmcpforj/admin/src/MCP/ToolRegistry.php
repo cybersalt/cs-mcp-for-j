@@ -22,6 +22,9 @@ final class ToolRegistry
 	/** @var array<int, array{name: string, kept: string, refused: string}> */
 	private array $duplicates = [];
 
+	/** @var array<string, PromptInterface> Since 2.17.0; see PromptInterface. */
+	private array $prompts = [];
+
 	/**
 	 * The first tool registered under a name keeps it. Before 2.15.0 a second
 	 * one silently replaced it, so an add-on could hide a core tool (or another
@@ -42,6 +45,88 @@ final class ToolRegistry
 		}
 
 		$this->tools[$name] = $tool;
+	}
+
+	/**
+	 * Register an MCP prompt (since 2.17.0). Like tools, the first prompt
+	 * registered under a name keeps it.
+	 */
+	public function registerPrompt(PromptInterface $prompt): void
+	{
+		$name = $prompt->getName();
+
+		if (isset($this->prompts[$name])) {
+			$this->duplicates[] = [
+				'name'    => $name,
+				'kept'    => get_class($this->prompts[$name]),
+				'refused' => get_class($prompt),
+			];
+			return;
+		}
+
+		$this->prompts[$name] = $prompt;
+	}
+
+	public function getPrompt(string $name): ?PromptInterface
+	{
+		return $this->prompts[$name] ?? null;
+	}
+
+	/** @return array<string, PromptInterface> */
+	public function allPrompts(): array
+	{
+		return $this->prompts;
+	}
+
+	/**
+	 * A prompt is available when every tool it relies on is callable under the
+	 * same filters as tools/list.
+	 */
+	public function isPromptAvailable(string $name, array $categories = [], bool $readOnly = false, ?ToolAccess $access = null): bool
+	{
+		$prompt = $this->getPrompt($name);
+
+		if ($prompt === null) {
+			return false;
+		}
+
+		foreach ($prompt->getRequiredTools() as $tool) {
+			if (!$this->isCallable((string) $tool, $categories, $readOnly, $access)) {
+				return false;
+			}
+		}
+
+		return true;
+	}
+
+	/**
+	 * Prompts formatted for the MCP prompts/list response, filtered like
+	 * describeForMcp().
+	 *
+	 * @return array<int, array{name: string, title: string, description: string, arguments: array}>
+	 */
+	public function describePromptsForMcp(array $categories = [], bool $readOnly = false, ?ToolAccess $access = null): array
+	{
+		$out = [];
+
+		foreach ($this->prompts as $name => $prompt) {
+			if (!$this->isPromptAvailable($name, $categories, $readOnly, $access)) {
+				continue;
+			}
+
+			$out[] = [
+				'name'        => $prompt->getName(),
+				'title'       => $prompt->getTitle(),
+				'description' => $prompt->getDescription(),
+				'arguments'   => array_map(static fn (array $a): array => [
+					'name'        => (string) $a['name'],
+					'description' => (string) ($a['description'] ?? ''),
+					'required'    => (bool) ($a['required'] ?? false),
+				], $prompt->getArguments()),
+			];
+		}
+
+		return $out;
 	}
 
 	/** @return array<int, array{name: string, kept: string, refused: string}> */
@@ -82,7 +167,8 @@ final class ToolRegistry
 				break;
 			}
 
-			$before = array_keys($this->tools);
+			$before        = array_keys($this->tools);
+			$promptsBefore = array_keys($this->prompts);
 
 			try {
 				$listener($event);
@@ -91,6 +177,10 @@ final class ToolRegistry
 
 				foreach ($added as $name) {
 					$this->remove($name);
+				}
+
+				foreach (array_diff(array_keys($this->prompts), $promptsBefore) as $name) {
+					unset($this->prompts[$name]);
 				}
 
 				if ($onFailure !== null) {

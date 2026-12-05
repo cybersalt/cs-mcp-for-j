@@ -24,7 +24,8 @@ use Throwable;
  * responses as plain arrays (the controller serialises them and writes the
  * HTTP response).
  *
- * v1 surface: initialize, notifications/initialized, ping, tools/list, tools/call.
+ * v1 surface: initialize, notifications/initialized, ping, tools/list, tools/call;
+ * since 2.17.0 also prompts/list and prompts/get (see PromptInterface).
  *
  * Constructor accepts two optional server-side filters:
  *   - $categoryFilter: lowercase domain slugs ('articles', 'users', ...) the
@@ -125,6 +126,8 @@ final class Server
 				'ping'                      => new \stdClass(),
 				'tools/list'                => $this->handleToolsList(),
 				'tools/call'                => $this->handleToolsCall($params),
+				'prompts/list'              => $this->handlePromptsList(),
+				'prompts/get'               => $this->handlePromptsGet($params),
 				default                     => throw new McpException(-32601, 'Method not found: ' . $method),
 			};
 		} catch (McpException $e) {
@@ -172,7 +175,8 @@ final class Server
 		return [
 			'protocolVersion' => $negotiated,
 			'capabilities'    => [
-				'tools' => ['listChanged' => false],
+				'tools'   => ['listChanged' => false],
+				'prompts' => ['listChanged' => false],
 			],
 			'serverInfo' => [
 				'name'    => self::SERVER_NAME,
@@ -243,6 +247,62 @@ final class Server
 		return $tool->execute($arguments, $this->actor)->toArray();
 	}
 
+	private function handlePromptsList(): array
+	{
+		PermissionHelper::requireUse($this->actor);
+
+		return ['prompts' => $this->registry->describePromptsForMcp($this->categoryFilter, $this->readOnlyMode, $this->toolAccess)];
+	}
+
+	/**
+	 * A prompt's messages. Same rules as tools/call: hidden prompts cannot be
+	 * fetched by name, arguments are checked against the prompt's list (MCP
+	 * passes them as strings), and no argument may carry the session's token.
+	 */
+	private function handlePromptsGet(mixed $params): array
+	{
+		PermissionHelper::requireUse($this->actor);
+
+		if (!is_array($params) || !isset($params['name'])) {
+			throw new McpException(-32602, Text::_('COM_CSMCPFORJ_ERROR_INVALID_PARAMS'));
+		}
+
+		$name   = (string) $params['name'];
+		$prompt = $this->registry->getPrompt($name);
+
+		if ($prompt === null || !$this->registry->isPromptAvailable($name, $this->categoryFilter, $this->readOnlyMode, $this->toolAccess)) {
+			throw new McpException(-32602, 'Prompt not found or not available in this session: ' . $name);
+		}
+
+		$given     = is_array($params['arguments'] ?? null) ? $params['arguments'] : [];
+		$arguments = [];
+
+		foreach ($prompt->getArguments() as $argument) {
+			$key = (string) $argument['name'];
+
+			if (!array_key_exists($key, $given) || $given[$key] === null || trim((string) (is_scalar($given[$key]) ? $given[$key] : '')) === '') {
+				if (!empty($argument['required'])) {
+					throw new McpException(-32602, 'Prompt "' . $name . '" needs the argument "' . $key . '".');
+				}
+
+				continue;
+			}
+
+			if (!is_scalar($given[$key])) {
+				throw new McpException(-32602, 'Prompt argument "' . $key . '" must be text.');
+			}
+
+			$arguments[$key] = mb_substr(trim((string) $given[$key]), 0, 2000);
+		}
+
+		ArgumentSecretGuard::assertNoSecretsIn($arguments, $this->secrets);
+
+		return [
+			'description' => $prompt->getDescription(),
+			'messages'    => $prompt->getMessages($arguments, $this->actor),
+		];
+	}
+
 	/**
 	 * Activity log for a handled request. Only the calls worth seeing later
 	 * are logged when they succeed: a client connecting (initialize) and every
@@ -258,6 +318,13 @@ final class Server
 				. ' (protocol ' . (string) ($result['protocolVersion'] ?? '?') . ').', $this->logContext($method, $params, $started, [
 					'client' => $client,
 				]));
+
+			return;
+		}
+
+		if ($method === 'prompts/get') {
+			ActivityLog::info('mcp', 'prompts/get', 'Prompt "' . (is_array($params) ? (string) ($params['name'] ?? '') : '')
+				. '" started for ' . $this->actor->username . '.', $this->logContext($method, $params, $started));
 
 			return;
 		}
