@@ -44,6 +44,7 @@ final class RestrictedTools
 		'uninstall'     => 'Uninstall extensions',
 		'update_sites'  => 'Change update sites',
 		'global_config' => 'Change Global Configuration',
+		'mass_mail'     => 'Send mass mail',
 	];
 
 	public const SELF_GRANT_REFUSAL = 'Refused: the restricted-tools permission (csmcpforj.privileged) is granted by a '

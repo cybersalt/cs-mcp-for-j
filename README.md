@@ -70,7 +70,7 @@ The Joomla user who owns the token (or who signed in) is the actor on every tool
 
 **Tool access** (Options → Tool access) limits the members of a user group to the tool areas you pick (for example Articles and Media for news editors), optionally read-only. A user is limited as soon as one of their groups has a rule; Super Users never are.
 
-**Restricted tools** (Options → Restricted tools, since 2.17.0). Tools that can do lasting damage (uninstalling extensions, changing update sites, changing Global Configuration; one switch each) work only while a Super User has switched them on there, for accounts that may use restricted tools (Super Users, or groups given **Use restricted tools** under Permissions). An AI app can't switch them on: MCP for J never changes its own Options, and the permission tools refuse that permission. Every use is logged.
+**Restricted tools** (Options → Restricted tools, since 2.17.0). Tools that can do lasting damage (uninstalling extensions, changing update sites, changing Global Configuration, sending mass mail; one switch each) work only while a Super User has switched them on there, for accounts that may use restricted tools (Super Users, or groups given **Use restricted tools** under Permissions). An AI app can't switch them on: MCP for J never changes its own Options, and the permission tools refuse that permission. Every use is logged.
 
 **Tool list size** (Options → MCP server, since 2.17.0). Some AI apps can't take a very large tool list: ChatGPT fails to connect when many add-ons are switched on, VS Code takes at most 128 tools. Each app can get one of three sizes:
 
@@ -80,7 +80,7 @@ The Joomla user who owns the token (or who signed in) is the actor on every tool
 
 The defaults are **Automatic** for ChatGPT (the biggest size that fits) and **Full** for Claude and other apps. The app is recognised by the OAuth app it signed in with (ChatGPT's comes back to chatgpt.com), otherwise by its User-Agent. A connection can pick its own size with `?tools=full`, `?tools=lean` or `?tools=compact` on the endpoint URL. The size never changes what a user may do: a tool run through `run_read_tool` or `run_write_tool` passes every check above, and the Logs show the real tool. An add-on's tools are also left out while the extension it is for isn't installed or is switched off.
 
-## Built-in tools (216)
+## Built-in tools (231)
 
 `read` = Use MCP endpoint, `write` = Write through MCP endpoint, `write (Super User)` = also needs a Super User. Every tool publishes its JSON schema and MCP annotations through `tools/list`.
 
@@ -102,7 +102,7 @@ The article tools follow Joomla's article permissions as well: Create on the cat
 | `unpublish_article` | write | Unpublish one or more articles (needs Edit State on each). |
 | `update_article` | write | Update an existing article. |
 
-### Media (5)
+### Media (6)
 
 Through Joomla's Media Manager: its allowed file types, MIME check, size limit and permissions apply. Photos are processed as set in Options → Media uploads (turned upright, resized, EXIF/GPS removed, optionally WebP).
 
@@ -113,6 +113,7 @@ Through Joomla's Media Manager: its allowed file types, MIME check, size limit a
 | `delete_media` | write | Delete one file or one empty folder (needs Delete in Media). |
 | `list_media` | read | List a Media folder's subfolders and files, with paths, URLs, sizes and image dimensions. |
 | `upload_media` | write | Upload a file: a ChatGPT attachment, a public https address, or base64 content (needs Create in Media). |
+| `move_media` | write | Rename, move or copy a file or folder within one Media folder. |
 
 ### Categories (any extension) (5)
 
@@ -344,7 +345,7 @@ Joomla's Workflows (com_workflow) for articles or any extension that uses them. 
 | `update_custom_field` | write | Update a custom field. |
 | `update_field_group` | write | Update a custom-field group. |
 
-### Users, groups and API tokens (14)
+### Users, groups and API tokens (24)
 
 | Tool | Access | What it does |
 |---|---|---|
@@ -362,6 +363,16 @@ Joomla's Workflows (com_workflow) for articles or any extension that uses them. 
 | `revoke_user_api_token` | write | Disable a user's API token and zero the stored secret. |
 | `update_user` | write | Update an existing user. |
 | `update_user_group` | write | Update an existing user group. |
+| `list_user_notes` | read | User Notes, by user, text, category or status. |
+| `get_user_note` | read | One user note. |
+| `create_user_note` | write | Add a note about a user. |
+| `update_user_note` | write | Change a user note. |
+| `delete_user_note` | write | Trash or delete user notes. |
+| `list_user_mfa_methods` | read | Which MFA methods users have set up (never the secrets). |
+| `reset_user_mfa` | write (Super User) | Turn MFA off for a user who lost their device; not for another Super User or yourself; confirm: true. |
+| `send_mass_mail` | write (restricted) | Mass Mail Users: everyone or a group; counts first, sends with confirm: true. |
+| `save_access_level` | write | Create or change a viewing access level and its groups. |
+| `delete_access_level` | write | Delete access levels (ones still in use are kept). |
 
 ### Permissions (3)
 
@@ -416,7 +427,7 @@ Joomla's Workflows (com_workflow) for articles or any extension that uses them. 
 | `set_associations` | write | Link items as translations of one another (each in its own language, each one you may edit). |
 | `delete_associations` | write | Unlink items, or remove links to items that no longer exist (orphans, Configure ACL & Options). |
 
-### Templates (7)
+### Templates (10)
 
 | Tool | Access | What it does |
 |---|---|---|
@@ -427,6 +438,9 @@ Joomla's Workflows (com_workflow) for articles or any extension that uses them. 
 | `set_default_template_style` | write | Make a template style the default for its client (site or admin). |
 | `update_template_style` | write | Update a template style's params (and optionally its title). |
 | `write_template_file` | write | Save contents to a file under a Joomla template's media root (media/templates/<client>/<template>/<path>), or its own templates/<template>/ folder (Super Users only). Never PHP. |
+| `create_template_override` | write (Super User) | List what a template can override, or create an override (component view, module, plugin, layout). |
+| `copy_template_style` | write | Duplicate a template style, optionally with a new title. |
+| `delete_template_style` | write | Delete template styles (never a default one). |
 
 ### Languages (11)
 
@@ -459,7 +473,7 @@ Joomla's Workflows (com_workflow) for articles or any extension that uses them. 
 | `set_schemaorg_site_profile` | write | Set the site-wide Organization/Person profile for plg_system_schemaorg, which renders into every page's JSON-LD <head>. |
 | `validate_jsonld` | read | Validate the shape of a JSON-LD object before writing it. |
 
-### System (6)
+### System (7)
 
 | Tool | Access | What it does |
 |---|---|---|
@@ -469,6 +483,7 @@ Joomla's Workflows (com_workflow) for articles or any extension that uses them. 
 | `get_joomla_version` | read | Returns the running Joomla version, codename, release/dev statuses, and the PHP version this Joomla instance is running on. |
 | `get_site_info` | read | Returns site name, base URL, locale, timezone, mailer-from settings, debug/SEF flags, default editor, and basic counts (articles, users,... |
 | `list_scheduled_tasks` | read | List Joomla scheduled tasks (System → Manage → Scheduled Tasks). |
+| `get_system_information` | read (Super User) | System Information as its Download as JSON gives it: versions, PHP settings, writable folders, optional PHP info and extensions. |
 
 ### Joomla update (5)
 

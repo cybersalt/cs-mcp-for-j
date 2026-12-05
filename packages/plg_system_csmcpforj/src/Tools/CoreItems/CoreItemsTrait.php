@@ -202,7 +202,7 @@ trait CoreItemsTrait
 		$rows = $db->setQuery($query->order($db->quoteName('a.' . $sort) . ' ' . $direction . ', ' . $db->quoteName('a.id') . ' DESC'), $offset, $limit)
 			->loadAssocList();
 
-		return ToolResult::json(['total' => $total, 'count' => count($rows), 'limit' => $limit, 'offset' => $offset, $spec['nouns'] => $rows]);
+		return ToolResult::json(['total' => $total, 'count' => count($rows), 'limit' => $limit, 'offset' => $offset, $this->ciKey($spec['nouns']) => $rows]);
 	}
 
 	private function ciGet(array $spec, array $arguments, User $actor): ToolResult
@@ -218,6 +218,12 @@ trait CoreItemsTrait
 		}
 
 		return ToolResult::json($this->ciOut($spec, $row, $actor));
+	}
+
+	/** A noun as a JSON key: "user note" → "user_note". */
+	private function ciKey(string $noun): string
+	{
+		return str_replace(' ', '_', $noun);
 	}
 
 	private function ciCreate(array $spec, array $arguments, User $actor): ToolResult
@@ -251,6 +257,14 @@ trait CoreItemsTrait
 			$data['catid'] = $catid;
 		}
 
+		// The edit forms default to Published. Without Edit State the admin's
+		// status field is locked, so the table's own default applies.
+		$stateColumn = $spec['state_column'] ?? 'published';
+
+		if (!array_key_exists($stateColumn, $data) && $actor->authorise('core.edit.state', $this->ciAsset($spec, $catid))) {
+			$data[$stateColumn] = 1;
+		}
+
 		foreach ($spec['json'] as $column => $keys) {
 			$data[$column] = $this->ciJsonValue($this->mergeJsonPatch('{}', $this->ciJsonPatch($arguments[$column] ?? [], $keys, $column)));
 		}
@@ -270,7 +284,7 @@ trait CoreItemsTrait
 				. ($result['error'] !== '' ? strip_tags($result['error']) : 'unknown reason'));
 		}
 
-		$out = ['ok' => true, 'id' => $result['id'], $spec['noun'] => $this->ciOut($spec, (array) $this->ciRow($spec, $result['id']), null)];
+		$out = ['ok' => true, 'id' => $result['id'], $this->ciKey($spec['noun']) => $this->ciOut($spec, (array) $this->ciRow($spec, $result['id']), null)];
 
 		if (!$result['ok'] && $result['error'] !== '') {
 			$out['post_save_warning'] = strip_tags($result['error']);
@@ -346,7 +360,7 @@ trait CoreItemsTrait
 				. ($result['error'] !== '' ? strip_tags($result['error']) : 'unknown reason'));
 		}
 
-		$out = ['ok' => true, 'id' => $id, 'changed' => array_values($changing), $spec['noun'] => $this->ciOut($spec, (array) $this->ciRow($spec, $id), null)];
+		$out = ['ok' => true, 'id' => $id, 'changed' => array_values($changing), $this->ciKey($spec['noun']) => $this->ciOut($spec, (array) $this->ciRow($spec, $id), null)];
 
 		if (!$result['ok'] && $result['error'] !== '') {
 			$out['post_save_warning'] = strip_tags($result['error']);

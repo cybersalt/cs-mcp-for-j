@@ -41,6 +41,16 @@
 <li><code>set_associations</code> links two or more items as translations of one another, as an edit screen's Associations tab does. Each item must be in the language it is given for, and you must be allowed to edit it.</li>
 <li><code>delete_associations</code> unlinks items; the other translations stay linked to each other. With <code>orphans: true</code> it removes links to items that no longer exist (Delete Orphans).</li>
 </ul></li>
+<li><strong>Users: 10 new tools.</strong>
+<ul>
+<li><strong>User Notes:</strong> <code>list_user_notes</code>, <code>get_user_note</code>, <code>create_user_note</code>, <code>update_user_note</code> and <code>delete_user_note</code>, with the note category's permissions as in the admin.</li>
+<li><strong>Multi-factor Authentication:</strong> <code>list_user_mfa_methods</code> shows which methods users have set up, never their secrets. <code>reset_user_mfa</code> turns MFA off for a user who lost their device, as the user's MFA tab does: Super Users only, not for another Super User and not for your own account, and only with <code>confirm: true</code>.</li>
+<li><strong>Mass Mail Users:</strong> <code>send_mass_mail</code> emails every user or a group, through Joomla's own mass mail. It always counts the recipients first and sends only with <code>confirm: true</code>. It is a restricted tool, behind a new <strong>Send mass mail</strong> switch.</li>
+<li><strong>Access Levels:</strong> <code>save_access_level</code> and <code>delete_access_level</code>. As in the admin, only a Super User may add or remove a Super User group, and a level still in use is kept, with the tables that use it.</li>
+</ul></li>
+<li><strong>Templates: 3 new tools.</strong> <code>create_template_override</code> lists what a template can override (component views, modules, plugins, layouts) and creates the override, as the template editor's Create Overrides tab does (Super Users only). <code>copy_template_style</code> and <code>delete_template_style</code> are the Styles screen's Duplicate and Delete; a default style can't be deleted.</li>
+<li><strong><code>get_system_information</code></strong>: System → System Information as its Download as JSON gives it, with the same private values removed: versions, PHP settings, which folders are writable, and optionally PHP Information and the extension list (Super Users only).</li>
+<li><strong><code>move_media</code></strong> renames, moves or copies a file or folder in the Media Manager, within one Media folder and with its file-type rules. An existing file is replaced only with <code>overwrite: true</code>.</li>
 <li><strong>Uninstalling extensions, behind a new "Restricted tools" switch</strong> (<a href="https://github.com/cybersalt/cs-mcp-for-j/issues/9">#9</a>, <a href="https://github.com/cybersalt/cs-mcp-for-j/issues/10">#10</a>).
 <ul>
 <li><code>uninstall_extension</code> removes extensions the way Extensions → Manage → Uninstall does, with the extension's own uninstall script. It takes several at once (a product such as Smart Slider is a component, a library, a module and plugins) and removes them in a safe order: plugins, modules, templates, components, libraries. Without <code>confirm: true</code> it only reports what it would remove. It refuses Joomla's own extensions, MCP for J itself and a default template.</li>
