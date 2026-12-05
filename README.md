@@ -78,7 +78,7 @@ The Joomla user who owns the token (or who signed in) is the actor on every tool
 
 The defaults are **Automatic** for ChatGPT (the biggest size that fits) and **Full** for Claude and other apps. The app is recognised by the OAuth app it signed in with (ChatGPT's comes back to chatgpt.com), otherwise by its User-Agent. A connection can pick its own size with `?tools=full`, `?tools=lean` or `?tools=compact` on the endpoint URL. The size never changes what a user may do: a tool run through `run_read_tool` or `run_write_tool` passes every check above, and the Logs show the real tool. An add-on's tools are also left out while the extension it is for isn't installed or is switched off.
 
-## Built-in tools (163)
+## Built-in tools (174)
 
 `read` = Use MCP endpoint, `write` = Write through MCP endpoint, `write (Super User)` = also needs a Super User. Every tool publishes its JSON schema and MCP annotations through `tools/list`.
 
@@ -247,6 +247,24 @@ With `list_scheduled_tasks` (under System). Joomla's Scheduled Tasks permissions
 | `run_scheduled_task` | write | Run a task now (Run Test), even if disabled, and return the result. |
 | `unlock_scheduled_tasks` | write | Release tasks stuck as "running". |
 | `update_scheduled_task` | write | Change a task's title, schedule, options, status, priority, note. |
+
+### Smart Search (11)
+
+Joomla's Smart Search (com_finder). Access to read; Edit State to index and publish / unpublish; Delete to delete, purge and reset.
+
+| Tool | Access | What it does |
+|---|---|---|
+| `delete_smart_search_filter` | write | Delete search filters. |
+| `get_smart_search_status` | read | Items indexed by type, terms, content maps, filters, and which Smart Search plugins are on. |
+| `index_smart_search` | write | Build the index (Index), or purge and rebuild it keeping filters. A broken Smart Search plugin is skipped and named instead of stopping the run. |
+| `list_smart_search_filters` | read | Search filters with their content map nodes and options. |
+| `list_smart_search_index` | read | The indexed items: title, URL, type, published, state, language, date. |
+| `list_smart_search_maps` | read | Content map branches, or one branch's nodes, with item counts. |
+| `list_smart_search_searches` | read | What visitors searched for, how often, with how many results. |
+| `reset_smart_search_searches` | write | Clear the search statistics. |
+| `save_smart_search_filter` | write | Create or change a search filter: title, status, nodes, date options. |
+| `set_smart_search_index_items` | write | Publish, unpublish or delete items in the index. |
+| `set_smart_search_maps` | write | Publish, unpublish or delete content map branches or nodes. |
 
 ### Menus (7)
 
