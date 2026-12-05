@@ -237,6 +237,16 @@ trait CoreItemsTrait
 
 		$data = ['id' => 0, $spec['title'] => $title] + $this->ciScalarData($spec, $arguments, $actor);
 
+		// What the edit form would send for fields left empty: strict MySQL
+		// (Joomla 5's default install) refuses NOT NULL text columns with no
+		// default, so a create that only names a few fields would fail.
+		foreach ($spec['columns'] as $column => $schema) {
+			if (!array_key_exists($column, $data) && ($schema['type'] ?? 'string') === 'string'
+				&& !in_array($column, ['publish_up', 'publish_down', 'alias'], true)) {
+				$data[$column] = $column === 'language' ? '*' : '';
+			}
+		}
+
 		if ($spec['category']) {
 			$data['catid'] = $catid;
 		}

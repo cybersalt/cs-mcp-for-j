@@ -107,16 +107,25 @@ final class SaveGuidedTourTool extends AbstractTool
 			return ToolResult::error('Nothing was saved. A new ' . $arguments['type_of'] . ' needs a title.');
 		}
 
-		// The form's defaults; TourModel::save() needs a language.
+		// The form's defaults; TourModel::save() needs a language, and strict
+		// MySQL (Joomla 5) refuses a null note.
 		$data['language'] ??= '*';
 		$data['published'] ??= 1;
+		$data['note'] ??= '';
 
 		if ($isTour) {
 			$data['extensions'] ??= ['*'];
 			$data['description'] ??= '';
 			$data['url'] ??= '';
 			$data['access'] ??= 1;
+			$data['autostart'] ??= (int) ($row['autostart'] ?? 0);
 		} else {
+			$data['target'] ??= '';
+			$data['url'] ??= '';
+			$data['position'] ??= 'center';
+			$data['type'] ??= 0;
+			$data['interactive_type'] ??= 1;
+			$data['params'] ??= [];
 			$tourId = (int) ($row['tour_id'] ?? $arguments['tour_id'] ?? 0);
 
 			if ($this->gtRow('#__guidedtours', $tourId) === null) {

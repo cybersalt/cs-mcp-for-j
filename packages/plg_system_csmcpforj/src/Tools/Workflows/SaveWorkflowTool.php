@@ -114,6 +114,11 @@ final class SaveWorkflowTool extends AbstractTool
 			}
 		}
 
+		// Strict MySQL (Joomla 5's default) has no default for description.
+		if ($row === null) {
+			$data += ['description' => ''];
+		}
+
 		if ($type === 'workflow') {
 			$data['extension'] = $extension;
 		} else {

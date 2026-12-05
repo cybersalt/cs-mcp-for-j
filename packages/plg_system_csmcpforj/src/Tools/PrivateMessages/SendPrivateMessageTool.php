@@ -54,6 +54,9 @@ final class SendPrivateMessageTool extends AbstractTool
 		$this->refuseUnknownArguments($arguments);
 		$this->pmRequireAccess($actor);
 
+		// So the model's refusals read as text, not language keys.
+		\Joomla\CMS\Factory::getApplication()->getLanguage()->load('com_messages', JPATH_ADMINISTRATOR);
+
 		$result = $this->saveAdminModel($this->getModel('com_messages', 'Message'), [
 			'message_id'   => 0,
 			'user_id_from' => (int) $actor->id,
