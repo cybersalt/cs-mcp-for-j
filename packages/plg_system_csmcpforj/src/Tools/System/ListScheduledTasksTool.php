@@ -13,16 +13,20 @@ namespace Cybersalt\Plugin\System\Csmcpforj\Tools\System;
 
 use Cybersalt\Component\Csmcpforj\Administrator\MCP\AbstractTool;
 use Cybersalt\Component\Csmcpforj\Administrator\MCP\ToolResult;
+use Cybersalt\Plugin\System\Csmcpforj\Tools\CoreAclTrait;
 use Joomla\CMS\User\User;
 
 final class ListScheduledTasksTool extends AbstractTool
 {
+	use CoreAclTrait;
+
 	public function getName(): string { return 'list_scheduled_tasks'; }
 
 	public function getDescription(): string
 	{
 		return 'List Joomla scheduled tasks (System → Manage → Scheduled Tasks). Returns id, '
-			. 'title, type, state, last_exit_code, next_execution, last_execution.';
+			. 'title, type, state, last_exit_code, next_execution, last_execution. get_scheduled_task, '
+			. 'create_scheduled_task, run_scheduled_task and the other scheduled task tools do the rest.';
 	}
 
 	public function getInputSchema(): array
@@ -40,6 +44,8 @@ final class ListScheduledTasksTool extends AbstractTool
 
 	protected function run(array $arguments, User $actor): ToolResult
 	{
+		$this->requireCoreAction($actor, 'core.manage', 'com_scheduler', 'see scheduled tasks');
+
 		$query = $this->db->getQuery(true)
 			->select($this->db->quoteName(['id', 'title', 'type', 'state', 'last_exit_code', 'next_execution', 'last_execution', 'priority']))
 			->from($this->db->quoteName('#__scheduler_tasks'))

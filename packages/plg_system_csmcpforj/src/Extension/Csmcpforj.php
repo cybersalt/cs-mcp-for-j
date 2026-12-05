@@ -129,6 +129,16 @@ final class Csmcpforj extends CMSPlugin implements SubscriberInterface
 			\Cybersalt\Plugin\System\Csmcpforj\Tools\ActionLogs\ListActionLogsTool::class,
 			\Cybersalt\Plugin\System\Csmcpforj\Tools\ActionLogs\DeleteActionLogsTool::class,
 		],
+		'Scheduled Tasks' => [
+			\Cybersalt\Plugin\System\Csmcpforj\Tools\ScheduledTasks\ListScheduledTaskTypesTool::class,
+			\Cybersalt\Plugin\System\Csmcpforj\Tools\ScheduledTasks\GetScheduledTaskTool::class,
+			\Cybersalt\Plugin\System\Csmcpforj\Tools\ScheduledTasks\CreateScheduledTaskTool::class,
+			\Cybersalt\Plugin\System\Csmcpforj\Tools\ScheduledTasks\UpdateScheduledTaskTool::class,
+			\Cybersalt\Plugin\System\Csmcpforj\Tools\ScheduledTasks\DeleteScheduledTaskTool::class,
+			\Cybersalt\Plugin\System\Csmcpforj\Tools\ScheduledTasks\RunScheduledTaskTool::class,
+			\Cybersalt\Plugin\System\Csmcpforj\Tools\ScheduledTasks\UnlockScheduledTasksTool::class,
+			\Cybersalt\Plugin\System\Csmcpforj\Tools\ScheduledTasks\ListScheduledTaskLogsTool::class,
+		],
 		'Mail Templates' => [
 			\Cybersalt\Plugin\System\Csmcpforj\Tools\MailTemplates\ListMailTemplatesTool::class,
 			\Cybersalt\Plugin\System\Csmcpforj\Tools\MailTemplates\GetMailTemplateTool::class,

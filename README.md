@@ -78,7 +78,7 @@ The Joomla user who owns the token (or who signed in) is the actor on every tool
 
 The defaults are **Automatic** for ChatGPT (the biggest size that fits) and **Full** for Claude and other apps. The app is recognised by the OAuth app it signed in with (ChatGPT's comes back to chatgpt.com), otherwise by its User-Agent. A connection can pick its own size with `?tools=full`, `?tools=lean` or `?tools=compact` on the endpoint URL. The size never changes what a user may do: a tool run through `run_read_tool` or `run_write_tool` passes every check above, and the Logs show the real tool. An add-on's tools are also left out while the extension it is for isn't installed or is switched off.
 
-## Built-in tools (155)
+## Built-in tools (163)
 
 `read` = Use MCP endpoint, `write` = Write through MCP endpoint, `write (Super User)` = also needs a Super User. Every tool publishes its JSON schema and MCP annotations through `tools/list`.
 
@@ -232,6 +232,21 @@ Every tool works on the connected account's own inbox, as in the admin.
 | `list_mail_templates` | read | Every email Joomla and its extensions send, with which languages are customised. |
 | `reset_mail_template` | write | Remove a language's customised version, back to the default. |
 | `set_mail_template` | write | Customise a template for a language: subject, body, HTML body, sender options. |
+
+### Scheduled tasks (8)
+
+With `list_scheduled_tasks` (under System). Joomla's Scheduled Tasks permissions apply: Create, and Edit, Edit State, Delete and Test Run on each task.
+
+| Tool | Access | What it does |
+|---|---|---|
+| `create_scheduled_task` | write | Add a task: type, title, schedule (interval, cron or manual), its options. |
+| `delete_scheduled_task` | write | Trash tasks, or delete them for good. |
+| `get_scheduled_task` | read | One task: schedule, options, next and last run, exit code, counts, lock. |
+| `list_scheduled_task_logs` | read | The run history (Joomla 5+): exit code, duration, when; only failed runs. |
+| `list_scheduled_task_types` | read | The task types the enabled Task plugins offer. |
+| `run_scheduled_task` | write | Run a task now (Run Test), even if disabled, and return the result. |
+| `unlock_scheduled_tasks` | write | Release tasks stuck as "running". |
+| `update_scheduled_task` | write | Change a task's title, schedule, options, status, priority, note. |
 
 ### Menus (7)
 
