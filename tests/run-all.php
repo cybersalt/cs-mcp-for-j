@@ -15,6 +15,7 @@ $tests = [
 	'enum-guard.php',
 	'installer-guard.php',
 	'tool-arguments-test.php',
+	'tool-list-mode-test.php',
 ];
 
 $php    = escapeshellarg(PHP_BINARY);

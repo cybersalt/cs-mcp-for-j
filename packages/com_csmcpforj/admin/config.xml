@@ -66,6 +66,53 @@
 			<option value="0">JNO</option>
 			<option value="1">JYES</option>
 		</field>
+		<!-- Tool list size per app (#75, 2.17.0): ChatGPT gives up on a very
+		     large tools/list. Read by MCP\ToolListMode on every request. -->
+		<field
+			name="tool_list_note"
+			type="note"
+			description="COM_CSMCPFORJ_CONFIG_TOOL_LIST_NOTE"
+			class="alert alert-info"
+		/>
+		<field
+			name="tool_list_chatgpt"
+			type="list"
+			label="COM_CSMCPFORJ_CONFIG_TOOL_LIST_CHATGPT_LABEL"
+			description="COM_CSMCPFORJ_CONFIG_TOOL_LIST_CHATGPT_DESC"
+			default="auto"
+			validate="options"
+		>
+			<option value="auto">COM_CSMCPFORJ_CONFIG_TOOL_LIST_AUTO</option>
+			<option value="full">COM_CSMCPFORJ_CONFIG_TOOL_LIST_FULL</option>
+			<option value="lean">COM_CSMCPFORJ_CONFIG_TOOL_LIST_LEAN</option>
+			<option value="compact">COM_CSMCPFORJ_CONFIG_TOOL_LIST_COMPACT</option>
+		</field>
+		<field
+			name="tool_list_claude"
+			type="list"
+			label="COM_CSMCPFORJ_CONFIG_TOOL_LIST_CLAUDE_LABEL"
+			description="COM_CSMCPFORJ_CONFIG_TOOL_LIST_CLAUDE_DESC"
+			default="full"
+			validate="options"
+		>
+			<option value="auto">COM_CSMCPFORJ_CONFIG_TOOL_LIST_AUTO</option>
+			<option value="full">COM_CSMCPFORJ_CONFIG_TOOL_LIST_FULL</option>
+			<option value="lean">COM_CSMCPFORJ_CONFIG_TOOL_LIST_LEAN</option>
+			<option value="compact">COM_CSMCPFORJ_CONFIG_TOOL_LIST_COMPACT</option>
+		</field>
+		<field
+			name="tool_list_other"
+			type="list"
+			label="COM_CSMCPFORJ_CONFIG_TOOL_LIST_OTHER_LABEL"
+			description="COM_CSMCPFORJ_CONFIG_TOOL_LIST_OTHER_DESC"
+			default="full"
+			validate="options"
+		>
+			<option value="auto">COM_CSMCPFORJ_CONFIG_TOOL_LIST_AUTO</option>
+			<option value="full">COM_CSMCPFORJ_CONFIG_TOOL_LIST_FULL</option>
+			<option value="lean">COM_CSMCPFORJ_CONFIG_TOOL_LIST_LEAN</option>
+			<option value="compact">COM_CSMCPFORJ_CONFIG_TOOL_LIST_COMPACT</option>
+		</field>
 	</fieldset>
 
 	<!-- Per-group tool sets (Michel Campaner, 2026-11-20): staff in a group can

@@ -12,8 +12,10 @@ namespace Cybersalt\Component\Csmcpforj\Api\Controller;
 \defined('_JEXEC') or die;
 
 use Cybersalt\Component\Csmcpforj\Administrator\Log\ActivityLog;
+use Cybersalt\Component\Csmcpforj\Administrator\MCP\AddonTargets;
 use Cybersalt\Component\Csmcpforj\Administrator\MCP\Server;
 use Cybersalt\Component\Csmcpforj\Administrator\MCP\ToolAccess;
+use Cybersalt\Component\Csmcpforj\Administrator\MCP\ToolListMode;
 use Cybersalt\Component\Csmcpforj\Administrator\MCP\ToolRegistry;
 use Joomla\CMS\Application\CMSApplication;
 use Joomla\CMS\Component\ComponentHelper;
@@ -97,6 +99,7 @@ final class McpController extends BaseController
 
 		$registry = new ToolRegistry();
 		$this->registerTools($app, $registry, (int) $user->id);
+		$this->dropToolsWithoutTarget($registry, (int) $user->id);
 
 		// Server-side filters and the secret-guard's secret list. Built here
 		// because they all depend on request state (URL query, component config,
@@ -105,8 +108,13 @@ final class McpController extends BaseController
 		$readOnlyMode   = $this->resolveReadOnlyMode($app);
 		$secrets        = $this->collectSecretsToGuard();
 		$toolAccess     = ToolAccess::forUser($user);
+		$listMode       = ToolListMode::fromRequest(
+			(string) $app->input->getCmd('tools', ''),
+			(string) ($_SERVER['HTTP_USER_AGENT'] ?? ''),
+			ComponentHelper::getParams('com_csmcpforj')->toArray()
+		);
 
-		$server   = new Server($registry, $user, $categoryFilter, $readOnlyMode, $secrets, $toolAccess);
+		$server   = new Server($registry, $user, $categoryFilter, $readOnlyMode, $secrets, $toolAccess, $listMode);
 		$response = $server->handle($message);
 
 		if ($response === null) {
@@ -231,6 +239,88 @@ final class McpController extends BaseController
 					'note' => 'Tool names must be unique across MCP for J and its add-ons. Logged at most once an hour.',
 				],
 			]);
+		}
+	}
+
+	/**
+	 * Leaves out the tools of an add-on whose extension isn't installed or is
+	 * switched off (#75, see AddonTargets). Logged once an hour per add-on, at
+	 * info level: it is the site's choice, not a fault. If anything here
+	 * fails, every tool stays, as before 2.17.0.
+	 */
+	private function dropToolsWithoutTarget(ToolRegistry $registry, int $userId): void
+	{
+		try {
+			$targets = AddonTargets::fromCatalogFiles([
+				JPATH_CACHE . '/com_csmcpforj/catalog.json',
+				JPATH_ADMINISTRATOR . '/components/com_csmcpforj/catalog.fallback.json',
+			]);
+
+			if ($targets === []) {
+				return;
+			}
+
+			$used = [];
+
+			foreach ($registry->all() as $tool) {
+				$addon = AddonTargets::addonElement(get_class($tool));
+
+				if ($addon !== null && isset($targets[$addon])) {
+					$used[$addon] = $targets[$addon];
+				}
+			}
+
+			if ($used === []) {
+				return;
+			}
+
+			$db       = Factory::getContainer()->get(DatabaseInterface::class);
+			$elements = array_values(array_unique(array_column($used, 'element')));
+			$rows     = $db->setQuery(
+				$db->getQuery(true)
+					->select($db->quoteName(['type', 'folder', 'element']))
+					->from($db->quoteName('#__extensions'))
+					->whereIn($db->quoteName('element'), $elements, \Joomla\Database\ParameterType::STRING)
+					->where($db->quoteName('enabled') . ' = 1')
+			)->loadAssocList();
+
+			$present = [];
+
+			foreach ($rows as $row) {
+				$type    = strtolower((string) $row['type']);
+				$present[AddonTargets::key([
+					'type'    => $type,
+					'folder'  => $type === 'plugin' ? strtolower((string) $row['folder']) : '',
+					'element' => strtolower((string) $row['element']),
+				])] = true;
+			}
+
+			foreach (AddonTargets::missing($registry->all(), $used, $present) as $addon => $missing) {
+				foreach ($missing['tools'] as $name) {
+					$registry->remove($name);
+				}
+
+				$subject = 'missing extension for ' . $addon;
+
+				if ($this->registerFailureLoggedRecently($subject)) {
+					continue;
+				}
+
+				ActivityLog::info('mcp', 'register_tools', $missing['target']['addon'] . ' is switched on, but '
+					. $missing['target']['name'] . ' (' . $missing['target']['element'] . ') is not installed or is switched off, so its '
+					. count($missing['tools']) . ' tools are left out of the list.', [
+					'user_id' => $userId,
+					'subject' => $subject,
+					'details' => [
+						'addon'  => 'plg_system_' . $addon,
+						'target' => $missing['target'],
+						'tools'  => $missing['tools'],
+						'note'   => 'Install or switch on ' . $missing['target']['name'] . ' to get these tools, or switch the add-on off. Logged at most once an hour.',
+					],
+				]);
+			}
+		} catch (\Throwable $e) {
+			// Keep every tool; a broken check must not cost the user tools.
 		}
 	}
 
