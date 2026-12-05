@@ -78,7 +78,7 @@ The Joomla user who owns the token (or who signed in) is the actor on every tool
 
 The defaults are **Automatic** for ChatGPT (the biggest size that fits) and **Full** for Claude and other apps. The app is recognised by the OAuth app it signed in with (ChatGPT's comes back to chatgpt.com), otherwise by its User-Agent. A connection can pick its own size with `?tools=full`, `?tools=lean` or `?tools=compact` on the endpoint URL. The size never changes what a user may do: a tool run through `run_read_tool` or `run_write_tool` passes every check above, and the Logs show the real tool. An add-on's tools are also left out while the extension it is for isn't installed or is switched off.
 
-## Built-in tools (174)
+## Built-in tools (180)
 
 `read` = Use MCP endpoint, `write` = Write through MCP endpoint, `write (Super User)` = also needs a Super User. Every tool publishes its JSON schema and MCP annotations through `tools/list`.
 
@@ -265,6 +265,19 @@ Joomla's Smart Search (com_finder). Access to read; Edit State to index and publ
 | `save_smart_search_filter` | write | Create or change a search filter: title, status, nodes, date options. |
 | `set_smart_search_index_items` | write | Publish, unpublish or delete items in the index. |
 | `set_smart_search_maps` | write | Publish, unpublish or delete content map branches or nodes. |
+
+### Privacy (6)
+
+Joomla's Privacy component (com_privacy): information requests and consents, through its own models and the Privacy plugins (which also log and email, as in the admin).
+
+| Tool | Access | What it does |
+|---|---|---|
+| `create_privacy_request` | write | Record an export or remove request; Joomla emails the person to confirm. |
+| `get_privacy_status` | read | Requests by status, urgent requests, consents, and each extension's privacy capabilities. |
+| `invalidate_privacy_consents` | write | Invalidate some consents, or all for a subject (after a policy change). |
+| `list_privacy_consents` | read | Who agreed to what and when; valid, obsolete or invalidated. |
+| `list_privacy_requests` | read | Requests with email, type, status, date and urgency. |
+| `process_privacy_request` | write | Export the person's data (XML), email it, remove it, or mark the request complete or invalid. |
 
 ### Menus (7)
 

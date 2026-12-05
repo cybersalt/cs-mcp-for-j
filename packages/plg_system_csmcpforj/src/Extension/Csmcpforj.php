@@ -129,6 +129,14 @@ final class Csmcpforj extends CMSPlugin implements SubscriberInterface
 			\Cybersalt\Plugin\System\Csmcpforj\Tools\ActionLogs\ListActionLogsTool::class,
 			\Cybersalt\Plugin\System\Csmcpforj\Tools\ActionLogs\DeleteActionLogsTool::class,
 		],
+		'Privacy' => [
+			\Cybersalt\Plugin\System\Csmcpforj\Tools\Privacy\GetPrivacyStatusTool::class,
+			\Cybersalt\Plugin\System\Csmcpforj\Tools\Privacy\ListPrivacyRequestsTool::class,
+			\Cybersalt\Plugin\System\Csmcpforj\Tools\Privacy\CreatePrivacyRequestTool::class,
+			\Cybersalt\Plugin\System\Csmcpforj\Tools\Privacy\ProcessPrivacyRequestTool::class,
+			\Cybersalt\Plugin\System\Csmcpforj\Tools\Privacy\ListPrivacyConsentsTool::class,
+			\Cybersalt\Plugin\System\Csmcpforj\Tools\Privacy\InvalidatePrivacyConsentsTool::class,
+		],
 		'Smart Search' => [
 			\Cybersalt\Plugin\System\Csmcpforj\Tools\SmartSearch\GetSmartSearchStatusTool::class,
 			\Cybersalt\Plugin\System\Csmcpforj\Tools\SmartSearch\IndexSmartSearchTool::class,
