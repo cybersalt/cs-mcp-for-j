@@ -77,6 +77,12 @@ final class SetComponentPermissionTool extends AbstractTool
 			return ToolResult::error('value must be 1 (Allowed), 0 (Denied), or null (Inherited).');
 		}
 
+		// The restricted tier (#10) is switched on by a person in the Joomla
+		// admin; an AI app must never grant itself the right to use it.
+		if ($permission === \Cybersalt\Component\Csmcpforj\Administrator\MCP\RestrictedTools::ACTION) {
+			return ToolResult::error(\Cybersalt\Component\Csmcpforj\Administrator\MCP\RestrictedTools::SELF_GRANT_REFUSAL);
+		}
+
 		// Footgun guard: lock-out-the-site combo on the root asset.
 		if ($component === 'root.1' && $permission === 'core.admin' && (int) $groupId === 8 && $value === 0) {
 			return ToolResult::error(

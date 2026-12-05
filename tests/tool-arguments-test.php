@@ -120,6 +120,9 @@ namespace {
 	$check('component <element> without prefix gets com_', $el('<extension><element>bar</element></extension>', 'component') === 'com_bar');
 	$check('package: pkg_ + packagename', $el('<extension><packagename>csmcpforj</packagename></extension>', 'package') === 'pkg_csmcpforj');
 	$check('plugin: element as is', $el('<extension><element>gdpr</element></extension>', 'plugin') === 'gdpr');
+	$check('module: from <filename module=…>', $el('<extension><files><filename module="mod_Test">mod_test.php</filename></files></extension>', 'module') === 'mod_test');
+	$check('plugin: from <folder plugin=…> (J4 namespaced)', $el('<extension><files><folder plugin="mcpthing">services</folder><folder>src</folder></files></extension>', 'plugin') === 'mcpthing');
+	$check('plugin: no files, no element → ""', $el('<extension><name>x</name></extension>', 'plugin') === '');
 
 	echo "tool-arguments-test: $pass passed, $fail failed\n";
 	exit($fail === 0 ? 0 : 1);

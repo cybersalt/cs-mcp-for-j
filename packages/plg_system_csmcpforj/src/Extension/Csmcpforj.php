@@ -241,6 +241,8 @@ final class Csmcpforj extends CMSPlugin implements SubscriberInterface
 			\Cybersalt\Plugin\System\Csmcpforj\Tools\Extensions\GetComponentParamsTool::class,
 			\Cybersalt\Plugin\System\Csmcpforj\Tools\Extensions\SetComponentParamsTool::class,
 			\Cybersalt\Plugin\System\Csmcpforj\Tools\Extensions\InstallExtensionTool::class,
+			\Cybersalt\Plugin\System\Csmcpforj\Tools\Extensions\CheckExtensionUninstallTool::class,
+			\Cybersalt\Plugin\System\Csmcpforj\Tools\Extensions\UninstallExtensionTool::class,
 		],
 		'Templates' => [
 			\Cybersalt\Plugin\System\Csmcpforj\Tools\Templates\ListTemplateStylesTool::class,

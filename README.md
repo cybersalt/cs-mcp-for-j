@@ -70,6 +70,8 @@ The Joomla user who owns the token (or who signed in) is the actor on every tool
 
 **Tool access** (Options → Tool access) limits the members of a user group to the tool areas you pick (for example Articles and Media for news editors), optionally read-only. A user is limited as soon as one of their groups has a rule; Super Users never are.
 
+**Restricted tools** (Options → Restricted tools, since 2.17.0). Tools that can do lasting damage, such as `uninstall_extension`, work only while a Super User has switched them on there, for accounts that may use restricted tools (Super Users, or groups given **Use restricted tools** under Permissions). An AI app can't switch them on: MCP for J never changes its own Options, and the permission tools refuse that permission. Every use is logged.
+
 **Tool list size** (Options → MCP server, since 2.17.0). Some AI apps can't take a very large tool list: ChatGPT fails to connect when many add-ons are switched on, VS Code takes at most 128 tools. Each app can get one of three sizes:
 
 - **Full:** every tool with its full description.
@@ -78,7 +80,7 @@ The Joomla user who owns the token (or who signed in) is the actor on every tool
 
 The defaults are **Automatic** for ChatGPT (the biggest size that fits) and **Full** for Claude and other apps. The app is recognised by the OAuth app it signed in with (ChatGPT's comes back to chatgpt.com), otherwise by its User-Agent. A connection can pick its own size with `?tools=full`, `?tools=lean` or `?tools=compact` on the endpoint URL. The size never changes what a user may do: a tool run through `run_read_tool` or `run_write_tool` passes every check above, and the Logs show the real tool. An add-on's tools are also left out while the extension it is for isn't installed or is switched off.
 
-## Built-in tools (199)
+## Built-in tools (201)
 
 `read` = Use MCP endpoint, `write` = Write through MCP endpoint, `write (Super User)` = also needs a Super User. Every tool publishes its JSON schema and MCP annotations through `tools/list`.
 
@@ -369,13 +371,15 @@ Joomla's Workflows (com_workflow) for articles or any extension that uses them. 
 | `set_component_permission` | write (Super User) | Set one ACL cell on a component or the root asset. |
 | `set_item_permission` | write (Configure ACL & Options) | The Permissions tab of one article, category, module, custom field or field group: see it, or set one cell. |
 
-### Extensions and plugins (8)
+### Extensions and plugins (10)
 
 | Tool | Access | What it does |
 |---|---|---|
 | `get_component_params` | read (needs the component's Options right) | Read a component's Options (the settings behind its Options button), with each option's label, default and choices. |
 | `get_plugin_params` | read | Read a Joomla plugin's params (its Options screen settings). |
 | `install_extension` | write (Super User) | Install (or upgrade) a Joomla extension from a URL or local zip. |
+| `check_extension_uninstall` | read | What uninstalling would do: removal order, module instances, menu items, articles with its shortcode, what can't be removed. |
+| `uninstall_extension` | write (Super User, restricted) | Uninstall extensions as Extensions → Manage does, several in a safe order. Only while switched on under Options → Restricted tools, and only with confirm: true. |
 | `list_extensions` | read | List installed extensions of any type (component, plugin, module, template, library, package, language, file). |
 | `list_plugins` | read | List installed plugins, optionally filtered by group (system, content, authentication, etc.) and enabled state. |
 | `set_component_params` | write (Super User) | Change a component's Options; only the keys you pass change. Permissions, Global Configuration and MCP for J's own options are refused. |

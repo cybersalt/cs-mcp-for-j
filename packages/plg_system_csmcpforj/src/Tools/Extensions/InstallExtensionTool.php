@@ -267,6 +267,19 @@ final class InstallExtensionTool extends AbstractTool
 			return $element === '' || str_starts_with($element, 'com_') ? $element : 'com_' . $element;
 		}
 
+		// Modules and plugins name their element on a <filename> or <folder>
+		// inside <files> (module="mod_x" / plugin="x"), as Joomla's Module and
+		// Plugin adapters read it; <element> is only a fallback.
+		if ($type === 'module' || $type === 'plugin') {
+			foreach ($manifest->files->children() ?? [] as $file) {
+				$value = (string) ($file[$type] ?? '');
+
+				if ($value !== '') {
+					return strtolower(preg_replace('/[^A-Z0-9_.-]/i', '', $value));
+				}
+			}
+		}
+
 		return $element;
 	}
 

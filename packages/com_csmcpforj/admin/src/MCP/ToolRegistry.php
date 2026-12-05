@@ -283,7 +283,7 @@ final class ToolRegistry
 
 			$descriptor = [
 				'name'        => $tool->getName(),
-				'description' => $tool->getDescription(),
+				'description' => RestrictedTools::describe($tool, $tool->getDescription()),
 				'inputSchema' => $inputSchema,
 				'annotations' => $annotations,
 			];

@@ -15,5 +15,9 @@
 		<action name="csmcpforj.write"
 				title="COM_CSMCPFORJ_ACTION_WRITE_TITLE"
 				description="COM_CSMCPFORJ_ACTION_WRITE_DESC" />
+		<!-- Restricted tier (#10): also needs the capability's switch in Options → Restricted tools. -->
+		<action name="csmcpforj.privileged"
+				title="COM_CSMCPFORJ_ACTION_PRIVILEGED_TITLE"
+				description="COM_CSMCPFORJ_ACTION_PRIVILEGED_DESC" />
 	</section>
 </access>

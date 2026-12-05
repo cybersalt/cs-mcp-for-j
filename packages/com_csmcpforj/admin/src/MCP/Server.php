@@ -375,6 +375,29 @@ final class Server
 		// ArgumentSecretGuard for the threat model.
 		ArgumentSecretGuard::assertNoSecretsIn($arguments, $this->secrets);
 
+		// The restricted tier (#10): switched on by a person in the admin,
+		// checked here so no restricted tool can skip it, and every use is
+		// recorded on its own line in the Logs.
+		$privilege = RestrictedTools::privilegeOf($tool);
+
+		if ($privilege !== null) {
+			if (!RestrictedTools::allows($tool, $this->actor)) {
+				throw new McpException(-32002, RestrictedTools::refusal($tool, $this->actor));
+			}
+
+			$result = $tool->execute($arguments, $this->actor)->toArray();
+
+			ActivityLog::warning('mcp', 'restricted', 'Restricted tool ' . $name . ' (' . $privilege . ') was used by ' . $this->actor->username
+				. (empty($result['isError']) ? '.' : ' and returned an error.'), [
+				'user_id' => (int) $this->actor->id,
+				'subject' => $name,
+				'details' => ['privilege' => $privilege, 'arguments' => ActivityLog::redact($arguments),
+					'result' => mb_substr((string) ($result['content'][0]['text'] ?? ''), 0, 4000)],
+			]);
+
+			return $result;
+		}
+
 		return $tool->execute($arguments, $this->actor)->toArray();
 	}
 

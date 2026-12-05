@@ -115,6 +115,33 @@
 		</field>
 	</fieldset>
 
+	<!-- Restricted tier (#10, 2.17.0): tools that can do lasting damage work only
+	     while a person has switched them on here. Read by MCP\RestrictedTools. MCP
+	     for J can't change its own Options, so an AI app can't switch these on. -->
+	<fieldset
+		name="restricted"
+		label="COM_CSMCPFORJ_CONFIG_RESTRICTED_FIELDSET_LABEL"
+		description="COM_CSMCPFORJ_CONFIG_RESTRICTED_FIELDSET_DESC"
+	>
+		<field
+			name="restricted_note"
+			type="note"
+			description="COM_CSMCPFORJ_CONFIG_RESTRICTED_NOTE"
+			class="alert alert-warning"
+		/>
+		<field
+			name="allow_uninstall"
+			type="radio"
+			layout="joomla.form.field.radio.switcher"
+			label="COM_CSMCPFORJ_CONFIG_ALLOW_UNINSTALL_LABEL"
+			description="COM_CSMCPFORJ_CONFIG_ALLOW_UNINSTALL_DESC"
+			default="0"
+		>
+			<option value="0">JNO</option>
+			<option value="1">JYES</option>
+		</field>
+	</fieldset>
+
 	<!-- Per-group tool sets (Michel Campaner, 2026-11-20): staff in a group can
 	     be limited to some tool domains (content + media, say), optionally
 	     read-only. Read by MCP\ToolAccess on every request. -->

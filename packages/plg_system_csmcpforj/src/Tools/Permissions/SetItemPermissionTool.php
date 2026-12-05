@@ -119,6 +119,11 @@ final class SetItemPermissionTool extends AbstractTool
 		$groupId    = $this->requirePositiveInt($arguments, 'group_id');
 		$inherit    = !empty($arguments['inherit']);
 
+		// The restricted tier (#10): never granted over MCP.
+		if ($permission === \Cybersalt\Component\Csmcpforj\Administrator\MCP\RestrictedTools::ACTION) {
+			return ToolResult::error(\Cybersalt\Component\Csmcpforj\Administrator\MCP\RestrictedTools::SELF_GRANT_REFUSAL);
+		}
+
 		if (!in_array($permission, $actions, true)) {
 			return ToolResult::error(
 				'"' . $permission . '" is not a permission on this ' . str_replace('_', ' ', $type) . '\'s Permissions tab. '
