@@ -21,6 +21,9 @@ use Joomla\Database\ParameterType;
  */
 trait BannerTracksTrait
 {
+	/** Values bound into the tracks query (see tracksQuery()). */
+	private array $trackBinds = [];
+
 	private function tracksFilterSchema(): array
 	{
 		return [
@@ -41,16 +44,20 @@ trait BannerTracksTrait
 			->from($db->quoteName('#__banner_tracks', 't'))
 			->join('LEFT', $db->quoteName('#__banners', 'b') . ' ON ' . $db->quoteName('b.id') . ' = ' . $db->quoteName('t.banner_id'));
 
+		// bind() keeps a reference, so each bound value needs its own slot;
+		// they live on the object because the query outlives this method.
+		$this->trackBinds = [];
+
 		foreach (['banner_id' => 't.banner_id', 'client_id' => 'b.cid', 'catid' => 'b.catid'] as $key => $column) {
 			if (isset($arguments[$key])) {
-				$value = (int) $arguments[$key];
-				$query->where($db->quoteName($column) . ' = :' . $key)->bind(':' . $key, $value, ParameterType::INTEGER);
+				$this->trackBinds[$key] = (int) $arguments[$key];
+				$query->where($db->quoteName($column) . ' = :' . $key)->bind(':' . $key, $this->trackBinds[$key], ParameterType::INTEGER);
 			}
 		}
 
 		if (isset($arguments['type'])) {
-			$type = $arguments['type'] === 'clicks' ? 2 : 1;
-			$query->where($db->quoteName('t.track_type') . ' = :ttype')->bind(':ttype', $type, ParameterType::INTEGER);
+			$this->trackBinds['ttype'] = $arguments['type'] === 'clicks' ? 2 : 1;
+			$query->where($db->quoteName('t.track_type') . ' = :ttype')->bind(':ttype', $this->trackBinds['ttype'], ParameterType::INTEGER);
 		}
 
 		foreach (['date_from' => '>=', 'date_to' => '<='] as $key => $op) {
@@ -68,7 +75,8 @@ trait BannerTracksTrait
 				$date .= $key === 'date_to' ? ' 23:59:59' : ' 00:00:00';
 			}
 
-			$query->where($db->quoteName('t.track_date') . ' ' . $op . ' :' . $key)->bind(':' . $key, $date);
+			$this->trackBinds[$key] = $date;
+			$query->where($db->quoteName('t.track_date') . ' ' . $op . ' :' . $key)->bind(':' . $key, $this->trackBinds[$key]);
 		}
 
 		return $query;

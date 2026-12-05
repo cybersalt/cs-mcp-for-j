@@ -171,19 +171,17 @@ trait CoreItemsTrait
 			$query->where($db->quoteName('a.catid') . ' = :catid')->bind(':catid', $catid, ParameterType::INTEGER);
 		}
 
+		// bind() keeps a reference, so each bound value needs its own slot.
+		$bound = [];
+
 		foreach (array_keys($spec['list_filters'] ?? []) as $column) {
 			if (!array_key_exists($column, $arguments)) {
 				continue;
 			}
 
-			$value = $arguments[$column];
-			$query->where($db->quoteName('a.' . $column) . ' = :f_' . $column);
-
-			if (is_bool($value) || is_int($value)) {
-				$query->bind(':f_' . $column, $value, ParameterType::INTEGER);
-			} else {
-				$query->bind(':f_' . $column, $value);
-			}
+			$bound[$column] = is_bool($arguments[$column]) ? (int) $arguments[$column] : $arguments[$column];
+			$query->where($db->quoteName('a.' . $column) . ' = :f_' . $column)
+				->bind(':f_' . $column, $bound[$column], is_int($bound[$column]) ? ParameterType::INTEGER : ParameterType::STRING);
 		}
 
 		$total = (int) $db->setQuery((clone $query)->select('COUNT(*)'))->loadResult();

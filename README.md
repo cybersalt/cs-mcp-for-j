@@ -78,7 +78,7 @@ The Joomla user who owns the token (or who signed in) is the actor on every tool
 
 The defaults are **Automatic** for ChatGPT (the biggest size that fits) and **Full** for Claude and other apps. The app is recognised by the OAuth app it signed in with (ChatGPT's comes back to chatgpt.com), otherwise by its User-Agent. A connection can pick its own size with `?tools=full`, `?tools=lean` or `?tools=compact` on the endpoint URL. The size never changes what a user may do: a tool run through `run_read_tool` or `run_write_tool` passes every check above, and the Logs show the real tool. An add-on's tools are also left out while the extension it is for isn't installed or is switched off.
 
-## Built-in tools (138)
+## Built-in tools (151)
 
 `read` = Use MCP endpoint, `write` = Write through MCP endpoint, `write (Super User)` = also needs a Super User. Every tool publishes its JSON schema and MCP annotations through `tools/list`.
 
@@ -188,6 +188,41 @@ Joomla's Banners component (com_banners): banners, clients and tracks. Banner pe
 | `list_banners` | read | List banners: filter by text, category, client, status, pinned, language; sort by clicks or impressions. |
 | `update_banner` | write | Change a banner; reset its clicks or impressions. |
 | `update_banner_client` | write | Change a banner client. |
+
+### Global check-in (2)
+
+| Tool | Access | What it does |
+|---|---|---|
+| `checkin_items` | write | Check in locked items: whole tables, every table, or single rows of one table. |
+| `list_checked_out_items` | read | Which tables have checked-out items; for one table, the rows, who has them and since when. |
+
+### Post-installation messages (2)
+
+| Tool | Access | What it does |
+|---|---|---|
+| `list_postinstall_messages` | read | The post-installation messages as plain text, with status and whether they still apply. |
+| `set_postinstall_message_state` | write | Hide, mark read or show a message; hide or reset all of an extension's; run a message's action (Super Users). |
+
+### User actions log (2)
+
+| Tool | Access | What it does |
+|---|---|---|
+| `delete_action_logs` | write | Delete log entries by id, older than N days, or all (Purge). |
+| `list_action_logs` | read | Who did what and when, as on the admin screen; filter by user, extension, item, text, IP, dates; CSV export. |
+
+### Private messages (7)
+
+Every tool works on the connected account's own inbox, as in the admin.
+
+| Tool | Access | What it does |
+|---|---|---|
+| `delete_private_messages` | write | Delete messages for good. |
+| `get_private_message` | read | One message, without marking it read. |
+| `get_private_message_settings` | read | Inbox locked, email on new message, auto-purge days. |
+| `list_private_messages` | read | The inbox: sender, subject, date, read or unread. |
+| `send_private_message` | write | Send a message to another administrator. |
+| `set_private_message_settings` | write | Change those settings. |
+| `set_private_message_state` | write | Mark read or unread, or trash. |
 
 ### Menus (7)
 

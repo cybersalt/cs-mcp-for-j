@@ -117,6 +117,27 @@ final class Csmcpforj extends CMSPlugin implements SubscriberInterface
 			\Cybersalt\Plugin\System\Csmcpforj\Tools\Banners\ListBannerTracksTool::class,
 			\Cybersalt\Plugin\System\Csmcpforj\Tools\Banners\DeleteBannerTracksTool::class,
 		],
+		'Global Check-in' => [
+			\Cybersalt\Plugin\System\Csmcpforj\Tools\GlobalCheckin\ListCheckedOutItemsTool::class,
+			\Cybersalt\Plugin\System\Csmcpforj\Tools\GlobalCheckin\CheckinItemsTool::class,
+		],
+		'Post-installation Messages' => [
+			\Cybersalt\Plugin\System\Csmcpforj\Tools\PostInstall\ListPostinstallMessagesTool::class,
+			\Cybersalt\Plugin\System\Csmcpforj\Tools\PostInstall\SetPostinstallMessageStateTool::class,
+		],
+		'User Actions Log' => [
+			\Cybersalt\Plugin\System\Csmcpforj\Tools\ActionLogs\ListActionLogsTool::class,
+			\Cybersalt\Plugin\System\Csmcpforj\Tools\ActionLogs\DeleteActionLogsTool::class,
+		],
+		'Private Messages' => [
+			\Cybersalt\Plugin\System\Csmcpforj\Tools\PrivateMessages\ListPrivateMessagesTool::class,
+			\Cybersalt\Plugin\System\Csmcpforj\Tools\PrivateMessages\GetPrivateMessageTool::class,
+			\Cybersalt\Plugin\System\Csmcpforj\Tools\PrivateMessages\SendPrivateMessageTool::class,
+			\Cybersalt\Plugin\System\Csmcpforj\Tools\PrivateMessages\SetPrivateMessageStateTool::class,
+			\Cybersalt\Plugin\System\Csmcpforj\Tools\PrivateMessages\DeletePrivateMessagesTool::class,
+			\Cybersalt\Plugin\System\Csmcpforj\Tools\PrivateMessages\GetPrivateMessageSettingsTool::class,
+			\Cybersalt\Plugin\System\Csmcpforj\Tools\PrivateMessages\SetPrivateMessageSettingsTool::class,
+		],
 		'Menus' => [
 			\Cybersalt\Plugin\System\Csmcpforj\Tools\Menus\ListMenusTool::class,
 			\Cybersalt\Plugin\System\Csmcpforj\Tools\Menus\ListMenuItemsTool::class,
