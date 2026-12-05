@@ -78,7 +78,7 @@ The Joomla user who owns the token (or who signed in) is the actor on every tool
 
 The defaults are **Automatic** for ChatGPT (the biggest size that fits) and **Full** for Claude and other apps. The app is recognised by the OAuth app it signed in with (ChatGPT's comes back to chatgpt.com), otherwise by its User-Agent. A connection can pick its own size with `?tools=full`, `?tools=lean` or `?tools=compact` on the endpoint URL. The size never changes what a user may do: a tool run through `run_read_tool` or `run_write_tool` passes every check above, and the Logs show the real tool. An add-on's tools are also left out while the extension it is for isn't installed or is switched off.
 
-## Built-in tools (186)
+## Built-in tools (190)
 
 `read` = Use MCP endpoint, `write` = Write through MCP endpoint, `write (Super User)` = also needs a Super User. Every tool publishes its JSON schema and MCP annotations through `tools/list`.
 
@@ -291,6 +291,15 @@ Joomla's Workflows (com_workflow) for articles or any extension that uses them. 
 | `list_workflows` | read | The workflows, with stage, transition and item counts, and whether workflows are on. |
 | `run_workflow_transition` | write | Move items along their workflow by running a transition. |
 | `save_workflow` | write | Create or change a workflow, a stage or a transition (with its options). |
+
+### Guided tours (4)
+
+| Tool | Access | What it does |
+|---|---|---|
+| `delete_guided_tour` | write | Delete tours (with their steps) or single steps. |
+| `duplicate_guided_tour` | write | Copy tours with their steps (Duplicate). |
+| `list_guided_tours` | read | The tours, translated; with id, one tour and all its steps. |
+| `save_guided_tour` | write | Create or change a tour (start URL, where offered, autostart) or a step (target, position, type, interactive type). |
 
 ### Menus (7)
 

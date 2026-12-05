@@ -137,6 +137,12 @@ final class Csmcpforj extends CMSPlugin implements SubscriberInterface
 			\Cybersalt\Plugin\System\Csmcpforj\Tools\Workflows\GetItemWorkflowTool::class,
 			\Cybersalt\Plugin\System\Csmcpforj\Tools\Workflows\RunWorkflowTransitionTool::class,
 		],
+		'Guided Tours' => [
+			\Cybersalt\Plugin\System\Csmcpforj\Tools\GuidedTours\ListGuidedToursTool::class,
+			\Cybersalt\Plugin\System\Csmcpforj\Tools\GuidedTours\SaveGuidedTourTool::class,
+			\Cybersalt\Plugin\System\Csmcpforj\Tools\GuidedTours\DeleteGuidedTourTool::class,
+			\Cybersalt\Plugin\System\Csmcpforj\Tools\GuidedTours\DuplicateGuidedTourTool::class,
+		],
 		'Privacy' => [
 			\Cybersalt\Plugin\System\Csmcpforj\Tools\Privacy\GetPrivacyStatusTool::class,
 			\Cybersalt\Plugin\System\Csmcpforj\Tools\Privacy\ListPrivacyRequestsTool::class,
