@@ -1654,6 +1654,29 @@ final class OAuthServer
 		return self::$validated[$token];
 	}
 
+	/**
+	 * The connected app's name and redirect addresses, for telling which AI
+	 * app is calling (ToolListMode, #75): ChatGPT's redirect is on chatgpt.com
+	 * whatever its user agent says. '' when unknown.
+	 */
+	public static function clientSignature(string $clientId): string
+	{
+		try {
+			$db  = Factory::getContainer()->get(DatabaseInterface::class);
+			$row = $db->setQuery(
+				$db->getQuery(true)
+					->select($db->quoteName(['client_name', 'redirect_uris']))
+					->from($db->quoteName(self::T_CLIENTS))
+					->where($db->quoteName('client_id') . ' = :id')
+					->bind(':id', $clientId)
+			)->loadAssoc();
+
+			return is_array($row) ? $row['client_name'] . ' ' . $row['redirect_uris'] : '';
+		} catch (\Throwable $e) {
+			return '';
+		}
+	}
+
 	/** Why validateAccessToken() rejected this token, in plain words. */
 	public static function rejectionReason(string $token): string
 	{

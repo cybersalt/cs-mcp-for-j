@@ -13,6 +13,7 @@ namespace Cybersalt\Component\Csmcpforj\Api\Controller;
 
 use Cybersalt\Component\Csmcpforj\Administrator\Log\ActivityLog;
 use Cybersalt\Component\Csmcpforj\Administrator\MCP\AddonTargets;
+use Cybersalt\Component\Csmcpforj\Administrator\OAuth\OAuthServer;
 use Cybersalt\Component\Csmcpforj\Administrator\MCP\Server;
 use Cybersalt\Component\Csmcpforj\Administrator\MCP\ToolAccess;
 use Cybersalt\Component\Csmcpforj\Administrator\MCP\ToolListMode;
@@ -111,7 +112,8 @@ final class McpController extends BaseController
 		$listMode       = ToolListMode::fromRequest(
 			(string) $app->input->getCmd('tools', ''),
 			(string) ($_SERVER['HTTP_USER_AGENT'] ?? ''),
-			ComponentHelper::getParams('com_csmcpforj')->toArray()
+			ComponentHelper::getParams('com_csmcpforj')->toArray(),
+			$this->oauthClientSignature()
 		);
 
 		$server   = new Server($registry, $user, $categoryFilter, $readOnlyMode, $secrets, $toolAccess, $listMode);
@@ -240,6 +242,31 @@ final class McpController extends BaseController
 				],
 			]);
 		}
+	}
+
+	/**
+	 * The OAuth app behind this request's access token (name + redirect
+	 * addresses), so ToolListMode can tell ChatGPT apart; '' for a Joomla API
+	 * token. The token was already checked by the system plugin; the result is
+	 * cached for the request.
+	 */
+	private function oauthClientSignature(): string
+	{
+		$auth = (string) ($_SERVER['HTTP_AUTHORIZATION'] ?? $_SERVER['REDIRECT_HTTP_AUTHORIZATION'] ?? '');
+
+		if (stripos($auth, 'Bearer ') !== 0 || !OAuthServer::isEnabled()) {
+			return '';
+		}
+
+		$bearer = trim(substr($auth, 7));
+
+		if (!str_starts_with($bearer, OAuthServer::ACCESS_PREFIX)) {
+			return '';
+		}
+
+		$grant = OAuthServer::validateAccessToken($bearer);
+
+		return $grant === null ? '' : OAuthServer::clientSignature((string) $grant['client_id']);
 	}
 
 	/**

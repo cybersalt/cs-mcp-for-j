@@ -72,13 +72,14 @@ final class ToolListMode
 	) {}
 
 	/**
-	 * @param string               $urlValue  The `?tools=` value, '' when absent
-	 * @param string               $userAgent The request's User-Agent header
-	 * @param array<string, mixed> $params    Component Options (tool_list_chatgpt, ...)
+	 * @param string               $urlValue    The `?tools=` value, '' when absent
+	 * @param string               $userAgent   The request's User-Agent header
+	 * @param array<string, mixed> $params      Component Options (tool_list_chatgpt, ...)
+	 * @param string               $oauthClient The OAuth app's name + redirect addresses, '' when not OAuth
 	 */
-	public static function fromRequest(string $urlValue, string $userAgent, array $params): self
+	public static function fromRequest(string $urlValue, string $userAgent, array $params, string $oauthClient = ''): self
 	{
-		$app = self::detectApp($userAgent);
+		$app = self::detectApp($userAgent, $oauthClient);
 		$url = strtolower(trim($urlValue));
 
 		if (in_array($url, [self::FULL, self::LEAN, self::COMPACT, self::AUTO], true)) {
@@ -95,20 +96,27 @@ final class ToolListMode
 	}
 
 	/**
-	 * Which app sent the request, from its User-Agent. ChatGPT's MCP requests
-	 * say "openai-mcp/…"; ChatGPT doesn't keep an MCP session, so the
-	 * clientInfo sent with initialize can't be matched to a later tools/list.
+	 * Which app sent the request. The OAuth app it signed in with is checked
+	 * first: ChatGPT's redirect address is on chatgpt.com, Claude's on
+	 * claude.ai. Then the User-Agent ("openai-mcp/…" has been reported for
+	 * ChatGPT, but its discovery requests say only "Python/… aiohttp/…").
+	 * ChatGPT doesn't keep an MCP session, so the clientInfo sent with
+	 * initialize can't be matched to a later tools/list.
 	 */
-	public static function detectApp(string $userAgent): string
+	public static function detectApp(string $userAgent, string $oauthClient = ''): string
 	{
-		$ua = strtolower($userAgent);
+		foreach ([strtolower($oauthClient), strtolower($userAgent)] as $haystack) {
+			if ($haystack === '') {
+				continue;
+			}
 
-		if (str_contains($ua, 'openai') || str_contains($ua, 'chatgpt')) {
-			return self::APP_CHATGPT;
-		}
+			if (str_contains($haystack, 'openai') || str_contains($haystack, 'chatgpt')) {
+				return self::APP_CHATGPT;
+			}
 
-		if (str_contains($ua, 'claude') || str_contains($ua, 'anthropic')) {
-			return self::APP_CLAUDE;
+			if (str_contains($haystack, 'claude') || str_contains($haystack, 'anthropic')) {
+				return self::APP_CLAUDE;
+			}
 		}
 
 		return self::APP_OTHER;

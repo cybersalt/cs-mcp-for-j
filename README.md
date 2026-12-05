@@ -76,7 +76,7 @@ The Joomla user who owns the token (or who signed in) is the actor on every tool
 - **Lean:** every tool with shorter descriptions, plus `find_tools` for a tool's full description.
 - **Compact:** three tools only. `find_tools` searches the site's tools for a job, `run_read_tool` runs a read-only one and `run_write_tool` one that changes the site. The list stays about 2 KB however many add-ons are installed.
 
-The defaults are **Automatic** for ChatGPT (the biggest size that fits) and **Full** for Claude and other apps. The app is recognised by its User-Agent. A connection can pick its own size with `?tools=full`, `?tools=lean` or `?tools=compact` on the endpoint URL. The size never changes what a user may do: a tool run through `run_read_tool` or `run_write_tool` passes every check above, and the Logs show the real tool. An add-on's tools are also left out while the extension it is for isn't installed or is switched off.
+The defaults are **Automatic** for ChatGPT (the biggest size that fits) and **Full** for Claude and other apps. The app is recognised by the OAuth app it signed in with (ChatGPT's comes back to chatgpt.com), otherwise by its User-Agent. A connection can pick its own size with `?tools=full`, `?tools=lean` or `?tools=compact` on the endpoint URL. The size never changes what a user may do: a tool run through `run_read_tool` or `run_write_tool` passes every check above, and the Logs show the real tool. An add-on's tools are also left out while the extension it is for isn't installed or is switched off.
 
 ## Built-in tools (109)
 

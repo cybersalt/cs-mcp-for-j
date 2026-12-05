@@ -48,6 +48,11 @@ namespace {
 	$check('ChatGPT by user agent', ToolListMode::detectApp('openai-mcp/1.0.0') === 'chatgpt');
 	$check('Claude by user agent', ToolListMode::detectApp('Claude-User/1.0') === 'claude');
 	$check('unknown app', ToolListMode::detectApp('node') === 'other');
+	$check('ChatGPT by its OAuth redirect, generic UA', ToolListMode::detectApp('Python/3.14 aiohttp/3.14.4', 'ChatGPT ["https://chatgpt.com/connector_platform_oauth_redirect"]') === 'chatgpt');
+	$check('Claude by its OAuth redirect', ToolListMode::detectApp('python-httpx/0.28', 'Claude ["https://claude.ai/api/mcp/auth_callback"]') === 'claude');
+	$check('OAuth app checked before the UA', ToolListMode::detectApp('Claude-User', 'x ["https://chatgpt.com/cb"]') === 'chatgpt');
+	$check('unknown OAuth app falls back to UA', ToolListMode::detectApp('openai-mcp/1.0.0', 'Cursor ["cursor://cb"]') === 'chatgpt');
+	$check('fromRequest passes the OAuth app', ToolListMode::fromRequest('', 'aiohttp', [], 'ChatGPT')->app() === 'chatgpt');
 
 	// --- 2. which setting -------------------------------------------------------
 	$check('defaults: ChatGPT auto', ToolListMode::fromRequest('', 'openai-mcp/1.0.0', [])->setting() === 'auto');
