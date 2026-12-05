@@ -27,7 +27,7 @@ final class CreateContactTool extends AbstractTool
 		return 'Add a contact in Components → Contacts. Required: name and catid (a com_contact category; '
 			. 'list_categories_in). Every field on the edit screen can be set, including the Display, Links and '
 			. 'Form options (params) and tags. Needs Create on the category; status, featured and ordering need '
-			. 'Edit State. Language associations: see the associations tools.';
+			. 'Edit State. Link translations with set_associations.';
 	}
 
 	public function getInputSchema(): array

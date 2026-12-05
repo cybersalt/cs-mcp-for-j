@@ -256,6 +256,11 @@ final class Csmcpforj extends CMSPlugin implements SubscriberInterface
 			\Cybersalt\Plugin\System\Csmcpforj\Tools\UpdateSites\DeleteUpdateSitesTool::class,
 			\Cybersalt\Plugin\System\Csmcpforj\Tools\UpdateSites\RebuildUpdateSitesTool::class,
 		],
+		'Associations' => [
+			\Cybersalt\Plugin\System\Csmcpforj\Tools\Associations\ListAssociationsTool::class,
+			\Cybersalt\Plugin\System\Csmcpforj\Tools\Associations\SetAssociationsTool::class,
+			\Cybersalt\Plugin\System\Csmcpforj\Tools\Associations\DeleteAssociationsTool::class,
+		],
 		'GlobalConfiguration' => [
 			\Cybersalt\Plugin\System\Csmcpforj\Tools\GlobalConfiguration\GetGlobalConfigurationTool::class,
 			\Cybersalt\Plugin\System\Csmcpforj\Tools\GlobalConfiguration\SetGlobalConfigurationTool::class,

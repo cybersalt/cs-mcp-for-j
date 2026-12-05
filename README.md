@@ -80,7 +80,7 @@ The Joomla user who owns the token (or who signed in) is the actor on every tool
 
 The defaults are **Automatic** for ChatGPT (the biggest size that fits) and **Full** for Claude and other apps. The app is recognised by the OAuth app it signed in with (ChatGPT's comes back to chatgpt.com), otherwise by its User-Agent. A connection can pick its own size with `?tools=full`, `?tools=lean` or `?tools=compact` on the endpoint URL. The size never changes what a user may do: a tool run through `run_read_tool` or `run_write_tool` passes every check above, and the Logs show the real tool. An add-on's tools are also left out while the extension it is for isn't installed or is switched off.
 
-## Built-in tools (213)
+## Built-in tools (216)
 
 `read` = Use MCP endpoint, `write` = Write through MCP endpoint, `write (Super User)` = also needs a Super User. Every tool publishes its JSON schema and MCP annotations through `tools/list`.
 
@@ -407,6 +407,14 @@ Joomla's Workflows (com_workflow) for articles or any extension that uses them. 
 |---|---|---|
 | `get_global_configuration` | read (Super User) | System → Global Configuration by tab; passwords and the database connection show only whether they are set. |
 | `set_global_configuration` | write (Super User, restricted) | Change settings as the Global Configuration screen saves them, each checked by its own field; before and after. Never the database connection, folder paths, Permissions or Text Filters. |
+
+### Multilingual associations (3)
+
+| Tool | Access | What it does |
+|---|---|---|
+| `list_associations` | read | For articles, categories, contacts, news feeds, menu items or modules: each item's linked translations and the languages still missing one. |
+| `set_associations` | write | Link items as translations of one another (each in its own language, each one you may edit). |
+| `delete_associations` | write | Unlink items, or remove links to items that no longer exist (orphans, Configure ACL & Options). |
 
 ### Templates (7)
 
