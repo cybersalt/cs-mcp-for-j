@@ -78,7 +78,7 @@ The Joomla user who owns the token (or who signed in) is the actor on every tool
 
 The defaults are **Automatic** for ChatGPT (the biggest size that fits) and **Full** for Claude and other apps. The app is recognised by the OAuth app it signed in with (ChatGPT's comes back to chatgpt.com), otherwise by its User-Agent. A connection can pick its own size with `?tools=full`, `?tools=lean` or `?tools=compact` on the endpoint URL. The size never changes what a user may do: a tool run through `run_read_tool` or `run_write_tool` passes every check above, and the Logs show the real tool. An add-on's tools are also left out while the extension it is for isn't installed or is switched off.
 
-## Built-in tools (121)
+## Built-in tools (138)
 
 `read` = Use MCP endpoint, `write` = Write through MCP endpoint, `write (Super User)` = also needs a Super User. Every tool publishes its JSON schema and MCP annotations through `tools/list`.
 
@@ -157,6 +157,37 @@ Joomla's Contacts component (com_contact), every field on the contact edit scree
 | `get_contact` | read | One contact with its category, tags and custom field values. |
 | `list_contacts` | read | List contacts: filter by text, category, status, featured, language, linked user. |
 | `update_contact` | write | Change a contact; options merge into what is stored. |
+
+### News feeds (5)
+
+Joomla's News Feeds component (com_newsfeeds). Permissions on the feed's category, as in the admin.
+
+| Tool | Access | What it does |
+|---|---|---|
+| `create_newsfeed` | write | Add a news feed: feed URL, items, cache, images, display options, metadata, tags. |
+| `delete_newsfeed` | write | Trash news feeds, or delete them for good. |
+| `get_newsfeed` | read | One news feed with its category and tags. |
+| `list_newsfeeds` | read | List news feeds: filter by text, category, status, language. |
+| `update_newsfeed` | write | Change a news feed; options merge into what is stored. |
+
+### Banners (12)
+
+Joomla's Banners component (com_banners): banners, clients and tracks. Banner permissions are on the banner's category; clients and tracks on Banners.
+
+| Tool | Access | What it does |
+|---|---|---|
+| `create_banner` | write | Add an image or custom-code banner, with client, tracking, keywords and dates. |
+| `create_banner_client` | write | Add a banner client. |
+| `delete_banner` | write | Trash banners, or delete them for good. |
+| `delete_banner_client` | write | Trash banner clients, or delete them for good. |
+| `delete_banner_tracks` | write | Delete impression and click history matching filters (Delete Tracks). |
+| `get_banner` | read | One banner with its category. |
+| `get_banner_client` | read | One banner client. |
+| `list_banner_clients` | read | List banner clients. |
+| `list_banner_tracks` | read | Impressions and clicks per banner per hour, or summed by day or banner, with totals. |
+| `list_banners` | read | List banners: filter by text, category, client, status, pinned, language; sort by clicks or impressions. |
+| `update_banner` | write | Change a banner; reset its clicks or impressions. |
+| `update_banner_client` | write | Change a banner client. |
 
 ### Menus (7)
 
