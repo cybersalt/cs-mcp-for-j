@@ -78,7 +78,7 @@ The Joomla user who owns the token (or who signed in) is the actor on every tool
 
 The defaults are **Automatic** for ChatGPT (the biggest size that fits) and **Full** for Claude and other apps. The app is recognised by the OAuth app it signed in with (ChatGPT's comes back to chatgpt.com), otherwise by its User-Agent. A connection can pick its own size with `?tools=full`, `?tools=lean` or `?tools=compact` on the endpoint URL. The size never changes what a user may do: a tool run through `run_read_tool` or `run_write_tool` passes every check above, and the Logs show the real tool. An add-on's tools are also left out while the extension it is for isn't installed or is switched off.
 
-## Built-in tools (116)
+## Built-in tools (121)
 
 `read` = Use MCP endpoint, `write` = Write through MCP endpoint, `write (Super User)` = also needs a Super User. Every tool publishes its JSON schema and MCP annotations through `tools/list`.
 
@@ -145,6 +145,18 @@ Joomla's Redirects component (com_redirect) and the 404s its System - Redirect p
 | `list_redirects` | read | List redirects: filter by status or text, only the unhandled 404s, sort by hits. |
 | `purge_unpublished_redirects` | write | Delete every disabled redirect for good (the admin's Purge Unpublished). |
 | `update_redirect` | write | Change a redirect, or point several collected 404s at one page. |
+
+### Contacts (5)
+
+Joomla's Contacts component (com_contact), every field on the contact edit screen. Joomla's permissions apply on the contact's category: Create, Edit or Edit Own, Edit State for status / featured / ordering, Delete.
+
+| Tool | Access | What it does |
+|---|---|---|
+| `create_contact` | write | Add a contact: details, Display / Links / Form options, metadata, tags. |
+| `delete_contact` | write | Trash contacts, or delete them for good. |
+| `get_contact` | read | One contact with its category, tags and custom field values. |
+| `list_contacts` | read | List contacts: filter by text, category, status, featured, language, linked user. |
+| `update_contact` | write | Change a contact; options merge into what is stored. |
 
 ### Menus (7)
 
