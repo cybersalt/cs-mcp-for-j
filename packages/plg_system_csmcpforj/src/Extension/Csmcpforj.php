@@ -243,6 +243,22 @@ final class Csmcpforj extends CMSPlugin implements SubscriberInterface
 			\Cybersalt\Plugin\System\Csmcpforj\Tools\Extensions\InstallExtensionTool::class,
 			\Cybersalt\Plugin\System\Csmcpforj\Tools\Extensions\CheckExtensionUninstallTool::class,
 			\Cybersalt\Plugin\System\Csmcpforj\Tools\Extensions\UninstallExtensionTool::class,
+			\Cybersalt\Plugin\System\Csmcpforj\Tools\Extensions\DiscoverExtensionsTool::class,
+			\Cybersalt\Plugin\System\Csmcpforj\Tools\Extensions\InstallDiscoveredExtensionsTool::class,
+			\Cybersalt\Plugin\System\Csmcpforj\Tools\Extensions\ListInstallerWarningsTool::class,
+		],
+		'UpdateSites' => [
+			\Cybersalt\Plugin\System\Csmcpforj\Tools\UpdateSites\ListUpdateSitesTool::class,
+			\Cybersalt\Plugin\System\Csmcpforj\Tools\UpdateSites\CheckUpdateSiteHealthTool::class,
+			\Cybersalt\Plugin\System\Csmcpforj\Tools\UpdateSites\FindExtensionUpdatesTool::class,
+			\Cybersalt\Plugin\System\Csmcpforj\Tools\UpdateSites\SetUpdateSiteEnabledTool::class,
+			\Cybersalt\Plugin\System\Csmcpforj\Tools\UpdateSites\SetUpdateSiteDownloadKeyTool::class,
+			\Cybersalt\Plugin\System\Csmcpforj\Tools\UpdateSites\DeleteUpdateSitesTool::class,
+			\Cybersalt\Plugin\System\Csmcpforj\Tools\UpdateSites\RebuildUpdateSitesTool::class,
+		],
+		'GlobalConfiguration' => [
+			\Cybersalt\Plugin\System\Csmcpforj\Tools\GlobalConfiguration\GetGlobalConfigurationTool::class,
+			\Cybersalt\Plugin\System\Csmcpforj\Tools\GlobalConfiguration\SetGlobalConfigurationTool::class,
 		],
 		'Templates' => [
 			\Cybersalt\Plugin\System\Csmcpforj\Tools\Templates\ListTemplateStylesTool::class,

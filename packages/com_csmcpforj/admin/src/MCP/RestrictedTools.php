@@ -40,7 +40,11 @@ final class RestrictedTools
 	public const ACTION = 'csmcpforj.privileged';
 
 	/** Capabilities with a switch in Options → Restricted tools. */
-	public const PRIVILEGES = ['uninstall' => 'Uninstall extensions'];
+	public const PRIVILEGES = [
+		'uninstall'     => 'Uninstall extensions',
+		'update_sites'  => 'Change update sites',
+		'global_config' => 'Change Global Configuration',
+	];
 
 	public const SELF_GRANT_REFUSAL = 'Refused: the restricted-tools permission (csmcpforj.privileged) is granted by a '
 		. 'person in the Joomla admin, never over MCP. This cannot be enabled by the AI.';

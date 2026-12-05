@@ -140,6 +140,28 @@
 			<option value="0">JNO</option>
 			<option value="1">JYES</option>
 		</field>
+		<field
+			name="allow_update_sites"
+			type="radio"
+			layout="joomla.form.field.radio.switcher"
+			label="COM_CSMCPFORJ_CONFIG_ALLOW_UPDATE_SITES_LABEL"
+			description="COM_CSMCPFORJ_CONFIG_ALLOW_UPDATE_SITES_DESC"
+			default="0"
+		>
+			<option value="0">JNO</option>
+			<option value="1">JYES</option>
+		</field>
+		<field
+			name="allow_global_config"
+			type="radio"
+			layout="joomla.form.field.radio.switcher"
+			label="COM_CSMCPFORJ_CONFIG_ALLOW_GLOBAL_CONFIG_LABEL"
+			description="COM_CSMCPFORJ_CONFIG_ALLOW_GLOBAL_CONFIG_DESC"
+			default="0"
+		>
+			<option value="0">JNO</option>
+			<option value="1">JYES</option>
+		</field>
 	</fieldset>
 
 	<!-- Per-group tool sets (Michel Campaner, 2026-11-20): staff in a group can

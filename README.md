@@ -70,7 +70,7 @@ The Joomla user who owns the token (or who signed in) is the actor on every tool
 
 **Tool access** (Options → Tool access) limits the members of a user group to the tool areas you pick (for example Articles and Media for news editors), optionally read-only. A user is limited as soon as one of their groups has a rule; Super Users never are.
 
-**Restricted tools** (Options → Restricted tools, since 2.17.0). Tools that can do lasting damage, such as `uninstall_extension`, work only while a Super User has switched them on there, for accounts that may use restricted tools (Super Users, or groups given **Use restricted tools** under Permissions). An AI app can't switch them on: MCP for J never changes its own Options, and the permission tools refuse that permission. Every use is logged.
+**Restricted tools** (Options → Restricted tools, since 2.17.0). Tools that can do lasting damage (uninstalling extensions, changing update sites, changing Global Configuration; one switch each) work only while a Super User has switched them on there, for accounts that may use restricted tools (Super Users, or groups given **Use restricted tools** under Permissions). An AI app can't switch them on: MCP for J never changes its own Options, and the permission tools refuse that permission. Every use is logged.
 
 **Tool list size** (Options → MCP server, since 2.17.0). Some AI apps can't take a very large tool list: ChatGPT fails to connect when many add-ons are switched on, VS Code takes at most 128 tools. Each app can get one of three sizes:
 
@@ -80,7 +80,7 @@ The Joomla user who owns the token (or who signed in) is the actor on every tool
 
 The defaults are **Automatic** for ChatGPT (the biggest size that fits) and **Full** for Claude and other apps. The app is recognised by the OAuth app it signed in with (ChatGPT's comes back to chatgpt.com), otherwise by its User-Agent. A connection can pick its own size with `?tools=full`, `?tools=lean` or `?tools=compact` on the endpoint URL. The size never changes what a user may do: a tool run through `run_read_tool` or `run_write_tool` passes every check above, and the Logs show the real tool. An add-on's tools are also left out while the extension it is for isn't installed or is switched off.
 
-## Built-in tools (201)
+## Built-in tools (213)
 
 `read` = Use MCP endpoint, `write` = Write through MCP endpoint, `write (Super User)` = also needs a Super User. Every tool publishes its JSON schema and MCP annotations through `tools/list`.
 
@@ -327,7 +327,7 @@ Joomla's Workflows (com_workflow) for articles or any extension that uses them. 
 | `list_modules` | read | List published/unpublished modules. |
 | `update_module` | write | Update an existing module. |
 
-### Custom fields (11)
+### Custom fields (12)
 
 | Tool | Access | What it does |
 |---|---|---|
@@ -371,7 +371,7 @@ Joomla's Workflows (com_workflow) for articles or any extension that uses them. 
 | `set_component_permission` | write (Super User) | Set one ACL cell on a component or the root asset. |
 | `set_item_permission` | write (Configure ACL & Options) | The Permissions tab of one article, category, module, custom field or field group: see it, or set one cell. |
 
-### Extensions and plugins (10)
+### Extensions and plugins (13)
 
 | Tool | Access | What it does |
 |---|---|---|
@@ -382,9 +382,31 @@ Joomla's Workflows (com_workflow) for articles or any extension that uses them. 
 | `uninstall_extension` | write (Super User, restricted) | Uninstall extensions as Extensions → Manage does, several in a safe order. Only while switched on under Options → Restricted tools, and only with confirm: true. |
 | `list_extensions` | read | List installed extensions of any type (component, plugin, module, template, library, package, language, file). |
 | `list_plugins` | read | List installed plugins, optionally filtered by group (system, content, authentication, etc.) and enabled state. |
-| `set_component_params` | write (Super User) | Change a component's Options; only the keys you pass change. Permissions, Global Configuration and MCP for J's own options are refused. |
+| `set_component_params` | write (Super User) | Change a component's Options; only the keys you pass change. Permissions, Global Configuration (see `set_global_configuration`) and MCP for J's own options are refused. |
 | `set_extension_enabled` | write (Super User) | Enable or disable an installed extension by extension_id. |
 | `set_plugin_params` | write (Super User) | Modify a Joomla plugin's params (its Options screen settings). |
+| `discover_extensions` | write | Extensions → Discover: extensions whose files are on the server but aren't installed; refresh: true scans again. |
+| `install_discovered_extensions` | write (Super User) | Install discovered extensions, with their own install scripts. |
+| `list_installer_warnings` | read | Extensions → Warnings: PHP settings that stop extensions installing. |
+
+### Update sites (7)
+
+| Tool | Access | What it does |
+|---|---|---|
+| `list_update_sites` | read | System → Update Sites with each site's extensions and their own state; warns about feeds still checked for a disabled or removed extension. Download keys are never shown. |
+| `check_update_site_health` | read | Fetch the feeds and name the ones Joomla can't read (no answer, HTTP error, empty, bad XML, stray elements that break Find Updates for the whole site). |
+| `find_extension_updates` | read | Check for Updates now (`check_for_updates` reads the last fetch). |
+| `set_update_site_download_key` | write | Set or clear a paid extension's download key. |
+| `set_update_site_enabled` | write (restricted) | Enable or disable update sites. Only while switched on under Options → Restricted tools. |
+| `delete_update_sites` | write (restricted) | Delete update sites (not Joomla's own), with confirm: true. |
+| `rebuild_update_sites` | write (Super User, restricted) | Rebuild, with confirm: true; lists the disabled sites that came back enabled. |
+
+### Global Configuration (2)
+
+| Tool | Access | What it does |
+|---|---|---|
+| `get_global_configuration` | read (Super User) | System → Global Configuration by tab; passwords and the database connection show only whether they are set. |
+| `set_global_configuration` | write (Super User, restricted) | Change settings as the Global Configuration screen saves them, each checked by its own field; before and after. Never the database connection, folder paths, Permissions or Text Filters. |
 
 ### Templates (7)
 

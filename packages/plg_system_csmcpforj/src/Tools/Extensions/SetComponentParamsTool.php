@@ -42,9 +42,9 @@ use Joomla\CMS\User\User;
  *   Options screen edits them freely. Refusing would block com_content.
  * - `rules` is refused: permissions live in #__assets, not in params, and
  *   have their own Super-User tool (set_component_permission).
- * - com_config is refused: Global Configuration is configuration.php, and
- *   com_config's own row only carries the Text Filters, which are a security
- *   setting edited from Global Configuration.
+ * - com_config is refused: Global Configuration is configuration.php
+ *   (set_global_configuration, restricted, since 2.17.0), and com_config's
+ *   own row only carries the Text Filters, a security setting kept admin-only.
  * - com_csmcpforj is refused: MCP for J should not change its own
  *   settings (read-only mode, OAuth, the Pro activation values) over MCP.
  */
@@ -54,7 +54,7 @@ final class SetComponentParamsTool extends AbstractTool
 
 	/** Components whose params this tool will not write. */
 	private const REFUSED_COMPONENTS = [
-		'com_config'    => 'Because of the high security risk, changing Global Configuration through MCP for J is only for Super Users, and only when the site owner has allowed it in MCP for J\'s Safety Vault. That switch is not available yet, so change these settings in System > Global Configuration in the Joomla admin.',
+		'com_config'    => 'Global Configuration lives in configuration.php, not here: use set_global_configuration (restricted; a Super User switches it on in MCP for J > Options > Restricted tools). com_config\'s own row holds only the Text Filters, which stay admin-only.',
 		'com_csmcpforj' => 'MCP for J does not change its own settings over MCP (read-only mode, OAuth sign-in and the Pro activation values live there). Change them in Components > MCP for J > Options.',
 	];
 
