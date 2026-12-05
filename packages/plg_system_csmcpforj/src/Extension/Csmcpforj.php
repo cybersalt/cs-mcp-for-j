@@ -129,6 +129,12 @@ final class Csmcpforj extends CMSPlugin implements SubscriberInterface
 			\Cybersalt\Plugin\System\Csmcpforj\Tools\ActionLogs\ListActionLogsTool::class,
 			\Cybersalt\Plugin\System\Csmcpforj\Tools\ActionLogs\DeleteActionLogsTool::class,
 		],
+		'Mail Templates' => [
+			\Cybersalt\Plugin\System\Csmcpforj\Tools\MailTemplates\ListMailTemplatesTool::class,
+			\Cybersalt\Plugin\System\Csmcpforj\Tools\MailTemplates\GetMailTemplateTool::class,
+			\Cybersalt\Plugin\System\Csmcpforj\Tools\MailTemplates\SetMailTemplateTool::class,
+			\Cybersalt\Plugin\System\Csmcpforj\Tools\MailTemplates\ResetMailTemplateTool::class,
+		],
 		'Private Messages' => [
 			\Cybersalt\Plugin\System\Csmcpforj\Tools\PrivateMessages\ListPrivateMessagesTool::class,
 			\Cybersalt\Plugin\System\Csmcpforj\Tools\PrivateMessages\GetPrivateMessageTool::class,
