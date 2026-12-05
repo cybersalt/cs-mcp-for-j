@@ -78,7 +78,7 @@ The Joomla user who owns the token (or who signed in) is the actor on every tool
 
 The defaults are **Automatic** for ChatGPT (the biggest size that fits) and **Full** for Claude and other apps. The app is recognised by the OAuth app it signed in with (ChatGPT's comes back to chatgpt.com), otherwise by its User-Agent. A connection can pick its own size with `?tools=full`, `?tools=lean` or `?tools=compact` on the endpoint URL. The size never changes what a user may do: a tool run through `run_read_tool` or `run_write_tool` passes every check above, and the Logs show the real tool. An add-on's tools are also left out while the extension it is for isn't installed or is switched off.
 
-## Built-in tools (180)
+## Built-in tools (186)
 
 `read` = Use MCP endpoint, `write` = Write through MCP endpoint, `write (Super User)` = also needs a Super User. Every tool publishes its JSON schema and MCP annotations through `tools/list`.
 
@@ -278,6 +278,19 @@ Joomla's Privacy component (com_privacy): information requests and consents, thr
 | `list_privacy_consents` | read | Who agreed to what and when; valid, obsolete or invalidated. |
 | `list_privacy_requests` | read | Requests with email, type, status, date and urgency. |
 | `process_privacy_request` | write | Export the person's data (XML), email it, remove it, or mark the request complete or invalid. |
+
+### Workflows (6)
+
+Joomla's Workflows (com_workflow) for articles or any extension that uses them. Permissions as in the admin, on each workflow, stage and transition, including Execute Transition.
+
+| Tool | Access | What it does |
+|---|---|---|
+| `delete_workflow` | write | Delete workflows, stages or transitions (not the default, not with items in them). |
+| `get_item_workflow` | read | An item's stage and the transitions it can take next. |
+| `get_workflow` | read | One workflow with its stages and transitions and what each transition does. |
+| `list_workflows` | read | The workflows, with stage, transition and item counts, and whether workflows are on. |
+| `run_workflow_transition` | write | Move items along their workflow by running a transition. |
+| `save_workflow` | write | Create or change a workflow, a stage or a transition (with its options). |
 
 ### Menus (7)
 

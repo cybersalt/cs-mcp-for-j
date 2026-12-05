@@ -129,6 +129,14 @@ final class Csmcpforj extends CMSPlugin implements SubscriberInterface
 			\Cybersalt\Plugin\System\Csmcpforj\Tools\ActionLogs\ListActionLogsTool::class,
 			\Cybersalt\Plugin\System\Csmcpforj\Tools\ActionLogs\DeleteActionLogsTool::class,
 		],
+		'Workflows' => [
+			\Cybersalt\Plugin\System\Csmcpforj\Tools\Workflows\ListWorkflowsTool::class,
+			\Cybersalt\Plugin\System\Csmcpforj\Tools\Workflows\GetWorkflowTool::class,
+			\Cybersalt\Plugin\System\Csmcpforj\Tools\Workflows\SaveWorkflowTool::class,
+			\Cybersalt\Plugin\System\Csmcpforj\Tools\Workflows\DeleteWorkflowTool::class,
+			\Cybersalt\Plugin\System\Csmcpforj\Tools\Workflows\GetItemWorkflowTool::class,
+			\Cybersalt\Plugin\System\Csmcpforj\Tools\Workflows\RunWorkflowTransitionTool::class,
+		],
 		'Privacy' => [
 			\Cybersalt\Plugin\System\Csmcpforj\Tools\Privacy\GetPrivacyStatusTool::class,
 			\Cybersalt\Plugin\System\Csmcpforj\Tools\Privacy\ListPrivacyRequestsTool::class,
