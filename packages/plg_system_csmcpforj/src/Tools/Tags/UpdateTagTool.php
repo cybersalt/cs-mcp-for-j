@@ -142,7 +142,7 @@ final class UpdateTagTool extends AbstractTool
 			$data['parent_id'] = (int) $existing->parent_id;
 		}
 
-		if (!$this->ctWithVersionNote($versionNote, fn (): bool => (bool) $model->save($data))) {
+		if (!$this->ctWithVersionNote($versionNote, fn (): bool => (bool) $model->save($this->csmcpApplyFormTextFilters($model, $data)))) {
 			return ToolResult::error('com_tags rejected the update: ' . $model->getError());
 		}
 

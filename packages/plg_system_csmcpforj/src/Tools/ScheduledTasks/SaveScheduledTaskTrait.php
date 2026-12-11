@@ -34,6 +34,13 @@ trait SaveScheduledTaskTrait
 	{
 		$model = $this->getModel('com_scheduler', 'Task');
 		$isNew = (int) $data['id'] === 0;
+		$type  = (string) ($data['type'] ?? ($this->stRow((int) $data['id'])['type'] ?? ''));
+
+		try {
+			$data['params'] = $this->stCheckParams($model, $type, (array) ($data['params'] ?? []));
+		} catch (\RuntimeException $e) {
+			return ToolResult::error('Nothing was saved. ' . $e->getMessage());
+		}
 
 		if (!$model->save($data)) {
 			return ToolResult::error('Nothing was saved. com_scheduler refused: ' . strip_tags((string) $model->getError()));
@@ -43,5 +50,50 @@ trait SaveScheduledTaskTrait
 		$row = $id > 0 ? $this->stRow($id) : null;
 
 		return ToolResult::json(['ok' => true, 'id' => $id, 'task' => $row === null ? null : $this->stOut($row)]);
+	}
+
+	/**
+	 * The task type's own form filters and checks its options, as the admin's
+	 * validate() does (the GET Request task, for one, takes only http(s) URLs).
+	 * Keys the form doesn't know are kept as they are; the task never reads them.
+	 */
+	private function stCheckParams(object $model, string $type, array $params): array
+	{
+		// The task plugin adds its options to the form only when it finds the
+		// type, and with no form data it looks for it in the request, as the
+		// admin screen posts it (TaskPluginTrait::getRoutineId).
+		$input = \Joomla\CMS\Factory::getApplication()->getInput();
+		$saved = $input->get('jform', null, 'raw');
+		$input->set('jform', ['type' => $type]);
+
+		try {
+			$form = $model->getForm(['type' => $type], false);
+		} finally {
+			$input->set('jform', $saved);
+		}
+
+		if ($form instanceof \Joomla\CMS\Form\Form && $form->getXml()->xpath('//fields[@name="params"]//field') === []) {
+			$form = null;
+		}
+
+		if (!$form instanceof \Joomla\CMS\Form\Form) {
+			throw new \RuntimeException('com_scheduler could not load the options form for task type "' . $type . '".');
+		}
+
+		// The admin form always posts every option, so a required one the
+		// caller left out takes the form's default, as it would there.
+		foreach ($form->getXml()->xpath('//fields[@name="params"]//field[@name][@default][count(ancestor::fields)=1]') ?: [] as $field) {
+			$params += [(string) $field['name'] => (string) $field['default']];
+		}
+
+		$filtered = $form->filter(['params' => $params]);
+
+		if ($form->validate($filtered, 'params') !== true) {
+			$messages = array_map(static fn ($e): string => $e instanceof \Throwable ? $e->getMessage() : (string) $e, $form->getErrors());
+
+			throw new \RuntimeException('The task options were refused: ' . strip_tags(implode('; ', $messages ?: ['invalid value'])));
+		}
+
+		return array_replace($params, (array) ($filtered['params'] ?? []));
 	}
 }

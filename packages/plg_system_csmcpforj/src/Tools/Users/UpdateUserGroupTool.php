@@ -71,6 +71,8 @@ final class UpdateUserGroupTool extends AbstractTool
 	{
 		$id = $this->requirePositiveInt($arguments, 'id');
 		$this->requireUsersRight($actor, 'core.edit', 'editing a user group');
+		// GroupController::allowSave(): moving a group changes what it inherits.
+		$this->requireUsersRight($actor, 'core.admin', 'editing a user group');
 
 		$existing = $this->loadGroup($id);
 		if ($existing === null) {

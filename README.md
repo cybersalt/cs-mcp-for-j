@@ -4,7 +4,7 @@ Turns a Joomla 5/6 site into its own [MCP](https://modelcontextprotocol.io) serv
 
 **Documentation:** <https://docs.cybersalt.com/extensions/mcp-for-j> · **Download:** <https://www.cybersalt.com/extensions/mcp-for-j>
 
-> **Status:** v2.16.0. Since 2.9.0: optional OAuth sign-in (so ChatGPT and claude.ai can connect), an activity log, and Super-User-only gates on the tools that can change who has power over a site. 2.11.0 adds claude.ai's "published identity" sign-in, a **Check connection** button and firewall warnings on the Dashboard; 2.12.0 fixes ChatGPT's connection and adds 16 translations. 2.13.0 adds the Database-screen tools and a warning when a sign-in is blocked before the token step; 2.14.0 adds media uploads, tool access per user group, Joomla's article permissions and article version history; 2.15.0 adds who-sees-what for the linked account and connected apps, Joomla 6.2.1's Access Web Services permission, template files for older-style templates, a configurable support email and page, and a file check for add-ons; 2.16.0 adds reading custom field values and revokes connected apps when a password changes. Free and fully featured; optional add-ons extend it to specific third-party extensions.
+> **Status:** v2.17.0. Since 2.9.0: optional OAuth sign-in (so ChatGPT and claude.ai can connect), an activity log, and Super-User-only gates on the tools that can change who has power over a site. 2.11.0 adds claude.ai's "published identity" sign-in, a **Check connection** button and firewall warnings on the Dashboard; 2.12.0 fixes ChatGPT's connection and adds 16 translations. 2.13.0 adds the Database-screen tools and a warning when a sign-in is blocked before the token step; 2.14.0 adds media uploads, tool access per user group, Joomla's article permissions and article version history; 2.15.0 adds who-sees-what for the linked account and connected apps, Joomla 6.2.1's Access Web Services permission, template files for older-style templates, a configurable support email and page, and a file check for add-ons; 2.16.0 adds reading custom field values and revokes connected apps when a password changes; 2.17.0 covers almost all of Joomla's admin (231 built-in tools), adds the Restricted tools tab and a tool-list size per AI app. Free and fully featured; optional add-ons extend it to specific third-party extensions.
 
 > **Name:** this extension was called "Cybersalt MCP for Joomla" until 2.9.3. The Joomla trademark rules, which the Joomla Extensions Directory enforces, need a licence from Open Source Matters for any extension name containing "Joomla", so 2.9.3 renamed it "Cybersalt MCP for J". Since 2.9.4 its install name is **CS MCP for J**, matching its JED listing (the JED asks that the two match). The component is "MCP for J" in the Components menu. Only the name changed: the element (`pkg_csmcpforj`), the endpoint, settings, tokens and updates are all the same.
 
@@ -70,7 +70,7 @@ The Joomla user who owns the token (or who signed in) is the actor on every tool
 
 **Tool access** (Options → Tool access) limits the members of a user group to the tool areas you pick (for example Articles and Media for news editors), optionally read-only. A user is limited as soon as one of their groups has a rule; Super Users never are.
 
-**Restricted tools** (Options → Restricted tools, since 2.17.0). Tools that can do lasting damage (uninstalling extensions, changing update sites, changing Global Configuration, sending mass mail; one switch each) work only while a Super User has switched them on there, for accounts that may use restricted tools (Super Users, or groups given **Use restricted tools** under Permissions). An AI app can't switch them on: MCP for J never changes its own Options, and the permission tools refuse that permission. Every use is logged.
+**Restricted tools** (Options → Restricted tools, since 2.17.0). Tools that can do lasting damage (installing and uninstalling extensions, changing update sites, changing Global Configuration, sending mass mail; one switch each) work only while a Super User has switched them on there, for accounts that may use restricted tools (Super Users, or groups given **Use restricted tools** under Permissions). An AI app can't switch them on: MCP for J never changes its own Options, and the permission tools refuse that permission. Every use is logged.
 
 **Password changes and API tokens** (since 2.17.0). A changed password ends the account's OAuth connections. Its Joomla API token keeps working, so right after the change MCP for J asks the person who changed it whether to reset the token (Reset token now / Keep it). With Options → MCP server → **Reset the API token when the password changes** on, it is reset at once instead.
 
@@ -390,7 +390,7 @@ Joomla's Workflows (com_workflow) for articles or any extension that uses them. 
 |---|---|---|
 | `get_component_params` | read (needs the component's Options right) | Read a component's Options (the settings behind its Options button), with each option's label, default and choices. |
 | `get_plugin_params` | read | Read a Joomla plugin's params (its Options screen settings). |
-| `install_extension` | write (Super User) | Install (or upgrade) a Joomla extension from a URL or local zip. |
+| `install_extension` | write (Super User, restricted) | Install (or upgrade) a Joomla extension from a URL or local zip. Only while "Install extensions" is switched on under Options → Restricted tools. |
 | `check_extension_uninstall` | read | What uninstalling would do: removal order, module instances, menu items, articles with its shortcode, what can't be removed. |
 | `uninstall_extension` | write (Super User, restricted) | Uninstall extensions as Extensions → Manage does, several in a safe order. Only while switched on under Options → Restricted tools, and only with confirm: true. |
 | `list_extensions` | read | List installed extensions of any type (component, plugin, module, template, library, package, language, file). |
@@ -399,7 +399,7 @@ Joomla's Workflows (com_workflow) for articles or any extension that uses them. 
 | `set_extension_enabled` | write (Super User) | Enable or disable an installed extension by extension_id. |
 | `set_plugin_params` | write (Super User) | Modify a Joomla plugin's params (its Options screen settings). |
 | `discover_extensions` | write | Extensions → Discover: extensions whose files are on the server but aren't installed; refresh: true scans again. |
-| `install_discovered_extensions` | write (Super User) | Install discovered extensions, with their own install scripts. |
+| `install_discovered_extensions` | write (Super User, restricted) | Install discovered extensions, with their own install scripts. Only while "Install extensions" is switched on. |
 | `list_installer_warnings` | read | Extensions → Warnings: PHP settings that stop extensions installing. |
 
 ### Update sites (7)

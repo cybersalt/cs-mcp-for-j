@@ -35,6 +35,7 @@ final class ContactSpec
 			'tags'           => 'com_contact.contact',
 			'fields_context' => 'com_contact.contact',
 			'versions'       => true,
+			'view_levels'    => true,
 			'search'         => ['name', 'email_to', 'con_position', 'alias'],
 			'sorts'          => ['id' => 'id', 'name' => 'name', 'ordering' => 'ordering', 'modified' => 'modified', 'created' => 'created'],
 			'list_columns'   => ['id', 'name', 'alias', 'con_position', 'email_to', 'telephone', 'catid', 'published', 'featured',

@@ -500,12 +500,109 @@ abstract class AbstractTool implements ToolInterface
 	 */
 	protected function saveAdminModel(object $model, array $data): array
 	{
-		$ok = (bool) $model->save($data);
+		$ok = (bool) $model->save($this->csmcpApplyFormTextFilters($model, $data));
 
 		$idStateKey = method_exists($model, 'getName') ? $model->getName() . '.id' : 'id';
 		$id         = (int) $model->getState($idStateKey);
 		$error      = method_exists($model, 'getError') ? (string) ($model->getError() ?: '') : '';
 
 		return ['ok' => $ok, 'id' => $id, 'error' => $error];
+	}
+
+	/** Form filters that guard HTML and links, lower-case, without a leading backslash. */
+	private const FORM_TEXT_FILTERS = [
+		'joomla\\cms\\component\\componenthelper::filtertext',
+		'jcomponenthelper::filtertext',
+		'componenthelper::filtertext',
+		'safehtml',
+		'url',
+	];
+
+	/**
+	 * Run the HTML and link filters the item's admin form would run
+	 * (filter="safehtml", "url", or ComponentHelper::filterText, which applies
+	 * the user's Text Filters from Global Configuration). Joomla's controllers
+	 * run them in validate(); a tool that calls the model's save() itself
+	 * would skip them (2.17.0 security review).
+	 *
+	 * Only these filters, and only on keys the caller sent: the others
+	 * (user_utc, unset, int) would change what the tools' arguments mean.
+	 * A model without a form keeps the data as it is.
+	 */
+	protected function csmcpApplyFormTextFilters(object $model, array $data): array
+	{
+		if (!method_exists($model, 'getForm')) {
+			return $data;
+		}
+
+		try {
+			$form = $model->getForm($data, false);
+		} catch (Throwable) {
+			return $data;
+		}
+
+		if (!$form instanceof \Joomla\CMS\Form\Form) {
+			return $data;
+		}
+
+		$paths  = [];
+		$subset = [];
+
+		foreach ($form->getXml()->xpath('//field[@name][@filter]') ?: [] as $field) {
+			if (!in_array(strtolower(ltrim((string) $field['filter'], '\\')), self::FORM_TEXT_FILTERS, true)) {
+				continue;
+			}
+
+			$path   = array_map('strval', $field->xpath('ancestor::fields[@name]/@name') ?: []);
+			$path[] = (string) $field['name'];
+			$value  = $data;
+
+			foreach ($path as $step) {
+				if (!is_array($value) || !array_key_exists($step, $value)) {
+					continue 2;
+				}
+
+				$value = $value[$step];
+			}
+
+			if (!is_string($value)) {
+				continue;
+			}
+
+			$paths[] = $path;
+			$cursor  = &$subset;
+
+			foreach ($path as $step) {
+				$cursor = &$cursor[$step];
+			}
+
+			$cursor = $value;
+			unset($cursor);
+		}
+
+		if ($paths === []) {
+			return $data;
+		}
+
+		$filtered = $form->filter($subset);
+
+		foreach ($paths as $path) {
+			$value = $filtered;
+
+			foreach ($path as $step) {
+				$value = is_array($value) ? ($value[$step] ?? '') : '';
+			}
+
+			$cursor = &$data;
+
+			foreach ($path as $step) {
+				$cursor = &$cursor[$step];
+			}
+
+			$cursor = is_scalar($value) ? (string) $value : '';
+			unset($cursor);
+		}
+
+		return $data;
 	}
 }

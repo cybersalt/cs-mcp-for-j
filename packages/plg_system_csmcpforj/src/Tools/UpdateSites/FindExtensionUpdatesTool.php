@@ -26,6 +26,7 @@ use Joomla\CMS\User\User;
 final class FindExtensionUpdatesTool extends AbstractTool
 {
 	use CoreAclTrait;
+	use UpdateSitesTrait;
 
 	public function getName(): string { return 'find_extension_updates'; }
 
@@ -89,7 +90,9 @@ final class FindExtensionUpdatesTool extends AbstractTool
 			return $r;
 		}, $db->setQuery($query)->loadAssocList());
 
-		$messages = array_values(array_filter(array_map(static fn (array $m): string => trim(strip_tags((string) $m['message'])), $this->app()->getMessageQueue(true))));
+		// Joomla's "could not open the update site" message carries the raw
+		// feed address, download key included.
+		$messages = array_values(array_filter(array_map(fn (array $m): string => $this->usMaskLocation(trim(strip_tags((string) $m['message']))), $this->app()->getMessageQueue(true))));
 
 		return ToolResult::json(['count' => count($rows), 'updates' => $rows] + ($messages !== [] ? ['messages' => $messages] : []));
 	}

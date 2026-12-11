@@ -38,6 +38,7 @@ final class NewsfeedSpec
 			'author'         => 'created_by',
 			'state_fields'   => ['published', 'ordering', 'publish_up', 'publish_down'],
 			'tags'           => 'com_newsfeeds.newsfeed',
+			'view_levels'    => true,
 			'fields_context' => null,
 			'versions'       => true,
 			'search'         => ['name', 'link', 'alias'],

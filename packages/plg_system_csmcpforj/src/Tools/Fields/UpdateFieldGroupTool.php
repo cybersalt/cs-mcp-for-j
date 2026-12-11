@@ -121,7 +121,7 @@ final class UpdateFieldGroupTool extends AbstractTool
 
 		$model->setState($model->getName() . '.context', $existing->context);
 
-		if (!$model->save($data)) {
+		if (!$model->save($this->csmcpApplyFormTextFilters($model, $data))) {
 			return ToolResult::error('com_fields rejected the field group update: ' . $model->getError());
 		}
 

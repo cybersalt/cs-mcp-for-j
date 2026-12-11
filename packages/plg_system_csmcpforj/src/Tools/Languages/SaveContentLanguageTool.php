@@ -105,7 +105,7 @@ final class SaveContentLanguageTool extends AbstractTool
 
 		$model = $this->getModel('com_languages', 'Language');
 
-		if (!$model->save($data)) {
+		if (!$model->save($this->csmcpApplyFormTextFilters($model, $data))) {
 			return ToolResult::error('Nothing was saved. com_languages refused: ' . strip_tags((string) $model->getError()));
 		}
 

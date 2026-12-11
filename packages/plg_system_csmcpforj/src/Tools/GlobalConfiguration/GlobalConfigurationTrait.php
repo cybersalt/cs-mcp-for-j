@@ -68,7 +68,25 @@ trait GlobalConfigurationTrait
 
 	private function gcLockReason(string $key, string $fieldset): ?string
 	{
-		return self::$gcLocked[$key] ?? self::$gcLocked[$fieldset] ?? null;
+		$reason = self::$gcLocked[$key] ?? self::$gcLocked[$fieldset] ?? null;
+
+		if ($reason !== null) {
+			return $reason;
+		}
+
+		// PHPMailer runs this path as a shell command (2.17.0 security review).
+		if ($key === 'sendmail') {
+			return 'the Sendmail path is run as a command on the server; change it in the Joomla admin';
+		}
+
+		// Where a stored password is sent: pointing the host elsewhere would hand
+		// the password (and, for mail, every reset link) to that server.
+		if (preg_match('/^(smtp(?!_?from)|proxy_|redis_server_|session_redis_server_|session_memcached_server_|memcached_server_)/', $key)
+			&& !in_array($key, ['smtp_debug'], true)) {
+			return 'a mail, proxy or cache server connection that uses a stored password; change it in the Joomla admin';
+		}
+
+		return null;
 	}
 
 	/** The value as shown to the AI app: secrets reduced to whether they are set. */

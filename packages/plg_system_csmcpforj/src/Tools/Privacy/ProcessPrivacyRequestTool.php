@@ -73,6 +73,7 @@ final class ProcessPrivacyRequestTool extends AbstractTool
 			return ToolResult::error('No privacy request with id ' . $id . '.');
 		}
 
+		$this->requirePrivacyScreen($actor, $action . ' privacy requests');
 		$this->requireCoreAction($actor, $action === 'remove' ? 'core.delete' : 'core.edit', 'com_privacy', $action . ' privacy requests');
 
 		switch ($action) {

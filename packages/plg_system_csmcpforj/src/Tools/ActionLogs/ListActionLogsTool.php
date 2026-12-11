@@ -62,7 +62,8 @@ final class ListActionLogsTool extends AbstractTool
 	protected function run(array $arguments, User $actor): ToolResult
 	{
 		$this->refuseUnknownArguments($arguments);
-		$this->requireCoreAction($actor, 'core.manage', 'com_actionlogs', 'read the User Actions Log');
+		// com_actionlogs' Dispatcher: Super Users only (the log holds every user's IP).
+		$this->requireCoreAction($actor, 'core.admin', 'root.1', 'read the User Actions Log (Super Users only, as in Joomla)');
 
 		$db    = $this->db;
 		$query = $db->getQuery(true)

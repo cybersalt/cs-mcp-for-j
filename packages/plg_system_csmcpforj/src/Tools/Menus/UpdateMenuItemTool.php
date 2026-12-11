@@ -367,7 +367,7 @@ final class UpdateMenuItemTool extends AbstractTool
 			$data['associations'] = array_filter($data['associations'], static fn ($v): bool => (int) $v !== $id);
 		}
 
-		if (!$model->save($data)) {
+		if (!$model->save($this->csmcpApplyFormTextFilters($model, $data))) {
 			return ToolResult::error('com_menus rejected the update: ' . $model->getError());
 		}
 

@@ -46,6 +46,7 @@ trait UsersAclTrait
 			'core.edit'       => 'Edit',
 			'core.edit.state' => 'Edit State',
 			'core.delete'     => 'Delete',
+			'core.admin'      => 'Configure ACL & Options',
 		];
 
 		throw new \RuntimeException(

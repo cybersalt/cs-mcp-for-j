@@ -26,6 +26,16 @@ trait PrivacyTrait
 
 	private static array $prStatus = [0 => 'pending', 1 => 'confirmed', 2 => 'completed', -1 => 'invalid'];
 
+	/**
+	 * com_privacy's Dispatcher lets nobody into Privacy without Configure ACL &
+	 * Options on it, so Manage / Edit / Delete alone (Editors and Managers by
+	 * default) are not enough to see or export someone's data.
+	 */
+	private function requirePrivacyScreen(\Joomla\CMS\User\User $actor, string $what): void
+	{
+		$this->requireCoreAction($actor, 'core.admin', 'com_privacy', $what);
+	}
+
 	private function prRequest(int $id): ?array
 	{
 		$db  = $this->db;

@@ -51,7 +51,7 @@ final class ListPrivacyRequestsTool extends AbstractTool
 	protected function run(array $arguments, User $actor): ToolResult
 	{
 		$this->refuseUnknownArguments($arguments);
-		$this->requireCoreAction($actor, 'core.manage', 'com_privacy', 'see privacy requests');
+		$this->requirePrivacyScreen($actor, 'see privacy requests');
 
 		if (isset($arguments['id'])) {
 			$row = $this->prRequest((int) $arguments['id']);

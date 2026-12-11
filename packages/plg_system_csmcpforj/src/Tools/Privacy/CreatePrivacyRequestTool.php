@@ -49,6 +49,7 @@ final class CreatePrivacyRequestTool extends AbstractTool
 	protected function run(array $arguments, User $actor): ToolResult
 	{
 		$this->refuseUnknownArguments($arguments);
+		$this->requirePrivacyScreen($actor, 'create privacy requests');
 		$this->requireCoreAction($actor, 'core.create', 'com_privacy', 'create privacy requests');
 
 		$email = trim((string) $arguments['email']);

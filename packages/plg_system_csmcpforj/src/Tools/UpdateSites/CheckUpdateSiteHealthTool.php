@@ -128,7 +128,7 @@ final class CheckUpdateSiteHealthTool extends AbstractTool
 		try {
 			$response = $http->get($url, [], $timeout);
 		} catch (\Throwable $e) {
-			return ['ok' => false, 'problem' => 'Could not fetch it: ' . $e->getMessage()];
+			return ['ok' => false, 'problem' => 'Could not fetch it: ' . $this->usMaskLocation($e->getMessage())];
 		}
 
 		$status = (int) $response->getStatusCode();

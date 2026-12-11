@@ -58,6 +58,7 @@ final class InvalidatePrivacyConsentsTool extends AbstractTool
 			return ToolResult::error('Nothing was changed. Pass ids or subject.');
 		}
 
+		$this->requirePrivacyScreen($actor, 'invalidate consents');
 		$this->requireCoreAction($actor, 'core.edit.state', 'com_privacy', 'invalidate consents');
 
 		$model = $this->getModel('com_privacy', 'Consents');

@@ -55,6 +55,8 @@ final class SaveAccessLevelTool extends AbstractTool
 
 		$id = (int) ($arguments['id'] ?? 0);
 		$this->requireUsersRight($actor, $id > 0 ? 'core.edit' : 'core.create', $id > 0 ? 'changing access levels' : 'creating access levels');
+		// LevelController::allowSave()
+		$this->requireUsersRight($actor, 'core.admin', $id > 0 ? 'changing access levels' : 'creating access levels');
 
 		$db  = $this->db;
 		$row = $id > 0 ? $db->setQuery($db->getQuery(true)->select('*')->from($db->quoteName('#__viewlevels'))->where($db->quoteName('id') . ' = ' . $id))->loadAssoc() : null;

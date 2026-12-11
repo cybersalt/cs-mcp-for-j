@@ -52,6 +52,8 @@ final class DeleteUserGroupTool extends AbstractTool
 		}
 		$id = $this->requirePositiveInt($arguments, 'id');
 		$this->requireUsersRight($actor, 'core.delete', 'deleting a user group');
+		// GroupsController::delete()
+		$this->requireUsersRight($actor, 'core.admin', 'deleting a user group');
 
 		$existing = $this->loadGroup($id);
 		if ($existing === null) {

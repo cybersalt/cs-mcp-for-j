@@ -49,7 +49,7 @@ final class ListPrivacyConsentsTool extends AbstractTool
 	protected function run(array $arguments, User $actor): ToolResult
 	{
 		$this->refuseUnknownArguments($arguments);
-		$this->requireCoreAction($actor, 'core.manage', 'com_privacy', 'see privacy consents');
+		$this->requirePrivacyScreen($actor, 'see privacy consents');
 
 		$db    = $this->db;
 		$query = $db->getQuery(true)

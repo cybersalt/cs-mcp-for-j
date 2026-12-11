@@ -40,7 +40,8 @@ final class SetGlobalConfigurationTool extends AbstractTool
 		return 'Change System → Global Configuration settings, e.g. {"settings": {"sitename": "…", "mailfrom": "…", '
 			. '"sef_rewrite": 1, "caching": 0}}. Use the names get_global_configuration shows. Saved as the Global '
 			. 'Configuration screen saves them; returns each setting before and after. Refused: the database connection, '
-			. 'folder paths, Permissions and Text Filters. Settings such as offline, force_ssl, session or cookie can lock '
+			. 'folder paths, Permissions, Text Filters, the Sendmail path and the mail (SMTP), proxy and cache server '
+			. 'connections. Settings such as offline, force_ssl, session or cookie can lock '
 			. 'people out: ask the user first. Restricted: works only while a Super User has switched on "Change Global '
 			. 'Configuration" in MCP for J → Options → Restricted tools.';
 	}

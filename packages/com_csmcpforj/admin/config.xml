@@ -143,6 +143,17 @@
 			class="alert alert-warning"
 		/>
 		<field
+			name="allow_install"
+			type="radio"
+			layout="joomla.form.field.radio.switcher"
+			label="COM_CSMCPFORJ_CONFIG_ALLOW_INSTALL_LABEL"
+			description="COM_CSMCPFORJ_CONFIG_ALLOW_INSTALL_DESC"
+			default="0"
+		>
+			<option value="0">JNO</option>
+			<option value="1">JYES</option>
+		</field>
+		<field
 			name="allow_uninstall"
 			type="radio"
 			layout="joomla.form.field.radio.switcher"

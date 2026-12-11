@@ -41,6 +41,7 @@ final class RestrictedTools
 
 	/** Capabilities with a switch in Options → Restricted tools. */
 	public const PRIVILEGES = [
+		'install'       => 'Install extensions',
 		'uninstall'     => 'Uninstall extensions',
 		'update_sites'  => 'Change update sites',
 		'global_config' => 'Change Global Configuration',

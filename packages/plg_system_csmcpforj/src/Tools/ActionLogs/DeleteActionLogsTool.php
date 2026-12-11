@@ -63,7 +63,8 @@ final class DeleteActionLogsTool extends AbstractTool
 			return ToolResult::error('Nothing was deleted. Pass exactly one of ids, older_than_days or all: true.');
 		}
 
-		$this->requireCoreAction($actor, 'core.delete', 'com_actionlogs', 'delete User Actions Log entries');
+		// com_actionlogs' Dispatcher: Super Users only.
+		$this->requireCoreAction($actor, 'core.admin', 'root.1', 'delete User Actions Log entries (Super Users only, as in Joomla)');
 
 		$model = $this->getModel('com_actionlogs', 'Actionlogs');
 		$db    = $this->db;

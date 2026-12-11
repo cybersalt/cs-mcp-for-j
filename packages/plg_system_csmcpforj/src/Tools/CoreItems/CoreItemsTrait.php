@@ -178,6 +178,19 @@ trait CoreItemsTrait
 			$query->where($db->quoteName('a.catid') . ' = :catid')->bind(':catid', $catid, ParameterType::INTEGER);
 		}
 
+		$levels = $this->ciViewLevels($spec, $actor);
+
+		if ($levels !== null) {
+			// Integers only (intval above), so they can sit in the SQL as they are.
+			$in = implode(',', $levels ?: [0]);
+			$query->where($db->quoteName('a.access') . ' IN (' . $in . ')');
+
+			if ($spec['category']) {
+				$query->where($db->quoteName('a.catid') . ' IN (SELECT ' . $db->quoteName('id') . ' FROM ' . $db->quoteName('#__categories')
+					. ' WHERE ' . $db->quoteName('access') . ' IN (' . $in . '))');
+			}
+		}
+
 		// bind() keeps a reference, so each bound value needs its own slot.
 		$bound = [];
 
@@ -224,7 +237,43 @@ trait CoreItemsTrait
 			return ToolResult::error('No ' . $spec['noun'] . ' with id ' . $id . '.');
 		}
 
+		$levels = $this->ciViewLevels($spec, $actor);
+
+		if ($levels !== null) {
+			$catAccess = $spec['category'] ? (int) $this->db->setQuery($this->db->getQuery(true)
+				->select($this->db->quoteName('access'))->from($this->db->quoteName('#__categories'))
+				->where($this->db->quoteName('id') . ' = ' . (int) $row['catid']))->loadResult() : null;
+
+			if (!in_array((int) $row['access'], $levels, true) || ($catAccess !== null && !in_array($catAccess, $levels, true))) {
+				throw new McpException(-32002, 'Permission denied: ' . $spec['noun'] . ' ' . $id . ' is in an access level your account cannot see, as in the Joomla admin.');
+			}
+		}
+
 		return ToolResult::json($this->ciOut($spec, $row, $actor));
+	}
+
+	/**
+	 * Joomla's component Dispatcher refuses anyone without Access
+	 * Administration Interface before any task runs, so Create / Edit on a
+	 * category (Authors get Create site-wide by default) is not enough alone.
+	 */
+	private function ciRequireScreen(array $spec, User $actor): void
+	{
+		$this->requireCoreAction($actor, 'core.manage', $spec['component'], 'change ' . $spec['nouns']);
+	}
+
+	/**
+	 * Specs with 'view_levels' (contacts, news feeds): as in their admin
+	 * lists, anyone but a Super User sees only items, and categories, in
+	 * their own access levels.
+	 */
+	private function ciViewLevels(array $spec, User $actor): ?array
+	{
+		if (empty($spec['view_levels']) || $actor->authorise('core.admin')) {
+			return null;
+		}
+
+		return array_map('intval', $actor->getAuthorisedViewLevels());
 	}
 
 	/** A noun as a JSON key: "user note" → "user_note". */
@@ -236,6 +285,7 @@ trait CoreItemsTrait
 	private function ciCreate(array $spec, array $arguments, User $actor): ToolResult
 	{
 		$this->refuseUnknownArguments($arguments);
+		$this->ciRequireScreen($spec, $actor);
 
 		$title = $this->requireString($arguments, $spec['title']);
 		$catid = 0;
@@ -303,6 +353,7 @@ trait CoreItemsTrait
 	private function ciUpdate(array $spec, array $arguments, User $actor): ToolResult
 	{
 		$this->refuseUnknownArguments($arguments);
+		$this->ciRequireScreen($spec, $actor);
 
 		$id       = $this->requirePositiveInt($arguments, 'id');
 		$existing = $this->ciRow($spec, $id);
@@ -379,6 +430,7 @@ trait CoreItemsTrait
 	private function ciDelete(array $spec, array $arguments, User $actor): ToolResult
 	{
 		$this->refuseUnknownArguments($arguments);
+		$this->ciRequireScreen($spec, $actor);
 
 		$ids = [];
 

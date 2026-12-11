@@ -1,6 +1,8 @@
 # Changelog
 
-## 📝 Unreleased (ships with the next release)
+## 🚀 Version 2.17.0 (December 10, 2026)
+
+**MCP for J now covers almost every part of Joomla's admin: about 120 new tools for Redirects, Contacts, News Feeds, Banners, Scheduled Tasks, Smart Search, Privacy, Workflows, Guided Tours, Languages, Multilingual Associations, Update Sites, Global Configuration and more, a new Restricted tools tab for the risky ones, and a smaller tool list so ChatGPT connects on sites with many add-ons.** Thank you, Laurine Bard, Markus Penn and Dragan Subotic, whose questions led to several of these.
 
 ### 🚀 Added
 - **Prompts: ready-made conversation starters from add-ons.** MCP for J now supports MCP prompts (`prompts/list` and `prompts/get`). An add-on can offer a guided job, such as "Create a quiz for an article" from the CS Continuous Learning add-on, and AI apps that support prompts show it in their menu (Claude Desktop's "+" menu, Claude Code's slash commands). A prompt only starts the conversation: the work is still done by tools, with all their permission checks. A prompt is offered only when every tool it needs is available to the account, so read-only mode, the categories filter and Tool access hide it too. Add-ons register prompts on the same registry as their tools, and keep working on older versions of MCP for J.
@@ -61,6 +63,14 @@
   - It is a restricted tool, behind a new **Change Global Configuration** switch, off by default. The database connection, folder paths, Permissions and Text Filters can't be changed over MCP. `set_component_params` on `com_config` now points to it.
 - **`install_extension` now reports the element of a module or plugin** (it was empty), read the way Joomla reads it from the manifest.
 - **An add-on's tools are left out while the extension it is for isn't installed or is switched off.** Add-ons used to list their tools anyway, and the tools could only say so when called: on our test site MCP for VirtueMart listed 48 tools with no VirtueMart there. This works for every Cybersalt add-on already out, with no add-on update, and the Logs say which add-on was left out and why (at most once an hour). Add-ons for templates, and add-ons from other developers, are not checked.
+
+### 🔒 Security
+From our own security review before this release.
+- **Text and settings sent by an AI app now go through the same checks as Joomla's own edit screens**, including your Text Filters (Global Configuration → Text Filters). This covers articles, categories, modules, custom fields, tags, menu items, contacts, news feeds, banners, user notes, guided tours, private messages and scheduled tasks. Super Users, and groups set to No Filtering, see no change.
+- **Permission checks now match Joomla's** for user groups, access levels, Privacy, the User Actions Log, Mail Templates, user notes, contacts, news feeds, banners and associations, so each needs the same permission as its screen in the Joomla admin.
+- **Security hardening of Global Configuration changes:** more of the mail and server connection settings can only be changed in the Joomla admin.
+- **Private values are hidden in more places:** the Logs, update messages and System Information.
+- **Installing extensions is now a restricted tool, behind a new "Install extensions" switch (off by default).** Installing runs the extension's own code on the site, so it now needs a person's go, like the other restricted tools. `install_extension` and `install_discovered_extensions` work only while a Super User has switched it on in Options → Restricted tools. ⚠️ If you install add-ons or extensions from your AI app, switch it on for the job and off afterwards. Browse MCP Add-ons in the Joomla admin is not affected.
 
 ### 🐛 Fixed
 - **`install_extension` couldn't install extensions whose install script asks Joomla for the install folder** ([#73](https://github.com/cybersalt/cs-mcp-for-j/issues/73)). GDPR 2.30 (JExtensions Store) is one: Joomla rolled the install back with "Install path does not exist" and "Custom install routine failure", while the same zip installed fine in Extensions → Install. The tool now installs the way that screen does, so these extensions install from an AI app too.

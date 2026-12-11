@@ -51,6 +51,7 @@ final class ResetMailTemplateTool extends AbstractTool
 	protected function run(array $arguments, User $actor): ToolResult
 	{
 		$this->refuseUnknownArguments($arguments);
+		$this->requireCoreAction($actor, 'core.manage', 'com_mails', 'change mail templates');
 		$this->requireCoreAction($actor, 'core.edit', 'com_mails', 'change mail templates');
 
 		$id       = $this->requireString($arguments, 'template_id');

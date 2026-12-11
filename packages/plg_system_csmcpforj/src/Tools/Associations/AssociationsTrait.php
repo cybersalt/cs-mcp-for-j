@@ -28,8 +28,8 @@ trait AssociationsTrait
 	private static array $asTypes = [
 		'article'   => ['com_content.item', '#__content', 'title', 'state', 'created_by', 'com_content.article.'],
 		'category'  => ['com_categories.item', '#__categories', 'title', 'published', 'created_user_id', ''],
-		'contact'   => ['com_contact.item', '#__contact_details', 'name', 'published', 'created_by', 'com_contact.contact.'],
-		'newsfeed'  => ['com_newsfeeds.item', '#__newsfeeds', 'name', 'published', 'created_by', 'com_newsfeeds.newsfeed.'],
+		'contact'   => ['com_contact.item', '#__contact_details', 'name', 'published', 'created_by', 'com_contact'],
+		'newsfeed'  => ['com_newsfeeds.item', '#__newsfeeds', 'name', 'published', 'created_by', 'com_newsfeeds'],
 		'menu_item' => ['com_menus.item', '#__menu', 'title', 'published', '', 'com_menus'],
 		'module'    => ['com_modules.item', '#__modules', 'title', 'published', '', 'com_modules.module.'],
 	];
@@ -102,6 +102,10 @@ trait AssociationsTrait
 			$query->select($db->quoteName('i.menutype'));
 		}
 
+		if ($type === 'contact' || $type === 'newsfeed') {
+			$query->select($db->quoteName('i.catid'));
+		}
+
 		return $db->setQuery($query)->loadAssocList('id');
 	}
 
@@ -146,6 +150,9 @@ trait AssociationsTrait
 		$asset  = match ($type) {
 			'category'  => $extension . '.category.' . (int) $item['id'],
 			'menu_item' => $this->asMenuAsset((string) ($item['menutype'] ?? '')),
+			// No asset per contact / news feed: their controllers check the category.
+			'contact'   => 'com_contact.category.' . (int) ($item['catid'] ?? 0),
+			'newsfeed'  => 'com_newsfeeds.category.' . (int) ($item['catid'] ?? 0),
 			default     => $prefix . (int) $item['id'],
 		};
 

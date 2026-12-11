@@ -61,7 +61,12 @@ final class GetSystemInformationTool extends AbstractTool
 		$this->app()->getLanguage()->load('com_admin', JPATH_ADMINISTRATOR);
 
 		foreach ($sections as $section) {
-			$out[$section] = $model->getSafeData($section);
+			// getPhpInfo() is the HTML page; the screen's JSON download uses the array.
+			$out[$section] = $model->getSafeData($section === 'phpInfo' ? 'phpInfoArray' : $section);
+		}
+
+		if (isset($out['phpInfo'])) {
+			$out['phpInfo'] = self::redactRequestSecrets($out['phpInfo']);
 		}
 
 		if (isset($out['directory'])) {
@@ -73,5 +78,25 @@ final class GetSystemInformationTool extends AbstractTool
 		}
 
 		return ToolResult::json($out);
+	}
+
+	/**
+	 * getSafeData() leaves this request's own headers in PHP Information, so
+	 * the AI app's token (Authorization, X-Joomla-Token) and cookies came
+	 * back to it, as did host environment values that look like secrets.
+	 */
+	private static function redactRequestSecrets(mixed $value): mixed
+	{
+		if (!is_array($value)) {
+			return $value;
+		}
+
+		foreach ($value as $key => $item) {
+			$value[$key] = is_string($key) && preg_match('/authorization|x[-_]joomla[-_]token|cookie|php_auth_pw|pass(word)?|secret|token|api[-_]?key|private[-_]?key|credential/i', $key)
+				? '[removed]'
+				: self::redactRequestSecrets($item);
+		}
+
+		return $value;
 	}
 }

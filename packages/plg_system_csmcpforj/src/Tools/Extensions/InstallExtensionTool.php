@@ -78,6 +78,10 @@ final class InstallExtensionTool extends AbstractTool
 
 	public function getRequiredPermission(): string { return 'write'; }
 
+	// An install runs the extension's own PHP, which could change MCP for J's
+	// Options, so a person switches it on (Tim, 2026-12-10, security review).
+	public function requiresPrivilege(): ?string { return 'install'; }
+
 	protected function run(array $arguments, User $actor): ToolResult
 	{
 		if (!$actor->authorise('core.admin', 'com_installer')) {

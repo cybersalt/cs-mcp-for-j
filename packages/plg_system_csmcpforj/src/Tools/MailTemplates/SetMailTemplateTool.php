@@ -72,6 +72,7 @@ final class SetMailTemplateTool extends AbstractTool
 	protected function run(array $arguments, User $actor): ToolResult
 	{
 		$this->refuseUnknownArguments($arguments);
+		$this->requireCoreAction($actor, 'core.manage', 'com_mails', 'change mail templates');
 		$this->requireCoreAction($actor, 'core.edit', 'com_mails', 'change mail templates');
 
 		$id       = $this->requireString($arguments, 'template_id');
@@ -117,7 +118,7 @@ final class SetMailTemplateTool extends AbstractTool
 
 		$model = $this->getModel('com_mails', 'Template');
 
-		if (!$model->save($data)) {
+		if (!$model->save($this->csmcpApplyFormTextFilters($model, $data))) {
 			return ToolResult::error('Nothing was saved. com_mails refused: ' . strip_tags((string) $model->getError()));
 		}
 

@@ -48,6 +48,8 @@ final class DeleteAccessLevelTool extends AbstractTool
 	{
 		$this->refuseUnknownArguments($arguments);
 		$this->requireUsersRight($actor, 'core.delete', 'deleting access levels');
+		// LevelController::delete()
+		$this->requireUsersRight($actor, 'core.admin', 'deleting access levels');
 
 		$ids = array_values(array_unique(array_filter(array_map('intval', (array) $arguments['ids']))));
 		$db  = $this->db;

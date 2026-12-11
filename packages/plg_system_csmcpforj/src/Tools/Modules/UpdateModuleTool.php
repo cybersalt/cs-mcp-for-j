@@ -142,7 +142,7 @@ final class UpdateModuleTool extends AbstractTool
 			$data['associations'] = $associations;
 		}
 
-		if (!$model->save($data)) {
+		if (!$model->save($this->csmcpApplyFormTextFilters($model, $data))) {
 			return ToolResult::error('com_modules rejected the update: ' . $model->getError());
 		}
 		return ToolResult::json(['ok' => true, 'id' => $id]);

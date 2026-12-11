@@ -161,7 +161,7 @@ final class UpdateCategoryTool extends AbstractTool
 		$rowBefore = $this->ctCategoryRow($id);
 		$warning   = null;
 
-		if (!$this->ctWithVersionNote($versionNote, fn (): bool => (bool) $model->save($data))) {
+		if (!$this->ctWithVersionNote($versionNote, fn (): bool => (bool) $model->save($this->csmcpApplyFormTextFilters($model, $data)))) {
 			$error = (string) $model->getError();
 
 			// #47: the row may already be stored when a plugin throws after the

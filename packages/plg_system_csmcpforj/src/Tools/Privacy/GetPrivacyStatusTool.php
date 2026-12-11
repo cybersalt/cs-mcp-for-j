@@ -38,7 +38,7 @@ final class GetPrivacyStatusTool extends AbstractTool
 	protected function run(array $arguments, User $actor): ToolResult
 	{
 		$this->refuseUnknownArguments($arguments);
-		$this->requireCoreAction($actor, 'core.manage', 'com_privacy', 'see privacy');
+		$this->requirePrivacyScreen($actor, 'see privacy');
 
 		$db       = $this->db;
 		$requests = [];

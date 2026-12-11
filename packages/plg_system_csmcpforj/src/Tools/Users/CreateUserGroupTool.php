@@ -48,6 +48,8 @@ final class CreateUserGroupTool extends AbstractTool
 	protected function run(array $arguments, User $actor): ToolResult
 	{
 		$this->requireUsersRight($actor, 'core.create', 'creating a user group');
+		// GroupController::allowSave(): groups decide who inherits which rights.
+		$this->requireUsersRight($actor, 'core.admin', 'creating a user group');
 
 		$title    = $this->requireString($arguments, 'title');
 		$parentId = array_key_exists('parent_id', $arguments) ? (int) $arguments['parent_id'] : 1;

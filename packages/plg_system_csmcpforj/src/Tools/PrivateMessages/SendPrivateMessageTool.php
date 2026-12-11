@@ -62,7 +62,9 @@ final class SendPrivateMessageTool extends AbstractTool
 			'user_id_from' => (int) $actor->id,
 			'user_id_to'   => $this->requirePositiveInt($arguments, 'to_user_id'),
 			'subject'      => $this->requireString($arguments, 'subject'),
-			'message'      => $this->requireString($arguments, 'message'),
+			// message.xml's filter: the model alone would store any script as given,
+			// and Joomla's message view prints the body unescaped.
+			'message'      => \Joomla\CMS\Component\ComponentHelper::filterText($this->requireString($arguments, 'message')),
 		]);
 
 		if (!$result['ok']) {

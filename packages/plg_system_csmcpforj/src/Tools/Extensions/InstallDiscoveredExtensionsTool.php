@@ -43,6 +43,8 @@ final class InstallDiscoveredExtensionsTool extends AbstractTool
 
 	public function getRequiredPermission(): string { return 'write'; }
 
+	public function requiresPrivilege(): ?string { return 'install'; }
+
 	protected function run(array $arguments, User $actor): ToolResult
 	{
 		$this->refuseUnknownArguments($arguments);
