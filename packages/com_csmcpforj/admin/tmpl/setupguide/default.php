@@ -140,6 +140,15 @@ HTML;
 	position: sticky;
 	top: 1rem;
 }
+.csmcpforj-setup-nav .nav-link {
+	color: var(--bs-link-color, var(--link-color, #2a69b8));
+}
+/* Atum keeps its outline buttons dark blue in dark mode (3.3:1 for info,
+ * 1.4:1 for primary), so the jump buttons get a lighter blue there. */
+[data-bs-theme="dark"] .csmcpforj-setup-section .btn-outline-info {
+	--btn-color: #7fa5d4;
+	--btn-border-color: #7fa5d4;
+}
 .csmcpforj-setup-section {
 	scroll-margin-top: 1rem;
 }
@@ -192,8 +201,11 @@ HTML;
 	border-radius: .25rem;
 }
 .csmcpforj-easy-setup h3 {
-	color: #0d6efd;
+	color: #0b5ed7;
 	margin-bottom: .5rem;
+}
+[data-bs-theme="dark"] .csmcpforj-easy-setup h3 {
+	color: #6ea8fe;
 }
 .csmcpforj-easy-setup .csmcpforj-easy-cta {
 	background: #0d6efd;
@@ -246,12 +258,12 @@ details.csmcpforj-setup-advanced[open] summary::before {
 	transform: rotate(90deg);
 }
 .csmcpforj-setup-copy-btn.is-copied {
-	background-color: var(--bs-success);
-	border-color: var(--bs-success);
+	background-color: var(--bs-success, var(--success, #457d54));
+	border-color: var(--bs-success, var(--success, #457d54));
 }
 .csmcpforj-token-warning {
-	color: var(--bs-warning-text-emphasis);
-	background: var(--bs-warning-bg-subtle);
+	color: var(--bs-warning-text-emphasis, var(--warning-text-emphasis, #60451f));
+	background: var(--bs-warning-bg-subtle, var(--warning-bg-subtle, #fcefdc));
 	border-left: 4px solid #ffc107;
 	padding: .5rem .75rem;
 	border-radius: .25rem;
@@ -311,7 +323,7 @@ details.csmcpforj-setup-advanced[open] summary::before {
 					<div class="csmcpforj-field-panel">
 					<label for="csmcpforj-setupguide-token-input" class="csmcpforj-field-label">
 						<?php echo Text::_('COM_CSMCPFORJ_SETUPGUIDE_TOKEN_INPUT_LABEL'); ?>
-						<span class="csmcpforj-field-required"><?php echo Text::_('COM_CSMCPFORJ_FIELD_OPTIONAL'); ?></span>
+						<span class="csmcpforj-field-optional"><?php echo Text::_('COM_CSMCPFORJ_FIELD_OPTIONAL'); ?></span>
 					</label>
 					<div class="input-group mb-2">
 						<span class="input-group-text"><span class="icon-key" aria-hidden="true"></span></span>
@@ -329,11 +341,11 @@ details.csmcpforj-setup-advanced[open] summary::before {
 			</div>
 
 			<div class="csmcpforj-setup-section" id="section-oauth">
-				<h3><?php echo Text::_('COM_CSMCPFORJ_SETUPGUIDE_OAUTH_HEADING'); ?></h3>
+				<h3 id="csmcpforj-setupguide-oauth-title"><?php echo Text::_('COM_CSMCPFORJ_SETUPGUIDE_OAUTH_HEADING'); ?></h3>
 				<?php if ($this->oauthEnabled) : ?>
 					<p class="mb-2"><?php echo Text::_('COM_CSMCPFORJ_SETUPGUIDE_OAUTH_ON_INTRO'); ?></p>
 					<div class="position-relative mb-3">
-						<pre id="csmcpforj-setupguide-oauth-url"><code><?php echo $endpoint; ?></code></pre>
+						<pre id="csmcpforj-setupguide-oauth-url" role="region" tabindex="0" aria-labelledby="csmcpforj-setupguide-oauth-title"><code><?php echo $endpoint; ?></code></pre>
 						<button type="button" class="btn btn-sm btn-primary text-white csmcpforj-setup-copy-btn position-absolute top-0 end-0 m-2" data-csmcpforj-copy="csmcpforj-setupguide-oauth-url" data-default-label="<?php echo $this->escape(Text::_('COM_CSMCPFORJ_SETUPGUIDE_COPY')); ?>" data-copied-label="<?php echo $this->escape(Text::_('COM_CSMCPFORJ_SETUPGUIDE_COPIED')); ?>" data-copied-substituted-label="<?php echo $this->escape(Text::_('COM_CSMCPFORJ_SETUPGUIDE_COPIED')); ?>">
 							<span class="icon-copy" aria-hidden="true"></span> <?php echo Text::_('COM_CSMCPFORJ_SETUPGUIDE_COPY'); ?>
 						</button>
@@ -362,9 +374,9 @@ details.csmcpforj-setup-advanced[open] summary::before {
 
 						<p class="mb-2"><?php echo Text::_('COM_CSMCPFORJ_SETUPGUIDE_ADVANCED_INTRO'); ?></p>
 
-						<h5 class="mt-4"><?php echo Text::_('COM_CSMCPFORJ_SETUPGUIDE_ADVANCED_ENDPOINT_HEADING'); ?></h5>
+						<h5 class="mt-4" id="csmcpforj-setupguide-endpoint-title"><?php echo Text::_('COM_CSMCPFORJ_SETUPGUIDE_ADVANCED_ENDPOINT_HEADING'); ?></h5>
 						<p class="mb-2"><?php echo Text::_('COM_CSMCPFORJ_SETUPGUIDE_ADVANCED_ENDPOINT_BODY'); ?></p>
-						<pre id="csmcpforj-setupguide-endpoint"><code><?php echo $endpoint; ?></code></pre>
+						<pre id="csmcpforj-setupguide-endpoint" role="group" tabindex="0" aria-labelledby="csmcpforj-setupguide-endpoint-title"><code><?php echo $endpoint; ?></code></pre>
 
 						<h5 class="mt-4"><?php echo Text::_('COM_CSMCPFORJ_SETUPGUIDE_ADVANCED_CLIENT_PICKER_HEADING'); ?></h5>
 						<p class="mb-2"><?php echo Text::_('COM_CSMCPFORJ_SETUPGUIDE_ADVANCED_CLIENT_PICKER_BODY'); ?></p>
@@ -392,26 +404,26 @@ details.csmcpforj-setup-advanced[open] summary::before {
 								<h5><?php echo Text::_('COM_CSMCPFORJ_SETUPGUIDE_CLIENT_CODEX_HEADING'); ?></h5>
 								<p class="mb-3"><?php echo Text::_('COM_CSMCPFORJ_SETUPGUIDE_CLIENT_CODEX_BODY'); ?></p>
 
-								<p class="mb-1"><strong><?php echo Text::_('COM_CSMCPFORJ_SETUPGUIDE_CLIENT_CODEX_WINDOWS'); ?></strong></p>
+								<p class="mb-1"><strong id="csmcpforj-snippet-codex-windows-title"><?php echo Text::_('COM_CSMCPFORJ_SETUPGUIDE_CLIENT_CODEX_WINDOWS'); ?></strong></p>
 								<div class="position-relative">
-									<pre id="csmcpforj-snippet-codex-windows" data-csmcpforj-snippet><code><?php echo htmlspecialchars($snippetCodexWindows, ENT_QUOTES, 'UTF-8'); ?></code></pre>
+									<pre id="csmcpforj-snippet-codex-windows" data-csmcpforj-snippet role="group" tabindex="0" aria-labelledby="csmcpforj-snippet-codex-windows-title"><code><?php echo htmlspecialchars($snippetCodexWindows, ENT_QUOTES, 'UTF-8'); ?></code></pre>
 									<button type="button" class="btn btn-sm btn-primary text-white csmcpforj-setup-copy-btn position-absolute top-0 end-0 m-2" data-csmcpforj-copy="csmcpforj-snippet-codex-windows" data-csmcpforj-token-substitute="1" data-default-label="<?php echo $this->escape(Text::_('COM_CSMCPFORJ_SETUPGUIDE_COPY')); ?>" data-copied-label="<?php echo $this->escape(Text::_('COM_CSMCPFORJ_SETUPGUIDE_COPIED')); ?>" data-copied-substituted-label="<?php echo $this->escape(Text::_('COM_CSMCPFORJ_SETUPGUIDE_COPIED_WITH_TOKEN')); ?>">
 										<span class="icon-copy" aria-hidden="true"></span> <?php echo Text::_('COM_CSMCPFORJ_SETUPGUIDE_COPY'); ?>
 									</button>
 								</div>
 								<p class="mb-3"><small class="text-body-secondary"><?php echo Text::_('COM_CSMCPFORJ_SETUPGUIDE_CLIENT_CODEX_WINDOWS_HINT'); ?></small></p>
 
-								<p class="mb-1"><strong><?php echo Text::_('COM_CSMCPFORJ_SETUPGUIDE_CLIENT_CODEX_UNIX'); ?></strong></p>
+								<p class="mb-1"><strong id="csmcpforj-snippet-codex-unix-title"><?php echo Text::_('COM_CSMCPFORJ_SETUPGUIDE_CLIENT_CODEX_UNIX'); ?></strong></p>
 								<div class="position-relative">
-									<pre id="csmcpforj-snippet-codex-unix" data-csmcpforj-snippet><code><?php echo htmlspecialchars($snippetCodexUnix, ENT_QUOTES, 'UTF-8'); ?></code></pre>
+									<pre id="csmcpforj-snippet-codex-unix" data-csmcpforj-snippet role="group" tabindex="0" aria-labelledby="csmcpforj-snippet-codex-unix-title"><code><?php echo htmlspecialchars($snippetCodexUnix, ENT_QUOTES, 'UTF-8'); ?></code></pre>
 									<button type="button" class="btn btn-sm btn-primary text-white csmcpforj-setup-copy-btn position-absolute top-0 end-0 m-2" data-csmcpforj-copy="csmcpforj-snippet-codex-unix" data-csmcpforj-token-substitute="1" data-default-label="<?php echo $this->escape(Text::_('COM_CSMCPFORJ_SETUPGUIDE_COPY')); ?>" data-copied-label="<?php echo $this->escape(Text::_('COM_CSMCPFORJ_SETUPGUIDE_COPIED')); ?>" data-copied-substituted-label="<?php echo $this->escape(Text::_('COM_CSMCPFORJ_SETUPGUIDE_COPIED_WITH_TOKEN')); ?>">
 										<span class="icon-copy" aria-hidden="true"></span> <?php echo Text::_('COM_CSMCPFORJ_SETUPGUIDE_COPY'); ?>
 									</button>
 								</div>
 
-								<p class="mt-3 mb-1"><strong><?php echo Text::_('COM_CSMCPFORJ_SETUPGUIDE_CLIENT_CODEX_ADD'); ?></strong></p>
+								<p class="mt-3 mb-1"><strong id="csmcpforj-snippet-codex-cli-title"><?php echo Text::_('COM_CSMCPFORJ_SETUPGUIDE_CLIENT_CODEX_ADD'); ?></strong></p>
 								<div class="position-relative">
-									<pre id="csmcpforj-snippet-codex-cli" data-csmcpforj-snippet><code><?php echo htmlspecialchars($snippetCodexCli, ENT_QUOTES, 'UTF-8'); ?></code></pre>
+									<pre id="csmcpforj-snippet-codex-cli" data-csmcpforj-snippet role="group" tabindex="0" aria-labelledby="csmcpforj-snippet-codex-cli-title"><code><?php echo htmlspecialchars($snippetCodexCli, ENT_QUOTES, 'UTF-8'); ?></code></pre>
 									<button type="button" class="btn btn-sm btn-primary text-white csmcpforj-setup-copy-btn position-absolute top-0 end-0 m-2" data-csmcpforj-copy="csmcpforj-snippet-codex-cli" data-default-label="<?php echo $this->escape(Text::_('COM_CSMCPFORJ_SETUPGUIDE_COPY')); ?>" data-copied-label="<?php echo $this->escape(Text::_('COM_CSMCPFORJ_SETUPGUIDE_COPIED')); ?>" data-copied-substituted-label="<?php echo $this->escape(Text::_('COM_CSMCPFORJ_SETUPGUIDE_COPIED_WITH_TOKEN')); ?>">
 										<span class="icon-copy" aria-hidden="true"></span> <?php echo Text::_('COM_CSMCPFORJ_SETUPGUIDE_COPY'); ?>
 									</button>
@@ -419,11 +431,11 @@ details.csmcpforj-setup-advanced[open] summary::before {
 								<p class="mb-3"><small class="text-body-secondary"><?php echo Text::_('COM_CSMCPFORJ_SETUPGUIDE_CLIENT_CODEX_VERIFY'); ?></small></p>
 
 								<div class="csmcpforj-token-warning mb-2">
-									<strong><?php echo Text::_('COM_CSMCPFORJ_SETUPGUIDE_CLIENT_CODEX_FALLBACK_TITLE'); ?></strong>
+									<strong id="csmcpforj-snippet-codex-toml-title"><?php echo Text::_('COM_CSMCPFORJ_SETUPGUIDE_CLIENT_CODEX_FALLBACK_TITLE'); ?></strong>
 									<span><?php echo Text::_('COM_CSMCPFORJ_SETUPGUIDE_CLIENT_CODEX_FALLBACK_BODY'); ?></span>
 								</div>
 								<div class="position-relative">
-									<pre id="csmcpforj-snippet-codex-toml" data-csmcpforj-snippet><code><?php echo htmlspecialchars($snippetCodexToml, ENT_QUOTES, 'UTF-8'); ?></code></pre>
+									<pre id="csmcpforj-snippet-codex-toml" data-csmcpforj-snippet role="group" tabindex="0" aria-labelledby="csmcpforj-snippet-codex-toml-title"><code><?php echo htmlspecialchars($snippetCodexToml, ENT_QUOTES, 'UTF-8'); ?></code></pre>
 									<button type="button" class="btn btn-sm btn-primary text-white csmcpforj-setup-copy-btn position-absolute top-0 end-0 m-2" data-csmcpforj-copy="csmcpforj-snippet-codex-toml" data-default-label="<?php echo $this->escape(Text::_('COM_CSMCPFORJ_SETUPGUIDE_COPY')); ?>" data-copied-label="<?php echo $this->escape(Text::_('COM_CSMCPFORJ_SETUPGUIDE_COPIED')); ?>" data-copied-substituted-label="<?php echo $this->escape(Text::_('COM_CSMCPFORJ_SETUPGUIDE_COPIED_WITH_TOKEN')); ?>">
 										<span class="icon-copy" aria-hidden="true"></span> <?php echo Text::_('COM_CSMCPFORJ_SETUPGUIDE_COPY'); ?>
 									</button>
@@ -444,10 +456,10 @@ details.csmcpforj-setup-advanced[open] summary::before {
 								<p class="mb-1"><strong><?php echo Text::_('COM_CSMCPFORJ_SETUPGUIDE_CLIENT_CLAUDE_DESKTOP_PREREQ_HEADING'); ?></strong></p>
 								<p class="mb-3"><?php echo Text::_('COM_CSMCPFORJ_SETUPGUIDE_CLIENT_CLAUDE_DESKTOP_PREREQ_BODY'); ?></p>
 
-								<p class="mb-1"><strong><?php echo Text::_('COM_CSMCPFORJ_SETUPGUIDE_CLIENT_CLAUDE_DESKTOP_STEP1_HEADING'); ?></strong></p>
+								<p class="mb-1"><strong id="csmcpforj-snippet-claude-desktop-wrapper-title"><?php echo Text::_('COM_CSMCPFORJ_SETUPGUIDE_CLIENT_CLAUDE_DESKTOP_STEP1_HEADING'); ?></strong></p>
 								<p class="mb-2"><?php echo Text::_('COM_CSMCPFORJ_SETUPGUIDE_CLIENT_CLAUDE_DESKTOP_STEP1_BODY'); ?></p>
 								<div class="position-relative">
-									<pre id="csmcpforj-snippet-claude-desktop-wrapper" data-csmcpforj-snippet><code><?php echo htmlspecialchars($snippetClaudeDesktopWrapper, ENT_QUOTES, 'UTF-8'); ?></code></pre>
+									<pre id="csmcpforj-snippet-claude-desktop-wrapper" data-csmcpforj-snippet role="group" tabindex="0" aria-labelledby="csmcpforj-snippet-claude-desktop-wrapper-title"><code><?php echo htmlspecialchars($snippetClaudeDesktopWrapper, ENT_QUOTES, 'UTF-8'); ?></code></pre>
 									<button type="button" class="btn btn-sm btn-primary text-white csmcpforj-setup-copy-btn position-absolute top-0 end-0 m-2" data-csmcpforj-copy="csmcpforj-snippet-claude-desktop-wrapper" data-csmcpforj-token-substitute="1" data-default-label="<?php echo $this->escape(Text::_('COM_CSMCPFORJ_SETUPGUIDE_COPY')); ?>" data-copied-label="<?php echo $this->escape(Text::_('COM_CSMCPFORJ_SETUPGUIDE_COPIED')); ?>" data-copied-substituted-label="<?php echo $this->escape(Text::_('COM_CSMCPFORJ_SETUPGUIDE_COPIED_WITH_TOKEN')); ?>">
 										<span class="icon-copy" aria-hidden="true"></span> <?php echo Text::_('COM_CSMCPFORJ_SETUPGUIDE_COPY'); ?>
 									</button>
@@ -463,10 +475,10 @@ details.csmcpforj-setup-advanced[open] summary::before {
 								</ul>
 								<p class="mb-2"><small class="text-body-secondary"><?php echo Text::_('COM_CSMCPFORJ_SETUPGUIDE_CLIENT_CLAUDE_DESKTOP_EDIT_CONFIG_TIP'); ?></small></p>
 
-								<p class="mb-1"><strong><?php echo Text::_('COM_CSMCPFORJ_SETUPGUIDE_CLIENT_CLAUDE_DESKTOP_STEP3_HEADING'); ?></strong></p>
+								<p class="mb-1"><strong id="csmcpforj-snippet-claude-desktop-config-title"><?php echo Text::_('COM_CSMCPFORJ_SETUPGUIDE_CLIENT_CLAUDE_DESKTOP_STEP3_HEADING'); ?></strong></p>
 								<p class="mb-2"><?php echo Text::_('COM_CSMCPFORJ_SETUPGUIDE_CLIENT_CLAUDE_DESKTOP_STEP3_BODY'); ?></p>
 								<div class="position-relative">
-									<pre id="csmcpforj-snippet-claude-desktop-config" data-csmcpforj-snippet><code><?php echo htmlspecialchars($snippetClaudeDesktopConfig, ENT_QUOTES, 'UTF-8'); ?></code></pre>
+									<pre id="csmcpforj-snippet-claude-desktop-config" data-csmcpforj-snippet role="group" tabindex="0" aria-labelledby="csmcpforj-snippet-claude-desktop-config-title"><code><?php echo htmlspecialchars($snippetClaudeDesktopConfig, ENT_QUOTES, 'UTF-8'); ?></code></pre>
 									<button type="button" class="btn btn-sm btn-primary text-white csmcpforj-setup-copy-btn position-absolute top-0 end-0 m-2" data-csmcpforj-copy="csmcpforj-snippet-claude-desktop-config" data-default-label="<?php echo $this->escape(Text::_('COM_CSMCPFORJ_SETUPGUIDE_COPY')); ?>" data-copied-label="<?php echo $this->escape(Text::_('COM_CSMCPFORJ_SETUPGUIDE_COPIED')); ?>" data-copied-substituted-label="<?php echo $this->escape(Text::_('COM_CSMCPFORJ_SETUPGUIDE_COPIED_WITH_TOKEN')); ?>">
 										<span class="icon-copy" aria-hidden="true"></span> <?php echo Text::_('COM_CSMCPFORJ_SETUPGUIDE_COPY'); ?>
 									</button>
@@ -476,10 +488,10 @@ details.csmcpforj-setup-advanced[open] summary::before {
 								<p class="mb-1"><strong><?php echo Text::_('COM_CSMCPFORJ_SETUPGUIDE_CLIENT_CLAUDE_DESKTOP_STEP4_HEADING'); ?></strong></p>
 								<p class="mb-3"><?php echo Text::_('COM_CSMCPFORJ_SETUPGUIDE_CLIENT_CLAUDE_DESKTOP_STEP4_BODY'); ?></p>
 
-								<h5 class="mt-4"><?php echo Text::_('COM_CSMCPFORJ_SETUPGUIDE_CLIENT_CLAUDE_CODE_HEADING'); ?></h5>
+								<h5 class="mt-4" id="csmcpforj-snippet-claude-code-title"><?php echo Text::_('COM_CSMCPFORJ_SETUPGUIDE_CLIENT_CLAUDE_CODE_HEADING'); ?></h5>
 								<p class="mb-2"><?php echo Text::_('COM_CSMCPFORJ_SETUPGUIDE_CLIENT_CLAUDE_CODE_BODY'); ?></p>
 								<div class="position-relative">
-									<pre id="csmcpforj-snippet-claude-code" data-csmcpforj-snippet><code><?php echo htmlspecialchars($snippetClaudeCode, ENT_QUOTES, 'UTF-8'); ?></code></pre>
+									<pre id="csmcpforj-snippet-claude-code" data-csmcpforj-snippet role="group" tabindex="0" aria-labelledby="csmcpforj-snippet-claude-code-title"><code><?php echo htmlspecialchars($snippetClaudeCode, ENT_QUOTES, 'UTF-8'); ?></code></pre>
 									<button type="button" class="btn btn-sm btn-primary text-white csmcpforj-setup-copy-btn position-absolute top-0 end-0 m-2" data-csmcpforj-copy="csmcpforj-snippet-claude-code" data-csmcpforj-token-substitute="1" data-default-label="<?php echo $this->escape(Text::_('COM_CSMCPFORJ_SETUPGUIDE_COPY')); ?>" data-copied-label="<?php echo $this->escape(Text::_('COM_CSMCPFORJ_SETUPGUIDE_COPIED')); ?>" data-copied-substituted-label="<?php echo $this->escape(Text::_('COM_CSMCPFORJ_SETUPGUIDE_COPIED_WITH_TOKEN')); ?>">
 										<span class="icon-copy" aria-hidden="true"></span> <?php echo Text::_('COM_CSMCPFORJ_SETUPGUIDE_COPY'); ?>
 									</button>
@@ -490,19 +502,19 @@ details.csmcpforj-setup-advanced[open] summary::before {
 							</div>
 
 							<div class="tab-pane fade" id="pane-cursor" role="tabpanel">
-								<h5><?php echo Text::_('COM_CSMCPFORJ_SETUPGUIDE_CLIENT_CURSOR_HEADING'); ?></h5>
+								<h5 id="csmcpforj-snippet-cursor-title"><?php echo Text::_('COM_CSMCPFORJ_SETUPGUIDE_CLIENT_CURSOR_HEADING'); ?></h5>
 								<p class="mb-2"><?php echo Text::_('COM_CSMCPFORJ_SETUPGUIDE_CLIENT_CURSOR_BODY'); ?></p>
 								<p class="mb-2"><small class="text-body-secondary"><?php echo Text::_('COM_CSMCPFORJ_SETUPGUIDE_CLIENT_CURSOR_LOCATION'); ?></small></p>
 								<div class="position-relative">
-									<pre id="csmcpforj-snippet-cursor" data-csmcpforj-snippet><code><?php echo htmlspecialchars($snippetCursor, ENT_QUOTES, 'UTF-8'); ?></code></pre>
+									<pre id="csmcpforj-snippet-cursor" data-csmcpforj-snippet role="group" tabindex="0" aria-labelledby="csmcpforj-snippet-cursor-title"><code><?php echo htmlspecialchars($snippetCursor, ENT_QUOTES, 'UTF-8'); ?></code></pre>
 									<button type="button" class="btn btn-sm btn-primary text-white csmcpforj-setup-copy-btn position-absolute top-0 end-0 m-2" data-csmcpforj-copy="csmcpforj-snippet-cursor" data-csmcpforj-token-substitute="1" data-default-label="<?php echo $this->escape(Text::_('COM_CSMCPFORJ_SETUPGUIDE_COPY')); ?>" data-copied-label="<?php echo $this->escape(Text::_('COM_CSMCPFORJ_SETUPGUIDE_COPIED')); ?>" data-copied-substituted-label="<?php echo $this->escape(Text::_('COM_CSMCPFORJ_SETUPGUIDE_COPIED_WITH_TOKEN')); ?>">
 										<span class="icon-copy" aria-hidden="true"></span> <?php echo Text::_('COM_CSMCPFORJ_SETUPGUIDE_COPY'); ?>
 									</button>
 								</div>
-								<h5 class="mt-4"><?php echo Text::_('COM_CSMCPFORJ_SETUPGUIDE_CLIENT_GROK_CLI_HEADING'); ?></h5>
+								<h5 class="mt-4" id="csmcpforj-snippet-grok-cli-title"><?php echo Text::_('COM_CSMCPFORJ_SETUPGUIDE_CLIENT_GROK_CLI_HEADING'); ?></h5>
 								<p class="mb-2"><?php echo Text::_('COM_CSMCPFORJ_SETUPGUIDE_CLIENT_GROK_CLI_BODY'); ?></p>
 								<div class="position-relative">
-									<pre id="csmcpforj-snippet-grok-cli" data-csmcpforj-snippet><code><?php echo htmlspecialchars($snippetGrokCli, ENT_QUOTES, 'UTF-8'); ?></code></pre>
+									<pre id="csmcpforj-snippet-grok-cli" data-csmcpforj-snippet role="group" tabindex="0" aria-labelledby="csmcpforj-snippet-grok-cli-title"><code><?php echo htmlspecialchars($snippetGrokCli, ENT_QUOTES, 'UTF-8'); ?></code></pre>
 									<button type="button" class="btn btn-sm btn-primary text-white csmcpforj-setup-copy-btn position-absolute top-0 end-0 m-2" data-csmcpforj-copy="csmcpforj-snippet-grok-cli" data-csmcpforj-token-substitute="1" data-default-label="<?php echo $this->escape(Text::_('COM_CSMCPFORJ_SETUPGUIDE_COPY')); ?>" data-copied-label="<?php echo $this->escape(Text::_('COM_CSMCPFORJ_SETUPGUIDE_COPIED')); ?>" data-copied-substituted-label="<?php echo $this->escape(Text::_('COM_CSMCPFORJ_SETUPGUIDE_COPIED_WITH_TOKEN')); ?>">
 										<span class="icon-copy" aria-hidden="true"></span> <?php echo Text::_('COM_CSMCPFORJ_SETUPGUIDE_COPY'); ?>
 									</button>
@@ -510,12 +522,12 @@ details.csmcpforj-setup-advanced[open] summary::before {
 							</div>
 
 							<div class="tab-pane fade" id="pane-chatgpt" role="tabpanel">
-								<h5><?php echo Text::_('COM_CSMCPFORJ_SETUPGUIDE_CLIENT_CHATGPT_HEADING'); ?></h5>
+								<h5 id="csmcpforj-snippet-chatgpt-title"><?php echo Text::_('COM_CSMCPFORJ_SETUPGUIDE_CLIENT_CHATGPT_HEADING'); ?></h5>
 								<p class="mb-2"><?php echo Text::_('COM_CSMCPFORJ_SETUPGUIDE_CLIENT_CHATGPT_BODY' . ($this->oauthEnabled ? '_OAUTH' : '')); ?></p>
 								<p class="mb-2"><?php echo Text::_('COM_CSMCPFORJ_SETUPGUIDE_CLIENT_CHATGPT_NEW_TOOLS'); ?></p>
 								<p class="mb-2"><small class="text-body-secondary"><?php echo Text::_('COM_CSMCPFORJ_SETUPGUIDE_CLIENT_CHATGPT_TIER_NOTE'); ?></small></p>
 								<div class="position-relative">
-									<pre id="csmcpforj-snippet-chatgpt" data-csmcpforj-snippet><code><?php echo htmlspecialchars($snippetChatGpt, ENT_QUOTES, 'UTF-8'); ?></code></pre>
+									<pre id="csmcpforj-snippet-chatgpt" data-csmcpforj-snippet role="group" tabindex="0" aria-labelledby="csmcpforj-snippet-chatgpt-title"><code><?php echo htmlspecialchars($snippetChatGpt, ENT_QUOTES, 'UTF-8'); ?></code></pre>
 									<button type="button" class="btn btn-sm btn-primary text-white csmcpforj-setup-copy-btn position-absolute top-0 end-0 m-2" data-csmcpforj-copy="csmcpforj-snippet-chatgpt" data-default-label="<?php echo $this->escape(Text::_('COM_CSMCPFORJ_SETUPGUIDE_COPY')); ?>" data-copied-label="<?php echo $this->escape(Text::_('COM_CSMCPFORJ_SETUPGUIDE_COPIED')); ?>" data-copied-substituted-label="<?php echo $this->escape(Text::_('COM_CSMCPFORJ_SETUPGUIDE_COPIED_WITH_TOKEN')); ?>">
 										<span class="icon-copy" aria-hidden="true"></span> <?php echo Text::_('COM_CSMCPFORJ_SETUPGUIDE_COPY'); ?>
 									</button>
@@ -534,10 +546,10 @@ details.csmcpforj-setup-advanced[open] summary::before {
 									<li class="mb-1"><strong><?php echo Text::_('COM_CSMCPFORJ_SETUPGUIDE_CLIENT_GEMINI_PROJECT_LABEL'); ?></strong> <code><?php echo Text::_('COM_CSMCPFORJ_SETUPGUIDE_CLIENT_GEMINI_PROJECT_PATH'); ?></code></li>
 								</ul>
 
-								<p class="mb-1"><strong><?php echo Text::_('COM_CSMCPFORJ_SETUPGUIDE_CLIENT_GEMINI_STEP2_HEADING'); ?></strong></p>
+								<p class="mb-1"><strong id="csmcpforj-snippet-gemini-title"><?php echo Text::_('COM_CSMCPFORJ_SETUPGUIDE_CLIENT_GEMINI_STEP2_HEADING'); ?></strong></p>
 								<p class="mb-2"><?php echo Text::_('COM_CSMCPFORJ_SETUPGUIDE_CLIENT_GEMINI_STEP2_BODY'); ?></p>
 								<div class="position-relative">
-									<pre id="csmcpforj-snippet-gemini" data-csmcpforj-snippet><code><?php echo htmlspecialchars($snippetGemini, ENT_QUOTES, 'UTF-8'); ?></code></pre>
+									<pre id="csmcpforj-snippet-gemini" data-csmcpforj-snippet role="group" tabindex="0" aria-labelledby="csmcpforj-snippet-gemini-title"><code><?php echo htmlspecialchars($snippetGemini, ENT_QUOTES, 'UTF-8'); ?></code></pre>
 									<button type="button" class="btn btn-sm btn-primary text-white csmcpforj-setup-copy-btn position-absolute top-0 end-0 m-2" data-csmcpforj-copy="csmcpforj-snippet-gemini" data-csmcpforj-token-substitute="1" data-default-label="<?php echo $this->escape(Text::_('COM_CSMCPFORJ_SETUPGUIDE_COPY')); ?>" data-copied-label="<?php echo $this->escape(Text::_('COM_CSMCPFORJ_SETUPGUIDE_COPIED')); ?>" data-copied-substituted-label="<?php echo $this->escape(Text::_('COM_CSMCPFORJ_SETUPGUIDE_COPIED_WITH_TOKEN')); ?>">
 										<span class="icon-copy" aria-hidden="true"></span> <?php echo Text::_('COM_CSMCPFORJ_SETUPGUIDE_COPY'); ?>
 									</button>

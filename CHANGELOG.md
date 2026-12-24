@@ -1,5 +1,17 @@
 # Changelog
 
+## Unreleased
+
+### 🐛 Fixed
+- **Links that went nowhere, in all 17 languages.** "See what went wrong in the Logs" on the Dashboard, and the user's name in Joomla's User Actions Log where an app was connected or disconnected, had a quote mark in their address.
+
+### ♿ Accessibility
+Found by Brent Cordis with a new set of automatic tests ([#85](https://github.com/cybersalt/cs-mcp-for-j/issues/85)). Thank you, Brent.
+- **Badges, status texts and notices are readable in light and dark mode** ([#86](https://github.com/cybersalt/cs-mcp-for-j/issues/86), [#87](https://github.com/cybersalt/cs-mcp-for-j/issues/87), [#88](https://github.com/cybersalt/cs-mcp-for-j/issues/88), [#89](https://github.com/cybersalt/cs-mcp-for-j/issues/89), [#90](https://github.com/cybersalt/cs-mcp-for-j/issues/90)), on the Dashboard, Add-ons, Setup Guide, Logs, Diagnostics and Support screens. They now have the contrast WCAG 2.2 AA asks for. The "Optional" badge is grey, so it no longer looks like "Required".
+- **Code boxes and wide tables can be scrolled with the keyboard**, and screen readers name them.
+- **The report in Diagnostics and the endpoint address on the Dashboard have a label** for screen readers.
+- **The "update" badge on an add-on** is high enough to tap, and links in notices are underlined.
+
 ## 🔒 Version 2.19.4 (December 24, 2026)
 
 **If you gave groups below Administrator permission to make changes through MCP for J, update now: the tools for menu items, modules, categories, tags and custom fields didn't check Joomla's own permissions.**

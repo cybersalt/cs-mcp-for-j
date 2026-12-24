@@ -140,7 +140,7 @@ HTMLHelper::_('bootstrap.modal');
 	}
 	/* Step numbers: green and a little larger, to read as encouraging
 	   progress (Tim 2026-10-15). The step where you paste something keeps
-	   the brand-orange badge from the findable-field pattern, so the one
+	   the orange badge from the findable-field pattern, so the one
 	   thing you type into still stands out. */
 	details.csmcpforj-way .csmcpforj-steps > li {
 		padding: .5rem 0;
@@ -154,7 +154,11 @@ HTMLHelper::_('bootstrap.modal');
 		font-size: .95rem;
 	}
 	details.csmcpforj-way .csmcpforj-steps > li.csmcpforj-step-do::before {
-		background: #fa6400;
+		background: #b34700;
+	}
+	/* Not told apart from the text by colour alone (WCAG 1.4.1). */
+	.csmcpforj-oauth-problems a {
+		text-decoration: underline;
 	}
 	/* Room between the per-app rows. */
 	details.csmcpforj-way .csmcpforj-step-body ul > li {
@@ -255,9 +259,9 @@ HTMLHelper::_('bootstrap.modal');
 								<ol class="csmcpforj-steps">
 									<li>
 										<div class="csmcpforj-step-body">
-											<?php echo Text::_('COM_CSMCPFORJ_DASHBOARD_OAUTH_STEP1_COPY'); ?>
+											<span id="csmcpforj-oauth-step1-title"><?php echo Text::_('COM_CSMCPFORJ_DASHBOARD_OAUTH_STEP1_COPY'); ?></span>
 											<div class="input-group mt-2">
-												<input type="text" id="csmcpforj-endpoint-url-oauth" class="form-control font-monospace" value="<?php echo $endpoint; ?>" readonly onclick="this.select();">
+												<input type="text" id="csmcpforj-endpoint-url-oauth" aria-labelledby="csmcpforj-oauth-step1-title" class="form-control font-monospace" value="<?php echo $endpoint; ?>" readonly onclick="this.select();">
 												<button type="button" class="btn btn-primary text-white csmcpforj-copy-btn" data-target="csmcpforj-endpoint-url-oauth">
 													<span class="icon-copy" aria-hidden="true"></span>
 													<?php echo Text::_('COM_CSMCPFORJ_DASHBOARD_COPY_URL_BUTTON'); ?>
@@ -283,19 +287,19 @@ HTMLHelper::_('bootstrap.modal');
 								</p>
 								<p class="card-text small mb-3"><a href="<?php echo $this->escape($this->claudeChecklistUrl); ?>"><?php echo Text::_('COM_CSMCPFORJ_DASHBOARD_CLAUDE_CHECKLIST_LINK'); ?></a></p>
 								<?php if ($this->oauthProblems24h > 0) : ?>
-									<p class="card-text small mb-3 text-warning-emphasis">
+									<p class="card-text small mb-3 text-warning-emphasis csmcpforj-oauth-problems">
 										<?php echo Text::sprintf('COM_CSMCPFORJ_DASHBOARD_OAUTH_PROBLEMS', $this->oauthProblems24h, $this->escape($this->oauthProblemsUrl)); ?>
 									</p>
 								<?php endif; ?>
 
-								<h4 class="h6"><?php echo Text::_('COM_CSMCPFORJ_DASHBOARD_OAUTH_APPS_HEADING'); ?></h4>
+								<h4 class="h6" id="csmcpforj-oauth-apps-title"><?php echo Text::_('COM_CSMCPFORJ_DASHBOARD_OAUTH_APPS_HEADING'); ?></h4>
 								<?php if (!$this->viewerIsSuper) : ?>
 									<p class="card-text small text-body-secondary mb-2"><?php echo Text::_('COM_CSMCPFORJ_DASHBOARD_OAUTH_APPS_OWN'); ?></p>
 								<?php endif; ?>
 								<?php if ($this->oauthAuthorisations === []) : ?>
 									<p class="card-text small text-body-secondary mb-0"><?php echo Text::_('COM_CSMCPFORJ_DASHBOARD_OAUTH_APPS_NONE'); ?></p>
 								<?php else : ?>
-									<div class="table-responsive">
+									<div class="table-responsive" role="region" tabindex="0" aria-labelledby="csmcpforj-oauth-apps-title">
 										<table class="table table-sm align-middle mb-0">
 											<thead>
 												<tr>
@@ -343,7 +347,7 @@ HTMLHelper::_('bootstrap.modal');
 
 					<?php // ---- Way 2: setup prompt ---- ?>
 					<details class="csmcpforj-way mb-2">
-						<summary><?php echo Text::_('COM_CSMCPFORJ_DASHBOARD_WAY2_SUMMARY'); ?></summary>
+						<summary id="csmcpforj-way2-title"><?php echo Text::_('COM_CSMCPFORJ_DASHBOARD_WAY2_SUMMARY'); ?></summary>
 						<div class="csmcpforj-way-body">
 							<p><?php echo Text::_('COM_CSMCPFORJ_DASHBOARD_WAY2_INTRO'); ?></p>
 							<ol class="csmcpforj-steps">
@@ -351,7 +355,7 @@ HTMLHelper::_('bootstrap.modal');
 								<li>
 									<div class="csmcpforj-step-body">
 										<?php echo Text::_('COM_CSMCPFORJ_DASHBOARD_WAY2_STEP_COPY'); ?>
-										<pre class="p-2 mt-2 mb-2" style="white-space: pre-wrap; max-height: 300px; overflow: auto;"><code id="csmcpforj-prompt" data-csmcpforj-token-template="&lt;PASTE YOUR JOOMLA API TOKEN HERE&gt;"><?php echo htmlspecialchars($this->clientPrompt, ENT_QUOTES, 'UTF-8'); ?></code></pre>
+										<pre class="p-2 mt-2 mb-2" style="white-space: pre-wrap; max-height: 300px; overflow: auto;" role="group" tabindex="0" aria-labelledby="csmcpforj-way2-title"><code id="csmcpforj-prompt" data-csmcpforj-token-template="&lt;PASTE YOUR JOOMLA API TOKEN HERE&gt;"><?php echo htmlspecialchars($this->clientPrompt, ENT_QUOTES, 'UTF-8'); ?></code></pre>
 										<button type="button" class="btn btn-primary text-white" data-csmcpforj-copy="csmcpforj-prompt" data-csmcpforj-token-substitute="1" data-default-label="<?php echo $this->escape(Text::_('COM_CSMCPFORJ_DASHBOARD_COPY_PROMPT_BUTTON')); ?>" data-copied-label="<?php echo $this->escape(Text::_('COM_CSMCPFORJ_DASHBOARD_COPIED')); ?>" data-copied-substituted-label="<?php echo $this->escape(Text::_('COM_CSMCPFORJ_DASHBOARD_COPIED_WITH_TOKEN')); ?>">
 											<span class="icon-copy" aria-hidden="true"></span>
 											<?php echo Text::_('COM_CSMCPFORJ_DASHBOARD_COPY_PROMPT_BUTTON'); ?>
@@ -366,7 +370,7 @@ HTMLHelper::_('bootstrap.modal');
 
 					<?php // ---- Way 3: config file / command line ---- ?>
 					<details class="csmcpforj-way">
-						<summary><?php echo Text::_('COM_CSMCPFORJ_DASHBOARD_WAY3_SUMMARY'); ?></summary>
+						<summary id="csmcpforj-way3-title"><?php echo Text::_('COM_CSMCPFORJ_DASHBOARD_WAY3_SUMMARY'); ?></summary>
 						<div class="csmcpforj-way-body">
 							<p><?php echo Text::_('COM_CSMCPFORJ_DASHBOARD_WAY3_INTRO'); ?></p>
 							<ol class="csmcpforj-steps">
@@ -374,7 +378,7 @@ HTMLHelper::_('bootstrap.modal');
 								<li>
 									<div class="csmcpforj-step-body">
 										<?php echo Text::_('COM_CSMCPFORJ_DASHBOARD_WAY3_STEP_COPY'); ?>
-										<pre class="p-2 mt-2 mb-2" style="white-space: pre-wrap;"><code id="csmcpforj-config" data-csmcpforj-token-template="YOUR_JOOMLA_API_TOKEN"><?php echo htmlspecialchars($this->mcpConfigJson, ENT_QUOTES, 'UTF-8'); ?></code></pre>
+										<pre class="p-2 mt-2 mb-2" style="white-space: pre-wrap;" role="group" tabindex="0" aria-labelledby="csmcpforj-way3-title"><code id="csmcpforj-config" data-csmcpforj-token-template="YOUR_JOOMLA_API_TOKEN"><?php echo htmlspecialchars($this->mcpConfigJson, ENT_QUOTES, 'UTF-8'); ?></code></pre>
 										<button type="button" class="btn btn-primary text-white" data-csmcpforj-copy="csmcpforj-config" data-csmcpforj-token-substitute="1" data-default-label="<?php echo $this->escape(Text::_('COM_CSMCPFORJ_DASHBOARD_COPY_BUTTON')); ?>" data-copied-label="<?php echo $this->escape(Text::_('COM_CSMCPFORJ_DASHBOARD_COPIED')); ?>" data-copied-substituted-label="<?php echo $this->escape(Text::_('COM_CSMCPFORJ_DASHBOARD_COPIED_WITH_TOKEN')); ?>">
 											<span class="icon-copy" aria-hidden="true"></span>
 											<?php echo Text::_('COM_CSMCPFORJ_DASHBOARD_COPY_BUTTON'); ?>
@@ -429,14 +433,14 @@ HTMLHelper::_('bootstrap.modal');
 					.then(function (res) {
 						var j = res.json || {};
 						if (oauthOn && res.status === 200 && j.authorization_endpoint) {
-							show('<span class="text-success">&#10003; ' + msg.ok + '</span>');
+							show('<span class="text-success-emphasis">&#10003; ' + msg.ok + '</span>');
 						} else if (!oauthOn && res.status === 404 && j.error === 'oauth_disabled') {
 							show('<span class="text-body-secondary">' + msg.offOk + '</span>');
 						} else {
 							throw new Error();
 						}
 					})
-					.catch(function () { show('<span class="text-danger">&#10007; ' + (oauthOn ? msg.bad : msg.offBad) + '</span>'); });
+					.catch(function () { show('<span class="text-danger-emphasis">&#10007; ' + (oauthOn ? msg.bad : msg.offBad) + '</span>'); });
 			});
 			</script>
 
@@ -471,11 +475,11 @@ HTMLHelper::_('bootstrap.modal');
 							</tr>
 						</thead>
 						<tbody>
-							<tr><td><strong>Super Users</strong></td><td><span class="badge bg-success"><?php echo Text::_('COM_CSMCPFORJ_DASHBOARD_PERMISSIONS_YES'); ?></span></td><td><?php echo Text::_('COM_CSMCPFORJ_DASHBOARD_PERMISSIONS_REASON_SUPER'); ?></td></tr>
+							<tr><td><strong>Super Users</strong></td><td><span class="badge text-bg-success"><?php echo Text::_('COM_CSMCPFORJ_DASHBOARD_PERMISSIONS_YES'); ?></span></td><td><?php echo Text::_('COM_CSMCPFORJ_DASHBOARD_PERMISSIONS_REASON_SUPER'); ?></td></tr>
 							<?php $ownOnly = \Cybersalt\Component\Csmcpforj\Administrator\Helper\PermissionHelper::ownPermissionsOnly(); ?>
-							<tr><td><strong>Administrator</strong></td><td><span class="badge bg-warning text-dark"><?php echo Text::_($ownOnly ? 'COM_CSMCPFORJ_DASHBOARD_PERMISSIONS_NEEDS_GRANT' : 'COM_CSMCPFORJ_DASHBOARD_PERMISSIONS_NEEDS_API_LOGIN'); ?></span></td><td><?php echo Text::_($ownOnly ? 'COM_CSMCPFORJ_DASHBOARD_PERMISSIONS_REASON_MANAGER' : 'COM_CSMCPFORJ_DASHBOARD_PERMISSIONS_REASON_ADMIN'); ?></td></tr>
-							<tr><td><strong>Manager</strong></td><td><span class="badge bg-warning text-dark"><?php echo Text::_('COM_CSMCPFORJ_DASHBOARD_PERMISSIONS_NEEDS_GRANT'); ?></span></td><td><?php echo Text::_('COM_CSMCPFORJ_DASHBOARD_PERMISSIONS_REASON_MANAGER'); ?></td></tr>
-							<tr><td><strong><?php echo Text::_('COM_CSMCPFORJ_DASHBOARD_PERMISSIONS_GROUP_OTHER'); ?></strong></td><td><span class="badge bg-warning text-dark"><?php echo Text::_('COM_CSMCPFORJ_DASHBOARD_PERMISSIONS_NEEDS_GRANT'); ?></span></td><td><?php echo Text::_('COM_CSMCPFORJ_DASHBOARD_PERMISSIONS_REASON_OTHER'); ?></td></tr>
+							<tr><td><strong>Administrator</strong></td><td><span class="badge text-bg-warning"><?php echo Text::_($ownOnly ? 'COM_CSMCPFORJ_DASHBOARD_PERMISSIONS_NEEDS_GRANT' : 'COM_CSMCPFORJ_DASHBOARD_PERMISSIONS_NEEDS_API_LOGIN'); ?></span></td><td><?php echo Text::_($ownOnly ? 'COM_CSMCPFORJ_DASHBOARD_PERMISSIONS_REASON_MANAGER' : 'COM_CSMCPFORJ_DASHBOARD_PERMISSIONS_REASON_ADMIN'); ?></td></tr>
+							<tr><td><strong>Manager</strong></td><td><span class="badge text-bg-warning"><?php echo Text::_('COM_CSMCPFORJ_DASHBOARD_PERMISSIONS_NEEDS_GRANT'); ?></span></td><td><?php echo Text::_('COM_CSMCPFORJ_DASHBOARD_PERMISSIONS_REASON_MANAGER'); ?></td></tr>
+							<tr><td><strong><?php echo Text::_('COM_CSMCPFORJ_DASHBOARD_PERMISSIONS_GROUP_OTHER'); ?></strong></td><td><span class="badge text-bg-warning"><?php echo Text::_('COM_CSMCPFORJ_DASHBOARD_PERMISSIONS_NEEDS_GRANT'); ?></span></td><td><?php echo Text::_('COM_CSMCPFORJ_DASHBOARD_PERMISSIONS_REASON_OTHER'); ?></td></tr>
 						</tbody>
 					</table>
 
@@ -491,16 +495,16 @@ HTMLHelper::_('bootstrap.modal');
 				<div class="card-body">
 					<h3 class="card-title">
 						<?php echo Text::_('COM_CSMCPFORJ_DASHBOARD_TOOLS_HEADING'); ?>
-						<span class="badge bg-info"><?php echo (int) $this->toolCount; ?></span>
+						<span class="badge text-bg-info"><?php echo (int) $this->toolCount; ?></span>
 					</h3>
 
 					<?php if (empty($this->toolsByDomain)) : ?>
-						<p class="text-muted"><?php echo Text::_('COM_CSMCPFORJ_DASHBOARD_TOOLS_EMPTY'); ?></p>
+						<p class="text-body-secondary"><?php echo Text::_('COM_CSMCPFORJ_DASHBOARD_TOOLS_EMPTY'); ?></p>
 					<?php else : ?>
 						<?php foreach ($this->toolsByDomain as $domain => $tools) : ?>
 							<h4 class="h6 mt-3 mb-2">
 								<?php echo htmlspecialchars((string) $domain, ENT_QUOTES, 'UTF-8'); ?>
-								<span class="badge bg-secondary"><?php echo count($tools); ?></span>
+								<span class="badge text-bg-secondary"><?php echo count($tools); ?></span>
 							</h4>
 							<table class="table table-sm mb-3">
 								<thead>
@@ -517,9 +521,9 @@ HTMLHelper::_('bootstrap.modal');
 											<td><?php echo htmlspecialchars($tool['description'], ENT_QUOTES, 'UTF-8'); ?></td>
 											<td>
 												<?php if (($tool['permission'] ?? 'use') === 'write') : ?>
-													<span class="badge bg-warning text-dark">write</span>
+													<span class="badge text-bg-warning">write</span>
 												<?php else : ?>
-													<span class="badge bg-success">read</span>
+													<span class="badge text-bg-success">read</span>
 												<?php endif; ?>
 											</td>
 										</tr>
@@ -550,10 +554,10 @@ HTMLHelper::_('bootstrap.modal');
 						<dt><?php echo Text::_('COM_CSMCPFORJ_DASHBOARD_FIELD_LOGIN'); ?></dt>
 						<dd>
 							<?php if ($this->oauthEnabled) : ?>
-								<span class="badge bg-success"><?php echo Text::_('JON'); ?></span>
+								<span class="badge text-bg-success"><?php echo Text::_('JON'); ?></span>
 								<?php echo Text::_('COM_CSMCPFORJ_DASHBOARD_FIELD_LOGIN_ON'); ?>
 							<?php else : ?>
-								<span class="badge bg-secondary"><?php echo Text::_('JOFF'); ?></span>
+								<span class="badge text-bg-secondary"><?php echo Text::_('JOFF'); ?></span>
 								<?php echo Text::_('COM_CSMCPFORJ_DASHBOARD_FIELD_LOGIN_OFF'); ?>
 								<a href="<?php echo $this->escape($this->optionsUrl); ?>"><?php echo Text::_('COM_CSMCPFORJ_DASHBOARD_OAUTH_ENABLE'); ?></a>
 							<?php endif; ?>
@@ -691,15 +695,15 @@ HTMLHelper::_('bootstrap.modal');
 					$hasEmail   = $this->proEmail !== '';
 					$allAccessUrl = $this->proSignupUrl !== '' ? $this->proSignupUrl : $this->proRenewalUrl;
 					$badgeInfo  = match ($this->proStatus) {
-						'active'       => ['bg-success',           'COM_CSMCPFORJ_DASHBOARD_PRO_BADGE_ACTIVE',  'COM_CSMCPFORJ_DASHBOARD_PRO_ACTIVE_BODY'],
+						'active'       => ['text-bg-success',   'COM_CSMCPFORJ_DASHBOARD_PRO_BADGE_ACTIVE',  'COM_CSMCPFORJ_DASHBOARD_PRO_ACTIVE_BODY'],
 						'lapsed'       => match ($this->proLapsedKind) {
-							'expired' => ['bg-warning text-dark', 'COM_CSMCPFORJ_DASHBOARD_PRO_BADGE_EXPIRED', 'COM_CSMCPFORJ_DASHBOARD_PRO_EXPIRED_BODY'],
-							'addons'  => ['bg-info text-dark',    'COM_CSMCPFORJ_DASHBOARD_PRO_BADGE_ADDONS',  'COM_CSMCPFORJ_DASHBOARD_PRO_ADDONS_BODY'],
-							default   => ['bg-secondary',         'COM_CSMCPFORJ_DASHBOARD_PRO_BADGE_NO_ALLACCESS', 'COM_CSMCPFORJ_DASHBOARD_PRO_NO_ALLACCESS_BODY'],
+							'expired' => ['text-bg-warning',   'COM_CSMCPFORJ_DASHBOARD_PRO_BADGE_EXPIRED', 'COM_CSMCPFORJ_DASHBOARD_PRO_EXPIRED_BODY'],
+							'addons'  => ['text-bg-info',      'COM_CSMCPFORJ_DASHBOARD_PRO_BADGE_ADDONS',  'COM_CSMCPFORJ_DASHBOARD_PRO_ADDONS_BODY'],
+							default   => ['text-bg-secondary', 'COM_CSMCPFORJ_DASHBOARD_PRO_BADGE_NO_ALLACCESS', 'COM_CSMCPFORJ_DASHBOARD_PRO_NO_ALLACCESS_BODY'],
 						},
-						'not_a_member' => ['bg-secondary',         'COM_CSMCPFORJ_DASHBOARD_PRO_BADGE_NONE',    'COM_CSMCPFORJ_DASHBOARD_PRO_NONE_BODY'],
-						'blacklisted'  => ['bg-danger',            'COM_CSMCPFORJ_DASHBOARD_PRO_BADGE_BLOCKED', 'COM_CSMCPFORJ_DASHBOARD_PRO_BLACKLISTED_BODY'],
-						'denied'       => ['bg-warning text-dark', 'COM_CSMCPFORJ_DASHBOARD_PRO_BADGE_DENIED',  'COM_CSMCPFORJ_DASHBOARD_PRO_DENIED_BODY'],
+						'not_a_member' => ['text-bg-secondary', 'COM_CSMCPFORJ_DASHBOARD_PRO_BADGE_NONE',    'COM_CSMCPFORJ_DASHBOARD_PRO_NONE_BODY'],
+						'blacklisted'  => ['text-bg-danger',    'COM_CSMCPFORJ_DASHBOARD_PRO_BADGE_BLOCKED', 'COM_CSMCPFORJ_DASHBOARD_PRO_BLACKLISTED_BODY'],
+						'denied'       => ['text-bg-warning',   'COM_CSMCPFORJ_DASHBOARD_PRO_BADGE_DENIED',  'COM_CSMCPFORJ_DASHBOARD_PRO_DENIED_BODY'],
 						default        => [null, null, null],
 					};
 					?>
@@ -818,7 +822,7 @@ HTMLHelper::_('bootstrap.modal');
 								<span class="icon-loop" aria-hidden="true"></span>
 								<?php echo Text::_('COM_CSMCPFORJ_DASHBOARD_PRO_REFRESH_BTN'); ?>
 							</button>
-							<small class="text-muted d-block mt-1 text-center">
+							<small class="text-body-secondary d-block mt-1 text-center">
 								<?php echo Text::_('COM_CSMCPFORJ_DASHBOARD_PRO_REFRESH_HINT'); ?>
 							</small>
 						</form>
@@ -1258,17 +1262,17 @@ document.addEventListener('DOMContentLoaded', function () {
 			.then(function (r) { return r.json(); })
 			.then(function (j) {
 				out.innerHTML = (j.checks || []).map(function (c) {
-					return '<li class="mb-2"><span class="' + (c.ok ? 'text-success' : 'text-danger') + '">' + (c.ok ? '&#10003; ' : '&#10007; ')
+					return '<li class="mb-2"><span class="' + (c.ok ? 'text-success-emphasis' : 'text-danger-emphasis') + '">' + (c.ok ? '&#10003; ' : '&#10007; ')
 						+ '<strong>' + esc(c.label) + '</strong></span><br><span class="text-body-secondary">' + esc(c.detail) + '</span></li>';
 				}).join('');
 
 				closeModal();
 			})
 			.catch(function () {
-				out.innerHTML = '<li class="text-danger">' + esc(failed) + '</li>';
+				out.innerHTML = '<li class="text-danger-emphasis">' + esc(failed) + '</li>';
 
 				if (modal) {
-					status.innerHTML = '<span class="text-danger">' + esc(failed) + '</span>';
+					status.innerHTML = '<span class="text-danger-emphasis">' + esc(failed) + '</span>';
 					footer.classList.remove('d-none');
 				}
 			})

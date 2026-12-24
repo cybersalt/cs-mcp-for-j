@@ -9,7 +9,7 @@
 import { test, expect } from '@playwright/test';
 import { adminLogin } from '../lib/login.mjs';
 import { expectHealthyPage } from '../lib/guards.mjs';
-import { formatViolations, saveReport, scan } from '../lib/axe.mjs';
+import { formatViolations, openEverything, saveReport, scan } from '../lib/axe.mjs';
 import { KNOWN } from '../a11y/known-violations.mjs';
 
 const SCREENS = ['dashboard', 'catalog', 'setupguide', 'logs', 'diagnostics', 'support'];
@@ -48,6 +48,7 @@ for (const screen of SCREENS) {
 			await page.emulateMedia({ colorScheme: mode.colorScheme });
 			await page.goto(`/administrator/index.php?option=com_csmcpforj&view=${screen}`);
 			await expectHealthyPage(page);
+			await openEverything(page);
 			const results = await scan(page, { include: '#content' });
 			saveReport(`admin-${screen}-${mode.name}`, results);
 			for (const v of results.violations) found.set(v.id, [...(found.get(v.id) || []), `${mode.name}: ${v.nodes.length}`]);

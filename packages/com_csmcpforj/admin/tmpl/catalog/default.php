@@ -117,6 +117,13 @@ if ($this->fetchedAt) {
  *  - state persists on browser refresh via the open= attribute if we ever
  *    want to add that later (currently: always collapsed on load)
  */
+/* The "update" badge is a link: at least 24px high to click (WCAG 2.5.8). */
+.csmcpforj-card-details summary a.badge {
+	display: inline-flex;
+	align-items: center;
+	gap: .3em;
+	min-height: 24px;
+}
 .csmcpforj-card-details {
 	display: block;
 }
@@ -280,7 +287,7 @@ if ($this->fetchedAt) {
 						$version          = htmlspecialchars((string) ($addon['version'] ?? ''), ENT_QUOTES, 'UTF-8');
 						$tier             = !empty($addon['requires_pro_membership']) ? 'pro' : 'free';
 						$tierLabel        = $tier === 'pro' ? Text::_('COM_CSMCPFORJ_CATALOG_TIER_PRO') : Text::_('COM_CSMCPFORJ_CATALOG_TIER_FREE');
-						$tierClass        = $tier === 'pro' ? 'bg-warning text-dark' : 'bg-success';
+						$tierClass        = $tier === 'pro' ? 'text-bg-warning' : 'text-bg-success';
 						$isInstalled      = !empty($addon['installed']);
 						$isEnabled        = !empty($addon['enabled']);
 						$extensionId      = (int) ($addon['extension_id'] ?? 0);
@@ -374,7 +381,7 @@ if ($this->fetchedAt) {
 											</span>
 										<?php endif; ?>
 										<?php if (!empty($addon['is_experimental'])) : ?>
-											<span class="badge bg-warning text-dark flex-shrink-0" title="<?php echo Text::_('COM_CSMCPFORJ_CATALOG_BADGE_EXPERIMENTAL_HINT'); ?>">
+											<span class="badge text-bg-warning flex-shrink-0" title="<?php echo Text::_('COM_CSMCPFORJ_CATALOG_BADGE_EXPERIMENTAL_HINT'); ?>">
 												<span class="icon-flag" aria-hidden="true"></span>
 												<?php echo Text::_('COM_CSMCPFORJ_CATALOG_BADGE_EXPERIMENTAL'); ?>
 											</span>
@@ -424,7 +431,7 @@ if ($this->fetchedAt) {
 										?>
 										<?php if ($canUpdate) : ?>
 											<a href="<?php echo $installUrl; ?>"
-												class="badge bg-warning text-dark flex-shrink-0 text-decoration-none"
+												class="badge text-bg-warning flex-shrink-0 text-decoration-none"
 												onclick="event.stopPropagation();"
 												title="<?php echo $this->escape(Text::sprintf('COM_CSMCPFORJ_CATALOG_UPDATE_BADGE_HINT', 'v' . $version)); ?>">
 												<span class="icon-upload" aria-hidden="true"></span>
@@ -437,7 +444,7 @@ if ($this->fetchedAt) {
 										<p class="text-body-secondary mb-1"><small>
 											<?php echo Text::_('COM_CSMCPFORJ_CATALOG_CATALOG_VERSION'); ?> v<?php echo $version; ?>
 											<?php if ($isInstalled && $installedVersion && $installedVersion !== $version) : ?>
-												<span class="ms-2 text-warning">
+												<span class="ms-2 text-warning-emphasis">
 													(<?php echo Text::_('COM_CSMCPFORJ_CATALOG_INSTALLED_VERSION'); ?> v<?php echo $installedVersion; ?>)
 												</span>
 											<?php endif; ?>

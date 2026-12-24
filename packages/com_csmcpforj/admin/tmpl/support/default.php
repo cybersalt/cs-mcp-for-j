@@ -53,8 +53,12 @@ $showBanner   = SupportDetails::isCybersalt();
 .csmcpforj-support-banner-pro       { border-left: 6px solid #20a464; }
 .csmcpforj-support-banner-community { border-left: 6px solid #0d6efd; }
 .csmcpforj-support-banner h3 { margin: 0 0 .5rem; }
-.csmcpforj-support-banner-pro h3       { color: #20a464; }
-.csmcpforj-support-banner-community h3 { color: #0d6efd; }
+/* Titles: a darker shade on white, a lighter one on Atum dark, so both
+ * reach 4.5:1. */
+.csmcpforj-support-banner-pro h3       { color: #146c43; }
+.csmcpforj-support-banner-community h3 { color: #0b5ed7; }
+[data-bs-theme="dark"] .csmcpforj-support-banner-pro h3       { color: #75b798; }
+[data-bs-theme="dark"] .csmcpforj-support-banner-community h3 { color: #6ea8fe; }
 .csmcpforj-support-banner p:last-child { margin-bottom: 0; }
 .csmcpforj-support-metadata {
 	background: var(--bs-tertiary-bg);

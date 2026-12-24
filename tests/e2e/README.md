@@ -56,6 +56,7 @@ Not covered: nginx, IIS, LiteSpeed, and mod_php (which doesn't show #80). Admin 
 ## Accessibility
 
 - **The scan.** `lib/axe.mjs` runs axe-core's WCAG 2.0, 2.1 and 2.2 A and AA rules on MCP for J's part of each page (`#content`). Every scan is saved to `a11y-report/`.
+- **Collapsed sections.** The scans open every `<details>` and tab first. axe skips hidden content, so a problem inside a closed one would pass.
 - **Known problems.** They're listed by screen and rule in `a11y/known-violations.mjs`. A problem that isn't listed fails the test. So does a listed one that has gone away, so its entry is removed with the fix.
 - **Report-only run.** `E2E_A11Y_REPORT=1` records the scans without failing.
 - **What axe can't check.** It finds about a third to a half of WCAG problems, and of WCAG 2.2's new AA criteria only target size. `a11y/MANUAL-CHECKLIST.md` is the rest.

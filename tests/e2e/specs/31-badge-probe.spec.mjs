@@ -10,10 +10,12 @@
 import { test, expect } from '@playwright/test';
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { adminLogin } from '../lib/login.mjs';
 import { formatViolations, scan } from '../lib/axe.mjs';
 
-const TMPL = new URL('../../../packages/com_csmcpforj/admin/tmpl/', import.meta.url).pathname;
+// fileURLToPath, not .pathname: that gives /C:/... on Windows.
+const TMPL = fileURLToPath(new URL('../../../packages/com_csmcpforj/admin/tmpl/', import.meta.url));
 
 /** Badge class lists, from class="badge ..." and from PHP strings such as
  *  'bg-warning text-dark' that are put into a badge's class attribute. */
@@ -43,10 +45,7 @@ function badgeStyles() {
 
 const STYLES = badgeStyles();
 // Known failures, by screen, until their issue is fixed (see known-violations.mjs).
-const KNOWN_BADGE_SCREENS = {
-	dashboard: 'https://github.com/cybersalt/cs-mcp-for-j/issues/87',
-	diagnostics: 'https://github.com/cybersalt/cs-mcp-for-j/issues/90',
-};
+const KNOWN_BADGE_SCREENS = {};
 
 test.describe.configure({ mode: 'serial' });
 

@@ -149,12 +149,12 @@ $cards = [
 									<?php echo $this->escape($item->summary); ?>
 								<?php else : ?>
 									<details>
-										<summary><?php echo $this->escape($item->summary); ?></summary>
-										<pre class="border rounded p-2 mt-2 mb-0 small csmcpforj-log-details"><?php echo $this->escape($item->details); ?></pre>
+										<summary id="csmcpforj-log-title-<?php echo (int) $item->id; ?>"><?php echo $this->escape($item->summary); ?></summary>
+										<pre class="border rounded p-2 mt-2 mb-0 small csmcpforj-log-details" role="group" tabindex="0" aria-labelledby="csmcpforj-log-title-<?php echo (int) $item->id; ?>"><?php echo $this->escape($item->details); ?></pre>
 									</details>
 								<?php endif; ?>
 								<?php if (in_array((int) $item->id, $unclaimedIds, true)) : ?>
-										<span class="badge bg-warning text-dark mt-1"><?php echo Text::_('COM_CSMCPFORJ_LOGS_UNCLAIMED_BADGE'); ?></span>
+										<span class="badge text-bg-warning mt-1"><?php echo Text::_('COM_CSMCPFORJ_LOGS_UNCLAIMED_BADGE'); ?></span>
 									<?php endif; ?>
 									<?php if ((string) $item->ip !== '' || (string) $item->client_id !== '') : ?>
 									<div class="small text-body-secondary mt-1">

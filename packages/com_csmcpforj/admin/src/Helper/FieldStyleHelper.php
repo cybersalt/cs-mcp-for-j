@@ -146,7 +146,7 @@ final class FieldStyleHelper
 }
 
 .csmcpforj-steps > li.csmcpforj-step-do::before {
-	background: #fa6400;
+	background: #b34700;
 	color: #fff;
 }
 
@@ -170,18 +170,27 @@ final class FieldStyleHelper
 	font-size: .9375rem;
 }
 
-.csmcpforj-field-required {
+/* White on the brand orange is 3.05:1, too low for small text (WCAG 1.4.3).
+   The badges use the darker orange the labels already have; the rails and
+   focus rings keep #fa6400. */
+.csmcpforj-field-required,
+.csmcpforj-field-optional {
 	display: inline-block;
 	font-size: .6875rem;
 	font-weight: 700;
 	letter-spacing: .08em;
 	text-transform: uppercase;
-	background: #fa6400;
+	background: #b34700;
 	color: #fff;
 	padding: .1rem .45rem;
 	border-radius: 3px;
 	margin-left: .4rem;
 	vertical-align: 2px;
+}
+
+/* "Optional" isn't something you have to act on, so it stays neutral. */
+.csmcpforj-field-optional {
+	background: #5c636a;
 }
 
 /* The focus ring has to match, or tabbing into the field contradicts the
@@ -213,8 +222,20 @@ final class FieldStyleHelper
 	font-size: .9375rem;
 }
 
+/* Joomla's Bootstrap has no "bs-" in its variable names, so the names
+   without it come second. */
 .csmcpforj-notice strong:first-child {
-	color: #9a7400;
+	color: var(--bs-warning-text-emphasis, var(--warning-text-emphasis, #60451f));
+}
+
+/* Atum's pink for code is too faint on the tinted ground in dark mode. */
+.csmcpforj-notice code {
+	color: inherit;
+}
+
+/* Not told apart from the text by colour alone (WCAG 1.4.1). */
+.csmcpforj-notice a {
+	text-decoration: underline;
 }
 
 [data-bs-theme="dark"] .csmcpforj-notice,

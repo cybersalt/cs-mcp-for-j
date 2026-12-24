@@ -29,10 +29,10 @@ $date   = static fn (?string $utc): string => $utc ? HTMLHelper::_('date', $utc,
 $logs   = Route::_('index.php?option=com_csmcpforj&view=logs', false);
 $alerts = ['danger' => 'alert-danger', 'warning' => 'alert-warning', 'ok' => 'alert-success', 'info' => 'alert-info'];
 $status = [
-	'active'       => 'bg-success',
-	'renewable'    => 'bg-info text-dark',
-	'ended'        => 'bg-secondary',
-	'disconnected' => 'bg-dark',
+	'active'       => 'text-bg-success',
+	'renewable'    => 'text-bg-info',
+	'ended'        => 'text-bg-secondary',
+	'disconnected' => 'text-bg-dark',
 ];
 ?>
 <div class="csmcpforj-diagnostics">
@@ -77,7 +77,7 @@ $status = [
 							<?php if ($hc === null) : ?>
 								<span class="text-body-secondary"><?php echo Text::_('COM_CSMCPFORJ_DIAG_NOT_RUN'); ?></span>
 							<?php else : ?>
-								<span class="<?php echo $hc['ok'] ? 'text-success' : 'text-danger'; ?>"><?php echo $hc['ok'] ? '&#10003;' : '&#10007;'; ?></span>
+								<span class="<?php echo $hc['ok'] ? 'text-success-emphasis' : 'text-danger-emphasis'; ?>"><?php echo $hc['ok'] ? '&#10003;' : '&#10007;'; ?></span>
 								<?php echo $e($hc['detail']); ?>
 							<?php endif; ?>
 						</td>
@@ -96,7 +96,7 @@ $status = [
 						<?php foreach ($f['counts'] as $kind => $count) : ?>
 							<tr>
 								<th scope="row" class="fw-normal"><?php echo Text::_('COM_CSMCPFORJ_DIAG_COUNT_' . strtoupper($kind)); ?></th>
-								<td class="text-end<?php echo $count > 0 && in_array($kind, ['refresh_reuse', 'server_errors', 'token_address'], true) ? ' text-danger fw-bold' : ''; ?>"><?php echo (int) $count; ?></td>
+								<td class="text-end<?php echo $count > 0 && in_array($kind, ['refresh_reuse', 'server_errors', 'token_address'], true) ? ' text-danger-emphasis fw-bold' : ''; ?>"><?php echo (int) $count; ?></td>
 							</tr>
 						<?php endforeach; ?>
 					</tbody>
@@ -105,11 +105,11 @@ $status = [
 		</div>
 	</div>
 
-	<h2 class="h4 mt-3"><?php echo Text::_('COM_CSMCPFORJ_DIAG_CONNECTIONS'); ?></h2>
+	<h2 class="h4 mt-3" id="csmcpforj-diag-connections-title"><?php echo Text::_('COM_CSMCPFORJ_DIAG_CONNECTIONS'); ?></h2>
 	<?php if ($f['connections'] === []) : ?>
 		<p class="text-body-secondary"><?php echo Text::_('COM_CSMCPFORJ_DIAG_NO_CONNECTIONS'); ?></p>
 	<?php else : ?>
-		<div class="table-responsive">
+		<div class="table-responsive" role="region" tabindex="0" aria-labelledby="csmcpforj-diag-connections-title">
 			<table class="table table-sm table-striped align-middle">
 				<thead>
 					<tr>
@@ -129,7 +129,7 @@ $status = [
 						<tr>
 							<td><?php echo $e($row['client_name'] !== '' ? $row['client_name'] : $row['client_id']); ?></td>
 							<td><?php echo $e($row['username'] ?? ('#' . (int) $row['user_id'])); ?></td>
-							<td><span class="badge <?php echo $status[$row['status']] ?? 'bg-secondary'; ?>"><?php echo Text::_('COM_CSMCPFORJ_DIAG_STATUS_' . strtoupper($row['status'])); ?></span></td>
+							<td><span class="badge <?php echo $status[$row['status']] ?? 'text-bg-secondary'; ?>"><?php echo Text::_('COM_CSMCPFORJ_DIAG_STATUS_' . strtoupper($row['status'])); ?></span></td>
 							<td><?php echo $date($row['first_seen']); ?></td>
 							<td><?php echo $date($row['last_issued']); ?></td>
 							<td><?php echo $date($row['last_used']); ?></td>
@@ -144,11 +144,11 @@ $status = [
 		<p class="small text-body-secondary"><?php echo Text::_('COM_CSMCPFORJ_DIAG_CONNECTIONS_HINT'); ?></p>
 	<?php endif; ?>
 
-	<h2 class="h4 mt-3"><?php echo Text::_('COM_CSMCPFORJ_DIAG_PROBLEMS'); ?></h2>
+	<h2 class="h4 mt-3" id="csmcpforj-diag-problems-title"><?php echo Text::_('COM_CSMCPFORJ_DIAG_PROBLEMS'); ?></h2>
 	<?php if ($f['problems'] === []) : ?>
 		<p class="text-body-secondary"><?php echo Text::_('COM_CSMCPFORJ_DIAG_NO_PROBLEMS'); ?></p>
 	<?php else : ?>
-		<div class="table-responsive">
+		<div class="table-responsive" role="region" tabindex="0" aria-labelledby="csmcpforj-diag-problems-title">
 			<table class="table table-sm align-middle">
 				<thead>
 					<tr>
@@ -162,7 +162,7 @@ $status = [
 						<tr>
 							<td class="text-nowrap"><?php echo $date($p['created']); ?></td>
 							<td class="text-nowrap">
-								<span class="badge <?php echo $p['status'] === 'error' ? 'bg-danger' : 'bg-warning text-dark'; ?>"><?php echo $e($p['event']); ?></span>
+								<span class="badge <?php echo $p['status'] === 'error' ? 'text-bg-danger' : 'text-bg-warning'; ?>"><?php echo $e($p['event']); ?></span>
 							</td>
 							<td>
 								<?php echo $e($p['summary']); ?>
@@ -177,14 +177,14 @@ $status = [
 		</div>
 	<?php endif; ?>
 
-	<h2 class="h4 mt-3"><?php echo Text::_('COM_CSMCPFORJ_DIAG_REPORT'); ?></h2>
-	<p class="small"><?php echo Text::_('COM_CSMCPFORJ_DIAG_REPORT_HINT'); ?></p>
-	<textarea id="csmcpforj-diag-report" class="form-control font-monospace small" rows="14" readonly><?php echo $e($this->report); ?></textarea>
+	<h2 class="h4 mt-3" id="csmcpforj-diag-report-title"><?php echo Text::_('COM_CSMCPFORJ_DIAG_REPORT'); ?></h2>
+	<p class="small" id="csmcpforj-diag-report-hint"><?php echo Text::_('COM_CSMCPFORJ_DIAG_REPORT_HINT'); ?></p>
+	<textarea id="csmcpforj-diag-report" class="form-control font-monospace small" rows="14" readonly aria-labelledby="csmcpforj-diag-report-title" aria-describedby="csmcpforj-diag-report-hint"><?php echo $e($this->report); ?></textarea>
 	<button type="button" class="btn btn-secondary mt-2" id="csmcpforj-diag-copy">
 		<span class="icon-copy" aria-hidden="true"></span>
 		<?php echo Text::_('COM_CSMCPFORJ_DIAG_COPY_BTN'); ?>
 	</button>
-	<span class="small text-success ms-2 d-none" id="csmcpforj-diag-copied" role="status"><?php echo Text::_('COM_CSMCPFORJ_DIAG_COPIED'); ?></span>
+	<span class="small text-success-emphasis ms-2 d-none" id="csmcpforj-diag-copied" role="status"><?php echo Text::_('COM_CSMCPFORJ_DIAG_COPIED'); ?></span>
 </div>
 
 <script>

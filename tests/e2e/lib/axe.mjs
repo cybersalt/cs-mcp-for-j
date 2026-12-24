@@ -18,6 +18,18 @@ export async function scan(page, { include, exclude = [] } = {}) {
 	return builder.analyze();
 }
 
+/** Open every collapsed section and tab, so the scan covers what they hold.
+ *  axe skips hidden content: a problem inside a closed <details> passes. */
+export async function openEverything(page) {
+	await page.evaluate(() => {
+		for (const d of document.querySelectorAll('#content details')) d.open = true;
+		for (const p of document.querySelectorAll('#content .tab-pane')) {
+			p.classList.remove('fade');
+			p.classList.add('show', 'active');
+		}
+	});
+}
+
 /** One line per violation, with up to three of the elements it found. */
 export function formatViolations(violations) {
 	return violations.map((v) => {
