@@ -1,9 +1,10 @@
 # Changelog
 
-## Unreleased
+## ♿ Version 2.19.5 (December 24, 2026)
 
 ### 🐛 Fixed
 - **Links that went nowhere, in all 17 languages.** "See what went wrong in the Logs" on the Dashboard, and the user's name in Joomla's User Actions Log where an app was connected or disconnected, had a quote mark in their address.
+- **"Check connection" on the Dashboard blamed a firewall for a "not found" answer (404).** It now says what to look at: URL rewriting, the .htaccess file and the Web Services plugin.
 
 ### ♿ Accessibility
 Found by Brent Cordis with a new set of automatic tests ([#85](https://github.com/cybersalt/cs-mcp-for-j/issues/85)). Thank you, Brent.

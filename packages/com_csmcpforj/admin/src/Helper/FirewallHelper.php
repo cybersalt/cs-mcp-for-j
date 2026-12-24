@@ -311,8 +311,12 @@ final class FirewallHelper
 			return ['label' => $label, 'ok' => true, 'detail' => Text::_($okKey)];
 		}
 
+		// A 404 is rarely a firewall: URL rewriting, the .htaccess or our Web
+		// Services plugin is off.
+		$unexpected = $code === 404 ? 'COM_CSMCPFORJ_CHECK_NOT_FOUND' : 'COM_CSMCPFORJ_CHECK_UNEXPECTED';
+
 		if (!$full) {
-			return ['label' => $label, 'ok' => false, 'detail' => Text::sprintf('COM_CSMCPFORJ_CHECK_UNEXPECTED', $code, '…')];
+			return ['label' => $label, 'ok' => false, 'detail' => Text::sprintf($unexpected, $code, '…')];
 		}
 
 		if ($code >= 300 && $code < 400 && $location !== '') {
@@ -322,7 +326,7 @@ final class FirewallHelper
 		// Show what answered instead: a firewall page names itself in the
 		// first words more often than not.
 		$snippet = trim(preg_replace('/\s+/', ' ', strip_tags(preg_replace('#<(script|style)\b.*?</\1>#is', '', $text)) ?? ''));
-		$detail  = Text::sprintf('COM_CSMCPFORJ_CHECK_UNEXPECTED', $code, mb_substr($snippet, 0, 160));
+		$detail  = Text::sprintf($unexpected, $code, mb_substr($snippet, 0, 160));
 
 		// Every answer through Cloudflare carries CF-RAY, Joomla's own included,
 		// so this only says Cloudflare is in front, not that it blocked.

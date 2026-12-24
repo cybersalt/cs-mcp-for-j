@@ -3,7 +3,7 @@
 ARG PHP_VERSION=8.5
 FROM php:${PHP_VERSION}-fpm
 
-COPY --from=mlocati/php-extension-installer:latest /usr/bin/install-php-extensions /usr/local/bin/
+COPY --from=mlocati/php-extension-installer:2.13.4 /usr/bin/install-php-extensions /usr/local/bin/
 RUN install-php-extensions mysqli pdo_mysql gd intl zip opcache \
 	&& apt-get update && apt-get install -y --no-install-recommends unzip && rm -rf /var/lib/apt/lists/*
 
