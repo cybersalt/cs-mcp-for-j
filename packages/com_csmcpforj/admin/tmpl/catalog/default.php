@@ -119,7 +119,8 @@ if ($this->fetchedAt) {
  */
 /* The "update" badge is a link: at least 24px high to click (WCAG 2.5.8). */
 .csmcpforj-card-update {
-	padding: 0 1rem .75rem;
+	margin-top: -1.25rem;
+	padding: 0 2rem .75rem;
 }
 .csmcpforj-card-details[open] + .csmcpforj-card-update {
 	display: none;
