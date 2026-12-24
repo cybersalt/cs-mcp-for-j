@@ -118,7 +118,13 @@ if ($this->fetchedAt) {
  *    want to add that later (currently: always collapsed on load)
  */
 /* The "update" badge is a link: at least 24px high to click (WCAG 2.5.8). */
-.csmcpforj-card-details summary a.badge {
+.csmcpforj-card-update {
+	padding: 0 1rem .75rem;
+}
+.csmcpforj-card-details[open] + .csmcpforj-card-update {
+	display: none;
+}
+.csmcpforj-card-update a.badge {
 	display: inline-flex;
 	align-items: center;
 	gap: .3em;
@@ -419,25 +425,6 @@ if ($this->fetchedAt) {
 												<?php echo Text::_('COM_CSMCPFORJ_CATALOG_STATE_NOT_INSTALLED'); ?>
 											</span>
 										<?php endif; ?>
-										<?php
-										// Update-available badge — appears in the collapsed summary row
-										// alongside the installed-state badge (Tim 2026-08-15: he wants
-										// to see at a glance which installed add-ons have a new version,
-										// AND to be able to trigger the install from that badge without
-										// first expanding the card). onclick stopPropagation prevents the
-										// enclosing <summary>'s click-to-toggle from also firing when the
-										// user clicks the badge, so the click goes straight to the install
-										// action rather than toggling the details open.
-										?>
-										<?php if ($canUpdate) : ?>
-											<a href="<?php echo $installUrl; ?>"
-												class="badge text-bg-warning flex-shrink-0 text-decoration-none"
-												onclick="event.stopPropagation();"
-												title="<?php echo $this->escape(Text::sprintf('COM_CSMCPFORJ_CATALOG_UPDATE_BADGE_HINT', 'v' . $version)); ?>">
-												<span class="icon-upload" aria-hidden="true"></span>
-												<?php echo Text::sprintf('COM_CSMCPFORJ_CATALOG_UPDATE_BADGE', 'v' . $version); ?>
-											</a>
-										<?php endif; ?>
 									</summary>
 								<div class="card-body pt-2">
 									<?php if ($version) : ?>
@@ -626,6 +613,24 @@ if ($this->fetchedAt) {
 									</div>
 								</div>
 								</details>
+								<?php
+								// Update-available badge: visible and clickable while the card is
+								// closed (Tim 2026-08-15: see at a glance which installed add-ons
+								// have a new version, and install it without opening the card). It
+								// sits after the <details>, not in its <summary>: a link inside
+								// another control can't be reached reliably with a screen reader
+								// (WCAG 4.1.2). An open card has its own update button.
+								?>
+								<?php if ($canUpdate) : ?>
+									<div class="csmcpforj-card-update">
+										<a href="<?php echo $installUrl; ?>"
+											class="badge text-bg-warning text-decoration-none"
+											title="<?php echo $this->escape(Text::sprintf('COM_CSMCPFORJ_CATALOG_UPDATE_BADGE_HINT', 'v' . $version)); ?>">
+											<span class="icon-upload" aria-hidden="true"></span>
+											<?php echo Text::sprintf('COM_CSMCPFORJ_CATALOG_UPDATE_BADGE', 'v' . $version); ?>
+										</a>
+									</div>
+								<?php endif; ?>
 							</div>
 						</div>
 					<?php endforeach; ?>

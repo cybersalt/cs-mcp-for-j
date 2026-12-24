@@ -28,6 +28,11 @@ export async function openEverything(page) {
 			p.classList.add('show', 'active');
 		}
 	});
+	// The Dashboard looks up the login page when it loads and shows the answer.
+	// Wait for that: a layout that moves during the scan gives false
+	// target-size and contrast problems.
+	await page.waitForLoadState('networkidle');
+	await page.evaluate(() => document.fonts.ready.then(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)))));
 }
 
 /** One line per violation, with up to three of the elements it found. */
