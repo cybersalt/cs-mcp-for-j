@@ -10,7 +10,7 @@ Found by Brent Cordis with a new set of automatic tests ([#85](https://github.co
 - **Badges, status texts and notices are readable in light and dark mode** ([#86](https://github.com/cybersalt/cs-mcp-for-j/issues/86), [#87](https://github.com/cybersalt/cs-mcp-for-j/issues/87), [#88](https://github.com/cybersalt/cs-mcp-for-j/issues/88), [#89](https://github.com/cybersalt/cs-mcp-for-j/issues/89), [#90](https://github.com/cybersalt/cs-mcp-for-j/issues/90)), on the Dashboard, Add-ons, Setup Guide, Logs, Diagnostics and Support screens. They now have the contrast WCAG 2.2 AA asks for. The "Optional" badge is grey, so it no longer looks like "Required".
 - **Code boxes and wide tables can be scrolled with the keyboard**, and screen readers name them.
 - **The report in Diagnostics and the endpoint address on the Dashboard have a label** for screen readers.
-- **The "update" badge on an add-on** is high enough to tap, and links in notices are underlined.
+- **The "Update to" badge on an add-on** has its own line under the add-on's name and is high enough to tap. Links in notices are underlined.
 
 ## 🔒 Version 2.19.4 (December 24, 2026)
 
